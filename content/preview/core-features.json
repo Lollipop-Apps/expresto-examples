@@ -114,49 +114,49 @@
         "hook": "security",
         "detail": "Validated the secured request GET /api/demo/core-features.",
         "source": "apps/server/src/main.ts",
-        "recordedAt": "2026-12-24T16:01:36.890Z"
+        "recordedAt": "2026-12-24T17:01:56.432Z"
       },
       {
         "hook": "security",
         "detail": "Validated the secured request GET /api/system/health.",
         "source": "apps/server/src/main.ts",
-        "recordedAt": "2026-12-24T16:01:36.890Z"
+        "recordedAt": "2026-12-24T17:01:56.431Z"
       },
       {
         "hook": "security",
         "detail": "Validated the secured request POST /api/auth/login.",
         "source": "apps/server/src/main.ts",
-        "recordedAt": "2026-12-24T16:01:36.886Z"
+        "recordedAt": "2026-12-24T17:01:56.426Z"
       },
       {
         "hook": "security",
-        "detail": "Validated the secured request GET /api/__logs/application?lines=300.",
+        "detail": "Validated the secured request GET /api/system/health.",
         "source": "apps/server/src/main.ts",
-        "recordedAt": "2026-12-24T16:01:26.234Z"
+        "recordedAt": "2026-12-24T17:01:56.306Z"
       },
       {
         "hook": "security",
-        "detail": "Validated the secured request POST /api/auth/login.",
+        "detail": "Validated the secured request GET /api/system/health.",
         "source": "apps/server/src/main.ts",
-        "recordedAt": "2026-12-24T16:01:26.212Z"
+        "recordedAt": "2026-12-24T17:01:56.298Z"
       },
       {
-        "hook": "security",
-        "detail": "Validated the secured request GET /api/plugins-demo/.",
+        "hook": "postInit",
+        "detail": "Controllers are available and the API is reachable below /api.",
         "source": "apps/server/src/main.ts",
-        "recordedAt": "2026-12-24T16:00:57.770Z"
+        "recordedAt": "2026-12-24T17:01:54.793Z"
       },
       {
-        "hook": "security",
-        "detail": "Validated the secured request GET /api/__logs/application?lines=300.",
+        "hook": "preInit",
+        "detail": "Prepared middleware before loading controllers from /Users/thomas.matzke.360/Projekte/privat/expresto-examples/apps/server/dist/controllers.",
         "source": "apps/server/src/main.ts",
-        "recordedAt": "2026-12-24T16:00:57.770Z"
+        "recordedAt": "2026-12-24T17:01:54.788Z"
       },
       {
-        "hook": "security",
-        "detail": "Validated the secured request GET /__metrics.",
+        "hook": "startup",
+        "detail": "Registered the demo services in the ServiceRegistry for route, message-board, and live-feed inspection.",
         "source": "apps/server/src/main.ts",
-        "recordedAt": "2026-12-24T16:00:57.769Z"
+        "recordedAt": "2026-12-24T17:01:54.777Z"
       }
     ],
     "registeredHooks": [

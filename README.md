@@ -80,7 +80,7 @@ Notes:
 | Scheduler | cron jobs, timeout/retry/backoff | clock job every 10s, job event feed |
 | WebSocket | JWT-protected Socket.IO | live ticks and EventBus messages, bad-token rejection |
 | Metrics & Observability | Prometheus, structured logging, request IDs | live `http_requests_total`, request-ID echo |
-| Public API & Contracts | stable surface as of `1.4.0-beta` | grounded export inventory, copy snippets |
+| Public API & Contracts | stable surface as of `1.4.0` | grounded export inventory, copy snippets |
 
 ## Smoke suite
 

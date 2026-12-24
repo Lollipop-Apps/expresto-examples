@@ -75,7 +75,7 @@ const surfaceMarkers = [
   "Surface as of",
   // SSR splits adjacent JSX text with comment separators, so check the parts.
   "expresto-server@",
-  "1.4.0-beta",
+  "1.4.0",
   "names stable",
   "What changed since 1.0.0-beta",
   "provider_error leader-lock handling",
@@ -85,6 +85,14 @@ const surfaceMarkers = [
 for (const marker of surfaceMarkers) {
   check(`page renders: ${marker}`, rendered.demo.includes(marker));
 }
+
+// The header must pin the stable 1.4.0, not the superseded prerelease.
+// "1.4.0" alone is a substring of "1.4.0-beta", so guard the header position
+// explicitly; the release-delta rows may still name 1.4.0-beta historically.
+check(
+  "surface header pins stable 1.4.0, not the prerelease",
+  !/expresto-server@(?:<!-- -->|\s)*1\.4\.0-beta/.test(rendered.demo)
+);
 
 // EX6R N2: per-entry markup assertions instead of representative-line
 // substrings. Renaming an export (initConfig -> initConfigTAMPERED) or
@@ -160,7 +168,7 @@ check("live index references a hashed bundle", Boolean(liveAsset), liveAsset ?? 
 if (liveAsset) {
   const liveBundle = await (await fetch(`${baseUrl}${liveAsset}`)).text();
   check("live bundle carries the reference surface",
-    liveBundle.includes("Surface as of") && liveBundle.includes("pending publish"));
+    liveBundle.includes("Surface as of") && liveBundle.includes("artifact-only"));
   check("live bundle carries the release deltas",
     liveBundle.includes("What changed since 1.0.0-beta"));
 }
@@ -178,7 +186,7 @@ check("preview index references a hashed bundle", Boolean(previewAsset), preview
 if (previewAsset) {
   const previewBundle = await readFile(path.join(previewRoot, previewAsset.replace(/^\.\//, "")), "utf8");
   check("preview bundle carries the reference surface",
-    previewBundle.includes("Surface as of") && previewBundle.includes("pending publish"));
+    previewBundle.includes("Surface as of") && previewBundle.includes("artifact-only"));
   check("preview bundle carries the authoring snippet headers",
     previewBundle.includes("apps/server/src/jobs/clockDemo.job.ts"));
 }

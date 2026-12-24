@@ -2,7 +2,7 @@
 
 AP8 (EXPSTO-EX6) turns the example application into a reference project: a
 new "Public API & Contracts" page documents the stable export surface of
-`expresto-server@1.4.0-beta` group by group, marks every name by its real
+`expresto-server@1.4.0` group by group, marks every name by its real
 status, and anchors each authoring pattern in a snippet from this
 repository's live implementation.
 
@@ -14,36 +14,37 @@ from memory. Both sources were verified on 2026-12-24:
 - the framework's `docs/public-api.md` (last updated 2026-12-23) supplies the
   groups and the stable list; its rule is that anything not listed is
   internal.
-- the installed artifact `node_modules/expresto-server@1.4.0-beta` was parsed
+- the installed artifact `node_modules/expresto-server@1.4.0` was parsed
   entry by entry from the `export { ... }` statement in `dist/index.d.ts`.
 
-The cross-check is exact: all 71 export names of the artifact appear on the
+The cross-check is exact: all 72 export names of the artifact appear on the
 page, and every entry marked `stable` or `artifact-only` is present in the
-artifact. Two names (`AnyEventHandler`, `ListenerErrorPayload`) are exported
-by the artifact but not named in the doc's stable list, so the page marks
-them `artifact-only` instead of promising stability.
+artifact. Three names (`AnyEventHandler`, `ListenerErrorPayload`,
+`initConfig`) are exported by the artifact but not named in the doc's stable
+list, so the page marks them `artifact-only` instead of promising stability.
 
 ## Honest initConfig Status
 
 Leo's release note says `initConfig` is publicly exported since the F2 fix.
-That is true on framework `main` (verified in the framework repo's
-`dist/index.d.ts`), but the published `1.4.0-beta` npm artifact installed by
-this app does not export it yet, and `docs/public-api.md` does not list it
-either. The page therefore shows `initConfig` in the bootstrap group with an
-explicit `pending publish` badge and a note stating exactly this, instead of
-listing it as stable.
+With the stable `1.4.0` npm artifact (published 2026-12-24) this is now true
+here as well: the installed artifact exports it (verified:
+`import('expresto-server')` resolves `initConfig` to a `function`). But
+`docs/public-api.md` does not name it in the stable list yet, and the page's
+rule is strict: only doc-listed names are stable. The page therefore shows
+`initConfig` in the bootstrap group with the `artifact-only` badge and a note
+stating exactly this, instead of listing it as stable.
 
 ## Page Structure
 
 - Nine groups in `public-api.md` section order (bootstrap, hooks, events,
   services, plugins, errors, JWT, logging/request-context, config and
   authoring types), each entry carrying a `stable` / `runtime contract` /
-  `artifact-only` / `pending publish` badge plus its doc anchor.
-- "What changed since 1.0.0-beta": a six-row release-delta table backed by
+  `artifact-only` badge plus its doc anchor.
+- "What changed since 1.0.0-beta": a seven-row release-delta table backed by
   `docs/releases.md` (WebSocket accessor in 1.0.0-beta.1, plugins plus
   clustering on the 1.1.0-beta line, scheduler reliability, registry
   lifecycle, ops plus security hooks, WebSocket rate limiting plus structured
-  logging in 1.4.0-beta).
+  logging in 1.4.0-beta, and the 1.4.0 stable promotion).
 - Three boundary cards: the ops endpoints (`/__health`, `/__services`,
   `/__loglevel`, `/__metrics`, `/__routes`, `/__config`, `/__logs`) are
   documented by reference to the Metrics & Observability page, the plugin

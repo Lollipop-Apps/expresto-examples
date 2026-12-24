@@ -4,7 +4,7 @@
 //   1. The framework doc docs/public-api.md (last updated 2026-12-23) in the
 //      expresto-server repository defines the supported v1.x surface. Its rule:
 //      anything not listed there is internal.
-//   2. The installed npm artifact node_modules/expresto-server@1.4.0-beta,
+//   2. The installed npm artifact node_modules/expresto-server@1.4.0,
 //      whose dist/index.d.ts export statement was parsed entry by entry.
 //
 // Status semantics used below:
@@ -13,7 +13,7 @@
 //   "undocumented" - present in the installed artifact but not named in the doc's
 //                    stable list, so it carries no v1.x stability promise yet
 //   "pending"    - public on framework main but missing from the installed
-//                    1.4.0-beta artifact (and from the doc), awaiting the next publish
+//                    artifact (and from the doc), awaiting the next publish
 
 export type PublicApiEntryStatus = "contract" | "pending" | "stable" | "undocumented";
 
@@ -31,7 +31,7 @@ export type PublicApiGroup = {
   title: string;
 };
 
-export const PUBLIC_API_PACKAGE_VERSION = "1.4.0-beta";
+export const PUBLIC_API_PACKAGE_VERSION = "1.4.0";
 
 export const PUBLIC_API_SURFACE_NOTE =
   "Everything on this page is derived from the framework's public-api.md and cross-checked against the installed npm artifact. The doc rule is strict: any name not in the stable list is internal, and importing internal names is unsupported in v1.x.";
@@ -46,7 +46,7 @@ export const publicApiGroups: PublicApiGroup[] = [
       { name: "createServer", kind: "value", status: "stable", note: "returns app, config, logger, hookManager, eventBus, services, getSocketServer()" },
       { name: "ExprestoRuntime", kind: "type", status: "stable" },
       { name: "runtime.getSocketServer()", kind: "value", status: "contract", note: "the Socket.IO server after listen when websocket.enabled=true, otherwise undefined; same instance for the runtime lifetime" },
-      { name: "initConfig", kind: "value", status: "pending", note: "public on framework main since the F2 /__config fix, but NOT exported by the installed 1.4.0-beta npm artifact and not yet in the doc's stable list - treat as internal until the next publish" }
+      { name: "initConfig", kind: "value", status: "undocumented", note: "exported by the installed 1.4.0 artifact since the F2 /__config fix, but not yet named in the doc's stable list - exported today, no v1.x stability promise yet" }
     ]
   },
   {
@@ -214,6 +214,10 @@ export const releaseDeltasSinceFirstBeta: ReleaseDelta[] = [
   {
     version: "1.4.0-beta",
     text: "WebSocket rate limiting via websocket.rateLimit with the expresto-server.websocket.ratelimited event (ADR-015), and structured logging with requestId/service/module/duration, a sanitised-and-echoed x-request-id, and per-request completion lines (EXPSTO-6)."
+  },
+  {
+    version: "1.4.0",
+    text: "First stable release (npm latest, published 2026-12-24): everything from 1.4.0-beta plus shutdown hygiene (F1), the /__config object-bootstrap fallback (F2) that also made initConfig an artifact export, dependency-floor gates, the pentest hardening round (socket-address WS rate-limit buckets with opt-in trustProxy, /__metrics behind the ops.secure chain), and the tsconfig tests/tmp exclusion (N1)."
   }
 ];
 

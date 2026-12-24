@@ -50,8 +50,9 @@ export function PublicApiPage(_props: FeaturePageProps) {
           </strong>
           <p>
             {stableTotal} documented names in {publicApiGroups.length} groups: {counts.contract}{" "}
-            runtime contract members, {counts.undocumented} artifact-only types, and{" "}
-            {counts.pending} name pending the next publish are marked per entry.
+            runtime contract members and {counts.undocumented} artifact-only types
+            {counts.pending > 0 ? `, and ${counts.pending} name pending the next publish` : ""}{" "}
+            are marked per entry.
           </p>
         </div>
         <div className="detail-card">
