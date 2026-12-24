@@ -69,9 +69,10 @@ application:
 | WebSocket rate limiting | `1.4.0-beta` | configurable `websocket.rateLimit` enforced after socket auth, with the `expresto-server.websocket.ratelimited` event |
 | Structured logging | `1.4.0-beta` | sanitised and echoed `x-request-id`, `requestId`/`service`/`module`/`duration` log fields, per-request completion lines |
 
-The final demo scope for these features will be decided after the
-consultation with Francesco: follow-up work packages (EX3 and onward) may add
-demo pages for any subset of this inventory.
+The final demo scope is settled after the Francesco consultation: the whole
+feature inventory is covered by demo pages (security lab, plugin demo, public
+API reference) except clustering, which stays documentation-only by design
+(see the scope note above).
 
 ## Delivery Modes
 
@@ -154,23 +155,22 @@ Preview mode:
 | AP6 | implemented | core pages for routing, security, hooks, services, and EventBus flows | `docs/ap6-core-pages.md` |
 | AP7 | implemented | live demos for scheduler, WebSocket, and observability: scheduler clock job, live-demo snapshot endpoint, backend feed, metrics preview, and the JWT-protected Socket.IO bridge relaying ticks and EventBus messages into the UI | `docs/ap7-live-demos.md` |
 | AP8 | implemented | public API and stable contracts as a reference page: grounded export surface as of 1.4.0-beta with stable-vs-internal marking, release deltas since 1.0.0-beta, and authoring snippets for controller, job, hook, service, and plugin | `docs/ap8-public-api.md` |
-| AP9 | open | QA, tests, preview validation, and final documentation | roadmap section below |
+| AP9 | implemented | smoke suite (32 checks, nine groups) against the live server, preview validation over `file://` and a static server, 375px mobile sweep, dark mode with WCAG-AA tokens, snippet-honesty gate, and final README/roadmap closeout | `docs/ap9-qa.md` |
 
 ### Next Focus
 
-AP8 is delivered; AP9 (QA, tests, preview validation, and final
-documentation) is the next delivery target. The EX3 security lab (security
-hook pipeline trace, resource authorization demo, WebSocket rate limiting,
-and handshake token sources) is delivered on top of AP6/AP7; see
-`docs/ap-security.md`. The EXP plugin demo and the EX6 public API reference
-page are delivered on top of AP8; see `docs/ap8-plugin-demo.md` and
-`docs/ap8-public-api.md`.
+v1 is delivered. AP1 through AP9 are complete, and the EX follow-up cards are
+delivered on top: the EX3 security lab (`docs/ap-security.md`), the EXP plugin
+demo (`docs/ap8-plugin-demo.md`), the EX6 public API reference
+(`docs/ap8-public-api.md`), the EXPV static preview parity pass, and the EX7
+QA closeout (`docs/ap9-qa.md`).
 
-Current focus:
+Future candidates (not scheduled):
 
-- keep the scheduler, EventBus, and metrics surfaces on real runtime data
-- finalize which additional framework features (see the feature inventory in
-  the scope section) become demo pages after the consultation with Francesco
+- interactive clustering demo once the framework supports WebSockets and
+  cluster mode in one runtime (currently mutually exclusive)
+- OpenTelemetry tracing visualization beyond the current metrics coverage
+- refreshing `content/preview/` captures on every framework release
 
 ## Work Packages
 
