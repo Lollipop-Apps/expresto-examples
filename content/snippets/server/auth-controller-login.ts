@@ -15,7 +15,35 @@ export default {
           demoJwtConfig.expiresIn
         );
 
-        res.json({ claims, token, tokenType: "Bearer", user: sessionUser });
+        res.json({
+          claims,
+          expiresIn: demoJwtConfig.expiresIn,
+          issuedAt: new Date().toISOString(),
+          mode: "server",
+          source: "apps/server/src/controllers/auth.controller.ts",
+          token,
+          tokenType: "Bearer",
+          user: sessionUser
+        });
+      }
+    },
+    {
+      method: "get",
+      path: "/session",
+      secure: "jwt",
+      handler: (req: AuthenticatedRequest, res: ExtResponse) => {
+        const claims = (req.auth ?? {}) as Record<string, unknown>;
+        const sessionUser = normalizeSessionUser(req.user);
+
+        res.json({
+          claims,
+          expiresIn: demoJwtConfig.expiresIn,
+          issuedAt: new Date().toISOString(),
+          mode: "server",
+          source: "apps/server/src/controllers/auth.controller.ts",
+          tokenType: "Bearer",
+          user: sessionUser
+        });
       }
     }
   ]

@@ -1,7 +1,3 @@
-// apps/server/src/jobs/contextDemo.job.ts - job context demo.
-// One scheduled run proves every HookContext facet at once: ctx.logger
-// (structured application log, visible via the /__logs ops tail), ctx.config
-// (values read inside the job), ctx.eventBus (the emission itself).
 const contextDemoJob: SchedulerModule = {
   id: "contextDemo",
   async run(ctx) {

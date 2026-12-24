@@ -1,42 +1,42 @@
-// Excerpt of the rollback scenario runner (apps/server/src/plugins/plugin-scenario-runner.ts).
-// The runner boots a real createServer() with [plugin-demo, broken-demo]; the
-// second plugin throws. These are the assertions the Plugin System page shows
-// as PASS/FAIL evidence after the child process exits.
+  const internals = getPluginDemoInternals();
 
-const internals = getPluginDemoInternals();
+  checks.push({
+    detail: startupError
+      ? `createServer() rejected startup with: ${startupError.message}`
+      : "createServer() unexpectedly succeeded - the broken plugin did not abort startup",
+    name: "startup-aborts-on-broken-plugin",
+    ok: startupError !== null && startupError.message.includes("broken demo plugin refuses to load")
+  });
 
-checks.push({
-  name: "startup-aborts-on-broken-plugin",
-  ok: startupError !== null && startupError.message.includes("broken demo plugin refuses to load"),
-  detail: `createServer() rejected startup with: ${startupError?.message}`
-});
+  const demoTrace = internals.trace.filter(entry => entry.plugin === "plugin-demo");
+  const registeredStages = new Set(demoTrace.map(entry => entry.stage));
 
-checks.push({
-  name: "startup-never-activated-anything",
-  ok: !registeredStages.has("startup"),
-  detail: "no STARTUP trace entry exists: the INITIALIZE/STARTUP hooks never ran"
-});
+  checks.push({
+    detail: `the good plugin had registered: ${["setup", "service", "controller", "witness"].filter(stage => registeredStages.has(stage as never)).join(", ")} before the failure`,
+    name: "good-plugin-was-fully-registered",
+    ok: ["setup", "service", "controller", "witness"].every(stage => registeredStages.has(stage as never))
+  });
 
-checks.push({
-  name: "rollback-runs-in-reverse-plugin-order",
-  ok: brokenRollbackIndex >= 0 && goodRollbackIndex >= 0 && brokenRollbackIndex < goodRollbackIndex,
-  detail: "log order: 'Rolling back plugin broken-demo' precedes 'Rolling back plugin plugin-demo'"
-});
+  checks.push({
+    detail: registeredStages.has("startup")
+      ? "STARTUP fired despite the failed plugin load - startup did not abort before activation"
+      : "no STARTUP trace entry exists: the INITIALIZE/STARTUP hooks never ran",
+    name: "startup-never-activated-anything",
+    ok: !registeredStages.has("startup")
+  });
 
-checks.push({
-  name: "plugin-services-removed-from-registry",
-  ok: witnessServiceGone && brokenServiceGone,
-  detail: "servicesAccess.has('pluginDemoWitness') = false, has('brokenDemoService') = false"
-});
+  const logText = await readLogWithRetry(
+    logPath,
+    text => text.includes("Rolling back plugin 'broken-demo'") && text.includes("Rolling back plugin 'plugin-demo'")
+  );
+  const brokenRollbackIndex = logText.indexOf("Rolling back plugin 'broken-demo'");
+  const goodRollbackIndex = logText.indexOf("Rolling back plugin 'plugin-demo'");
 
-checks.push({
-  name: "event-subscription-removed",
-  ok: witnessAfter === witnessBefore,
-  detail: "emitting the decision event after rollback left the witness counter unchanged"
-});
-
-checks.push({
-  name: "port-never-bound",
-  ok: refused,
-  detail: `connecting to 127.0.0.1:${ROLLBACK_PORT} was refused - the failed runtime never bound the port`
-});
+  checks.push({
+    detail:
+      brokenRollbackIndex >= 0 && goodRollbackIndex >= 0
+        ? `log order: broken-demo at byte ${brokenRollbackIndex}, plugin-demo at byte ${goodRollbackIndex} (reverse of load order)`
+        : "both rollback log lines must exist (the framework logs one per loaded plugin during rollback)",
+    name: "rollback-runs-in-reverse-plugin-order",
+    ok: brokenRollbackIndex >= 0 && goodRollbackIndex >= 0 && brokenRollbackIndex < goodRollbackIndex
+  });

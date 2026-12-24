@@ -1,16 +1,24 @@
-// Excerpt of the real demo plugin (apps/server/src/plugins/plugin-demo.plugin.ts).
-// The demo runtime loads this plugin through the `plugins` array in
-// middleware.config.json - it is not a mock. Every code line below is verbatim
-// from that file; omitted code is replaced by a bare `...` marker. The context
-// members shown (registerService, registerController, eventBus.on, hooks.on,
-// returned cleanup) are exactly the documented supported plugin surface.
-
 const pluginDemo: ExprestoPlugin = async (ctx: ExprestoPluginContext) => {
   const options = ctx.options as { relayEvent?: string; traceToStdout?: boolean };
   const relayEvent = options.relayEvent ?? DEFAULT_RELAY_EVENT;
-  ...
+
+  if (options.traceToStdout) {
+    enablePluginDemoTraceEcho();
+  }
+
+  recordPluginDemoTrace(
+    ctx.name,
+    "setup",
+    "plugin setup ran during createServer(), before LifecycleHook.INITIALIZE"
+  );
+  capturePluginDemoContext({ eventBus: ctx.eventBus, servicesAccess: ctx.services });
+
   // 1. Service: registered through the plugin context so startup rollback can
-  //    shut it down and remove it deterministically.
+  //    shut it down and remove it deterministically. The plugin context
+  //    exposes services read-only by design (PluginServiceAccess: get/has/
+  //    list), so a plugin never transitions its own service status; the demo
+  //    app marks this service 'ready' through a LifecycleHook.STARTUP hook
+  //    in apps/server/src/main.ts (registry-owner rule, see AP9 QA notes).
   ctx.registerService(SERVICE_NAME, {
     health: async () => ({
       detail: `witnessed ${getPluginDemoInternals().witness.observed} authorize decisions`,
@@ -37,10 +45,63 @@ const pluginDemo: ExprestoPlugin = async (ctx: ExprestoPluginContext) => {
         path: "/",
         secure: false,
         handler: (_req: ExtRequest, res: ExtResponse) => {
-          ...
+          const internals = getPluginDemoInternals();
+
+          res.json({
+            config: {
+              decisionEvent: DECISION_EVENT,
+              loadOrder: "plugins load in config order, before LifecycleHook.INITIALIZE",
+              name: ctx.name,
+              options: ctx.options,
+              relayEvent,
+              route: "GET /api/plugins-demo/",
+              serviceName: SERVICE_NAME,
+              source: SOURCE_FILE
+            },
+            lifecycle: {
+              activated: internals.activated,
+              captured: internals.captured,
+              trace: internals.trace,
+              witness: internals.witness
+            },
+            snapshotSource: SOURCE_FILE
+          });
         }
       },
-      ...
+      {
+        method: "post",
+        path: "/scenarios/rollback",
+        secure: "jwt",
+        handler: async (_req: ExtRequest, res: ExtResponse) => {
+          const outcome = await runScenarioProcess("rollback");
+          res.json({
+            deliveredBy: `plugin:${ctx.name} (${SOURCE_FILE})`,
+            evidence: outcome.evidence,
+            exitCode: outcome.exitCode,
+            failure: outcome.failure ?? null,
+            ok: outcome.evidence?.ok === true,
+            scenario: "rollback",
+            signal: outcome.signal
+          });
+        }
+      },
+      {
+        method: "post",
+        path: "/scenarios/graceful",
+        secure: "jwt",
+        handler: async (_req: ExtRequest, res: ExtResponse) => {
+          const outcome = await runScenarioProcess("graceful");
+          res.json({
+            deliveredBy: `plugin:${ctx.name} (${SOURCE_FILE})`,
+            evidence: outcome.evidence,
+            exitCode: outcome.exitCode,
+            failure: outcome.failure ?? null,
+            ok: outcome.evidence?.ok === true,
+            scenario: "graceful",
+            signal: outcome.signal
+          });
+        }
+      }
     ]
   });
   recordPluginDemoTrace(ctx.name, "controller", "mounted GET /api/plugins-demo/ via ctx.registerController");
@@ -76,10 +137,12 @@ const pluginDemo: ExprestoPlugin = async (ctx: ExprestoPluginContext) => {
     recordPluginDemoTrace(ctx.name, "initialize", "LifecycleHook.INITIALIZE fired after plugin setup completed");
   });
   ctx.hooks.on(LifecycleHook.STARTUP, async () => {
+    setPluginDemoActivated(true);
     recordPluginDemoTrace(ctx.name, "startup", "LifecycleHook.STARTUP fired: plugin is active");
     ctx.logger.app.info(`plugin '${ctx.name}' is active`);
   });
   ctx.hooks.on(LifecycleHook.SHUTDOWN, async () => {
+    setPluginDemoActivated(false);
     recordPluginDemoTrace(ctx.name, "shutdown", "LifecycleHook.SHUTDOWN fired: plugin is deactivating");
   });
 

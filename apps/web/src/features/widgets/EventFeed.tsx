@@ -8,6 +8,9 @@ export type EventFeedEntry = {
   key: string;
   time: string;
   title: string;
+  // Per-entry transport label (Giovanni EX2 pre-acceptance): makes visible
+  // which path delivered this entry, e.g. "websocket" vs "backend listener".
+  transport?: string;
 };
 
 type EventFeedProps = {
@@ -34,11 +37,12 @@ export function EventFeed({ cap, emptyBody, emptyTitle, entries, source }: Event
   return (
     <>
       {chip}
-      <div className="preview-feed-list">
+      <div className="preview-feed-list" role="log" aria-live="polite" aria-label="Live feed">
         {visibleEntries.map(entry => (
           <div className="preview-feed-item" key={entry.key}>
             <strong>{entry.title}</strong>
             <span className="preview-feed-item__meta">{entry.time}</span>
+            {entry.transport ? <span className="feed-transport-chip">{entry.transport}</span> : null}
             {entry.detail !== undefined ? <span>{entry.detail}</span> : null}
           </div>
         ))}

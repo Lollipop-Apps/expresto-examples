@@ -19,7 +19,8 @@ fallback.
   `invalid_token` (both surface in the structured application log through the
   bridge's `expresto-server.websocket.error` observer)
 - the workspace shows the live socket connection state (`connecting`, `open`,
-  `closed`, `error`), reconnects on token refresh, and labels every feed
+  `closed`, `error`), reconnects after a new login or token change (there is
+  no token-refresh flow in the demo), and labels every feed
   entry with the transport it arrived on (`websocket` or `polling`)
 - the static preview stays fully offline: it never calls the API and never
   opens a socket, and it is labelled as static preview data

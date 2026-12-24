@@ -1,8 +1,3 @@
-// Excerpt of the Plugin System page client (apps/web/src/lib/plugin-demo-runtime.ts).
-// The scenario buttons POST to the plugin's own JWT-protected routes; the
-// server spawns the real scenario child process and returns its evidence.
-// Preview mode answers with a deterministic twin of the same evidence shape.
-
 export async function runPluginScenario(
   kind: PluginScenarioKind,
   token: string
@@ -15,6 +10,7 @@ export async function runPluginScenario(
       failure: null,
       ok: true,
       scenario: kind,
+      simulated: true,
       signal: null
     };
   }
@@ -27,6 +23,3 @@ export async function runPluginScenario(
   if (!response.ok) {
     throw new Error(await parseApiError(response));
   }
-
-  return (await response.json()) as PluginScenarioResult;
-}

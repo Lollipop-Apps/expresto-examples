@@ -21,9 +21,19 @@ export default {
       method: "post",
       path: "/events/:presetId",
       secure: "jwt",
-      handler: async (req: ExtRequest<{ presetId: string }>, res: ExtResponse) => {
-        const eventSystem = await emitEventPreset(req.params.presetId);
-        res.json(eventSystem);
+      handler: async (req: ExtRequest<EventPresetParams>, res: ExtResponse) => {
+        try {
+          const eventSystem = await emitEventPreset(req.params.presetId);
+          res.json(eventSystem);
+        } catch (error) {
+          const message = error instanceof Error ? error.message : "Unknown EventBus demo error.";
+
+          if (message.startsWith("Unknown event preset")) {
+            throw new NotFoundError(message);
+          }
+
+          throw error;
+        }
       }
     }
   ]

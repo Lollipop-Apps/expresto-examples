@@ -1,9 +1,3 @@
-// apps/server/src/lib/ops-console-demo.ts - Request-Trace handler.
-// The framework middleware has already sanitized the client x-request-id,
-// echoed it as a response header, and will write one structured completion
-// line with requestId + duration. The handler reads the effective id via
-// getRequestId and adds one DEBUG line - invisible at the configured INFO
-// level, visible the moment /__loglevel switches the runtime to debug.
 export function handleOpsTrace(req: ExtRequest): OpsTraceResponse {
   const requestId = getRequestId(req) ?? null;
 
