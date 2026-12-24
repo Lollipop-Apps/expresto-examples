@@ -199,6 +199,7 @@ export const featurePageContent: Record<string, AuthoredFeaturePageContent> = {
     highlights: [
       "The route catalog is surfaced through a dedicated demo controller instead of static placeholder text.",
       "Security remains declared per handler through public, basic, or jwt route metadata.",
+      "A live demo controller shows four handler authoring styles (inline arrow, named function, lambda const, class method reference) side by side, each route reporting the style that served it.",
       "The page ties the health, auth, and demo endpoints together as one concrete routing story."
     ],
     demo: {
@@ -211,6 +212,7 @@ export const featurePageContent: Record<string, AuthoredFeaturePageContent> = {
         "POST /api/auth/login",
         "GET /api/auth/session",
         "GET /api/demo/core-features",
+        "GET /api/demo/handler-styles/:variant (inline, named, lambda, class)",
         "GET /api/demo/security (lab snapshot)",
         "GET /api/demo/security/permitted (jwt, hook allows)",
         "GET /api/demo/security/forbidden (jwt, hook denies with 403)",
@@ -221,6 +223,10 @@ export const featurePageContent: Record<string, AuthoredFeaturePageContent> = {
       {
         type: "shared-snippet",
         snippetId: "controllers.demo-controller"
+      },
+      {
+        type: "shared-snippet",
+        snippetId: "controllers.handler-styles"
       },
       {
         type: "shared-snippet",

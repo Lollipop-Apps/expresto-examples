@@ -181,6 +181,24 @@ async function main() {
     `HTTP ${health.status} status=${health.body?.status} contextRoot=${health.body?.contextRoot}`
   );
 
+  // A2. Handler-styles demo controller: one controller, four documented
+  // authoring styles, each route reporting the style that served it.
+  const stylesIndex = await api("/api/demo/handler-styles");
+  record(
+    "A",
+    "GET /api/demo/handler-styles -> 200 with four style entries (public route)",
+    stylesIndex.status === 200 && (stylesIndex.body?.styles ?? []).length === 4,
+    `HTTP ${stylesIndex.status} styles=${(stylesIndex.body?.styles ?? []).length}`
+  );
+
+  const classStyle = await api("/api/demo/handler-styles/class");
+  record(
+    "A",
+    "GET /api/demo/handler-styles/class -> 200 served by class method reference",
+    classStyle.status === 200 && classStyle.body?.style === "Class method reference",
+    `HTTP ${classStyle.status} style=${classStyle.body?.style} handler=${classStyle.body?.handler}`
+  );
+
   // B. Login Basic -> JWT; wrong credentials rejected.
   const loginOk = await login();
   const token = typeof loginOk.body?.token === "string" ? loginOk.body.token : null;

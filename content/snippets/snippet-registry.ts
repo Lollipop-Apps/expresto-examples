@@ -12,6 +12,7 @@ import coreFeatureServicesSnippet from "./server/core-feature-services.ts?raw";
 import demoControllerCoreFeaturesSnippet from "./server/demo-controller-core-features.ts?raw";
 import eventDemoEmitterSnippet from "./server/event-demo-emitter.ts?raw";
 import flakyDemoJobSnippet from "./server/flaky-demo-job.ts?raw";
+import handlerStylesControllerSnippet from "./server/handler-styles-controller.ts?raw";
 import jwtResponseSnippet from "./server/jwt-response.ts?raw";
 import liveDemoSocketBridgeSnippet from "./server/live-demo-socket-bridge.ts?raw";
 import opsHealthContributorsSnippet from "./server/ops-health-contributors.ts?raw";
@@ -99,6 +100,16 @@ const snippetRegistry = {
     language: "ts",
     sourceLabel: "Current implementation",
     code: demoControllerCoreFeaturesSnippet.trim()
+  },
+  "controllers.handler-styles": {
+    title: "Handler authoring styles (live demo controller)",
+    description:
+      "One real controller answering four routes with four documented handler styles: inline arrow, named function reference, arrow lambda const, and class method reference. Verbatim copy of the live file; each route reports the style that served it.",
+    emphasis: "current",
+    filePath: "apps/server/src/controllers/handler-styles.controller.ts",
+    language: "ts",
+    sourceLabel: "Current implementation",
+    code: handlerStylesControllerSnippet.trim()
   },
   "hooks.registration": {
     title: "Lifecycle hook registration",

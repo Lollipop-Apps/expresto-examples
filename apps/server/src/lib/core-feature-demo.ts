@@ -138,6 +138,14 @@ const routeCatalog: RouteEntry[] = [
   },
   {
     method: "GET",
+    path: "/api/demo/handler-styles/:variant",
+    security: "public",
+    controller: "handler-styles.controller.ts",
+    source: "apps/server/src/controllers/handler-styles.controller.ts",
+    summary: "Four routes answered by four handler authoring styles: inline arrow, named function, lambda const, class method reference."
+  },
+  {
+    method: "GET",
     path: "/api/demo/live-demo",
     security: "public",
     controller: "demo.controller.ts",
