@@ -59,6 +59,29 @@ const previewDir = resolve(repositoryRoot, "content/preview");
 const mockFiles = (await readdir(previewDir)).filter(name => name.endsWith(".json")).sort();
 const webSource = await collectSources(resolve(repositoryRoot, "apps/web/src"));
 
+// Fixed required set (Giovanni EXPVR N1): a deleted mock file must fail this
+// gate on its own, not only via the TypeScript build (TS2307). The capture
+// script writes exactly these mocks; anything missing is an error, anything
+// extra is still caught by the orphan check below.
+const REQUIRED_MOCKS = [
+  "auth-session.json",
+  "bootstrap.json",
+  "core-features.json",
+  "live-runtime.json",
+  "ops-console.json",
+  "ops-services.json",
+  "plugin-demo.json",
+  "registry-demo.json",
+  "scheduler-logs.json",
+  "security.json"
+];
+
+for (const fileName of REQUIRED_MOCKS) {
+  if (!mockFiles.includes(fileName)) {
+    fail(`content/preview/${fileName} is missing (required preview mock)`);
+  }
+}
+
 for (const fileName of mockFiles) {
   if (!webSource.includes(`content/preview/${fileName}`)) {
     fail(`content/preview/${fileName} is not imported by apps/web/src (orphaned mock)`);

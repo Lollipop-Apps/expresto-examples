@@ -310,6 +310,9 @@ Special case:
 - after every relevant change, a build or the matching project check must be executed
 - since AP2, a real application build is mandatory
 - build or check results must be mentioned briefly in the closeout
+- committed build artifacts: `preview/` is the only build output tracked in
+  git; `apps/web/dist` and `apps/server/dist` are gitignored build outputs
+  and are never committed (AP9 documentation correction)
 
 ## Recommended Execution Order
 
