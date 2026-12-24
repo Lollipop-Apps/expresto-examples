@@ -1,0 +1,86 @@
+{
+  "demoNames": ["demoConfigStore", "demoCache", "demoSearchIndex"],
+  "healthAll": {
+    "demoCache": {
+      "checked": true,
+      "detail": "9 entries",
+      "ok": true,
+      "status": "ready"
+    },
+    "demoConfigStore": {
+      "checked": true,
+      "detail": "4 entries",
+      "ok": true,
+      "status": "ready"
+    },
+    "demoSearchIndex": {
+      "checked": true,
+      "detail": "9 entries",
+      "ok": true,
+      "status": "ready"
+    }
+  },
+  "lastRun": {
+    "at": "2026-03-22T10:30:21.000Z",
+    "blockedServices": [],
+    "mode": "healthy",
+    "orderUsed": ["demoConfigStore", "demoCache", "demoSearchIndex"]
+  },
+  "source": "content/preview/registry-demo.json",
+  "startupOrder": ["demoConfigStore", "demoCache", "demoSearchIndex"],
+  "statusEvents": [
+    {
+      "detail": "status starting -> ready",
+      "event": "services.status.changed",
+      "id": 21,
+      "name": "demoSearchIndex",
+      "statusFrom": "starting",
+      "statusTo": "ready",
+      "summary": "demoSearchIndex · status.changed · starting -> ready",
+      "ts": "2026-03-22T10:30:21.000Z"
+    },
+    {
+      "detail": "status starting -> ready",
+      "event": "services.status.changed",
+      "id": 20,
+      "name": "demoCache",
+      "statusFrom": "starting",
+      "statusTo": "ready",
+      "summary": "demoCache · status.changed · starting -> ready",
+      "ts": "2026-03-22T10:30:20.800Z"
+    },
+    {
+      "detail": "status starting -> ready",
+      "event": "services.status.changed",
+      "id": 19,
+      "name": "demoConfigStore",
+      "statusFrom": "starting",
+      "statusTo": "ready",
+      "summary": "demoConfigStore · status.changed · starting -> ready",
+      "ts": "2026-03-22T10:30:20.600Z"
+    }
+  ],
+  "views": [
+    {
+      "dependsOn": [],
+      "health": { "detail": "4 entries", "ok": true },
+      "name": "demoConfigStore",
+      "state": { "broken": false, "entries": 4 },
+      "status": "ready"
+    },
+    {
+      "dependsOn": ["demoConfigStore"],
+      "health": { "detail": "9 entries", "ok": true },
+      "name": "demoCache",
+      "state": { "broken": false, "entries": 9 },
+      "status": "ready"
+    },
+    {
+      "dependsOn": ["demoCache"],
+      "health": { "detail": "9 entries", "ok": true },
+      "name": "demoSearchIndex",
+      "state": { "broken": false, "entries": 9 },
+      "status": "ready"
+    }
+  ]
+}

@@ -14,3 +14,15 @@ export const LIVE_SOCKET_RATE_LIMITED_EVENT = "expresto-examples.live.rate-limit
 // Every inbound non-reserved message counts against websocket.rateLimit, so
 // a burst on this event is the documented way to cross the message limit.
 export const LIVE_DEMO_FLOOD_EVENT = "expresto-examples.demo.flood";
+
+// Emitted by the contextDemo job through ctx.eventBus (criterion: every
+// HookContext facet visible). The scheduler-demo lib captures the emitted
+// config facets from this event; the message-board flow reuses the same
+// eventBus relay so the emission also lands in the transport feed.
+export const CONTEXT_DEMO_EVENT = "expresto-examples.demo.scheduler.context";
+
+// Server-internal relay event: the scheduler-demo lib emits every recorded
+// reliability feed entry on this name, and the Socket.IO bridge forwards it
+// to connected clients exactly like the clock-tick and EventBus relays.
+export const RELIABILITY_RELAY_EVENT = "expresto-examples.demo.reliability-entry";
+export const LIVE_SOCKET_RELIABILITY_EVENT = "expresto-examples.live.reliability";

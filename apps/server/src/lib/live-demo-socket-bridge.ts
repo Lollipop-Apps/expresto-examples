@@ -16,6 +16,8 @@ import {
   LIVE_SOCKET_CLOCK_TICK_EVENT,
   LIVE_SOCKET_EVENT_BUS_EVENT,
   LIVE_SOCKET_RATE_LIMITED_EVENT,
+  LIVE_SOCKET_RELIABILITY_EVENT,
+  RELIABILITY_RELAY_EVENT,
   SCHEDULER_TICK_EVENT
 } from "./live-demo-events.js";
 
@@ -297,6 +299,15 @@ export function attachLiveDemoSocketBridge(runtime: ExprestoRuntime, eventBus: E
           text: payload.text ?? ""
         })
       );
+    })
+  );
+
+  // Scheduler reliability feed (EX4): every recorded scheduler.job.* and
+  // services.status.changed entry is pushed as-is. The scheduler-demo lib
+  // already shaped the payload; the bridge only transports it.
+  unsubscribers.push(
+    eventBus.on<StandardEventPayload<Record<string, unknown>>>(RELIABILITY_RELAY_EVENT, payload => {
+      io.emit(LIVE_SOCKET_RELIABILITY_EVENT, payload);
     })
   );
 

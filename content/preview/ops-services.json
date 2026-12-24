@@ -1,0 +1,31 @@
+{
+  "services": [
+    { "name": "featureCatalog", "kind": "plain" },
+    { "name": "demoMessageBoard", "kind": "plain" },
+    { "name": "liveDemoFeed", "kind": "plain" },
+    {
+      "name": "demoConfigStore",
+      "kind": "lifecycle",
+      "status": "ready",
+      "dependsOn": [],
+      "health": { "ok": true, "checked": true, "status": "ready", "detail": "4 entries" }
+    },
+    {
+      "name": "demoCache",
+      "kind": "lifecycle",
+      "status": "ready",
+      "dependsOn": ["demoConfigStore"],
+      "health": { "ok": true, "checked": true, "status": "ready", "detail": "9 entries" }
+    },
+    {
+      "name": "demoSearchIndex",
+      "kind": "lifecycle",
+      "status": "ready",
+      "dependsOn": ["demoCache"],
+      "health": { "ok": true, "checked": true, "status": "ready", "detail": "9 entries" }
+    },
+    { "name": "scheduler", "kind": "plain" },
+    { "name": "routes", "kind": "plain" },
+    { "name": "websocketManager", "kind": "plain" }
+  ]
+}

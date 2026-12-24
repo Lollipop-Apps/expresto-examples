@@ -103,6 +103,18 @@ export function WebSocketPage({ live, runtimeSnapshot }: FeaturePageProps) {
             visible in the feed below.
           </p>
         </div>
+        <div className="detail-card">
+          <span className="detail-card__label">Disconnect recovery</span>
+          <strong>one guarded auto-reconnect per disconnect</strong>
+          <p>
+            A rate-limit disconnect ("io server disconnect") suppresses socket.io's automatic
+            reconnect. This client schedules exactly one manual reconnect {rateLimit.windowMs}ms +
+            2000ms after the disconnect - the limit window resets at the disconnect, so the fresh
+            handshake lands after it. If the server force-closes again without a successful
+            connect in between, a loop guard keeps the socket closed and the polling feed takes
+            over; the connection state text above narrates each step.
+          </p>
+        </div>
       </div>
 
       <div className="demo-button-row">
