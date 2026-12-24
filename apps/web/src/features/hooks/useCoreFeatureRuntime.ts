@@ -6,6 +6,7 @@ import {
   loadCoreFeatureRuntime,
   type CoreFeatureRuntime
 } from "../../lib/core-feature-runtime";
+import { subscribeLiveDemoSocketMessages } from "../../lib/live-demo-socket";
 
 export type EventBusActions = {
   errorMessage: string;
@@ -19,6 +20,42 @@ export type CoreFeatureRuntimeState = {
   loadState: RuntimeDataLoadState;
   runtime: CoreFeatureRuntime | null;
 };
+
+const MAX_EVENT_ENTRIES = 6;
+
+const EVENT_NAME = "expresto-examples.demo.event-system.message";
+const EVENT_WS_SOURCE = "apps/server/src/lib/live-demo-socket-bridge.ts (websocket)";
+
+// Merges one Socket.IO-relayed EventBus message into the visible event
+// system slice. Identical records that already arrived through the polling
+// snapshot (same preset and server timestamp) are never duplicated.
+function applySocketEvent(
+  eventSystem: CoreFeatureRuntime["eventSystem"],
+  message: { label: string; presetId: string; recordedAt: string; text: string }
+): CoreFeatureRuntime["eventSystem"] {
+  const alreadyRecorded = eventSystem.recentEvents.some(
+    entry => entry.presetId === message.presetId && entry.recordedAt === message.recordedAt
+  );
+
+  return {
+    ...eventSystem,
+    lastPresetId: message.presetId,
+    recentEvents: alreadyRecorded
+      ? eventSystem.recentEvents
+      : [
+          {
+            eventName: EVENT_NAME,
+            label: message.label,
+            presetId: message.presetId,
+            recordedAt: message.recordedAt,
+            source: EVENT_WS_SOURCE,
+            text: message.text
+          },
+          ...eventSystem.recentEvents
+        ].slice(0, MAX_EVENT_ENTRIES),
+    selectedText: message.text
+  };
+}
 
 export function useCoreFeatureRuntime(
   token: string,
@@ -71,6 +108,26 @@ export function useCoreFeatureRuntime(
       cancelled = true;
     };
   }, [token]);
+
+  // Transport seam (F10): preset messages reach this page through the one
+  // shared Socket.IO connection owned by useLiveDemoRuntime. This hook only
+  // subscribes to its typed messages; it never opens a socket itself.
+  useEffect(() => {
+    return subscribeLiveDemoSocketMessages(message => {
+      if (message.kind !== "event-bus-demo") {
+        return;
+      }
+
+      setRuntime(current =>
+        current
+          ? {
+              ...current,
+              eventSystem: applySocketEvent(current.eventSystem, message)
+            }
+          : current
+      );
+    });
+  }, []);
 
   const runPreset = useCallback(
     async (presetId: string) => {

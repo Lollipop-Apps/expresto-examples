@@ -34,13 +34,16 @@ export type LiveDemoRuntime = {
   };
   websocket: {
     authMode: string;
+    bridgeAttached: boolean;
+    connectedClients: number;
     note: string;
     path: string;
+    rejectedHandshakes: number;
     status: string;
   };
 };
 
-function isPreviewMode(): boolean {
+export function isPreviewMode(): boolean {
   return window.location.protocol === "file:";
 }
 

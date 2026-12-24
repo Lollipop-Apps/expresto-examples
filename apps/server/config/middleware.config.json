@@ -45,6 +45,10 @@
       }
     }
   },
+  "websocket": {
+    "enabled": true,
+    "path": "/socket.io"
+  },
   "ops": {
     "enabled": false
   },
