@@ -2,7 +2,7 @@
 // components (page, template, protected shell) to HTML strings so the smoke
 // can assert on actual render output instead of source text.
 
-import "./window-shim";
+import { setRenderMode } from "./window-shim";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 
@@ -29,6 +29,9 @@ export function renderPublicApiSurface() {
   const page = getFeaturePageDescriptor(feature);
   const session = { ...previewAuth.session, features: featureNavigation.items };
 
+  // Shell and template mirror the committed preview/ artifact: preview mode.
+  setRenderMode("preview");
+
   const shell = renderToString(
     createElement(ProtectedShell, {
       applicationTitle: "expresto-examples",
@@ -51,9 +54,23 @@ export function renderPublicApiSurface() {
   );
 
   // The page ignores runtime data by design; rendering once per mode proves
-  // live and preview produce byte-identical static content.
-  const demoLive = renderToString(createElement(PublicApiPage, {}));
-  const demoPreview = renderToString(createElement(PublicApiPage, {}));
+  // live and preview produce byte-identical static content. This is a real
+  // assertion, not a tautology: setRenderMode flips both signals
+  // isPreviewMode() reads (MODE via the smoke's esbuild define,
+  // location.protocol via the shim), so a component that branches on preview
+  // mode renders different HTML into demoPreview than into demoLive and the
+  // smoke's identity check fails.
+  const renderDemo = (mode: "live" | "preview") => {
+    setRenderMode(mode);
+    try {
+      return renderToString(createElement(PublicApiPage, {}));
+    } finally {
+      setRenderMode("preview");
+    }
+  };
+
+  const demoLive = renderDemo("live");
+  const demoPreview = renderDemo("preview");
 
   return { demo: demoLive, demoLive, demoPreview, shell, template };
 }
