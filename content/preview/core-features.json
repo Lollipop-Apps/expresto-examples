@@ -114,49 +114,49 @@
         "hook": "security",
         "detail": "Validated the secured request GET /api/demo/core-features.",
         "source": "apps/server/src/main.ts",
-        "recordedAt": "2026-12-24T05:45:58.318Z"
+        "recordedAt": "2026-12-24T06:53:10.113Z"
       },
       {
         "hook": "security",
         "detail": "Validated the secured request GET /api/system/health.",
         "source": "apps/server/src/main.ts",
-        "recordedAt": "2026-12-24T05:45:58.317Z"
+        "recordedAt": "2026-12-24T06:53:10.112Z"
       },
       {
         "hook": "security",
         "detail": "Validated the secured request POST /api/auth/login.",
         "source": "apps/server/src/main.ts",
-        "recordedAt": "2026-12-24T05:45:58.311Z"
+        "recordedAt": "2026-12-24T06:53:10.108Z"
       },
       {
         "hook": "security",
-        "detail": "Validated the secured request GET /api/system/health.",
+        "detail": "Validated the secured request POST /api/demo/events/greeting.",
         "source": "apps/server/src/main.ts",
-        "recordedAt": "2026-12-24T05:45:58.268Z"
+        "recordedAt": "2026-12-24T06:52:22.710Z"
       },
       {
         "hook": "security",
-        "detail": "Validated the secured request GET /api/system/health.",
+        "detail": "Validated the secured request POST /api/demo/events/info.",
         "source": "apps/server/src/main.ts",
-        "recordedAt": "2026-12-24T05:45:58.258Z"
+        "recordedAt": "2026-12-24T06:52:21.206Z"
       },
       {
-        "hook": "postInit",
-        "detail": "Controllers are available and the API is reachable below /api.",
+        "hook": "security",
+        "detail": "Validated the secured request POST /api/demo/events/warning.",
         "source": "apps/server/src/main.ts",
-        "recordedAt": "2026-12-24T05:45:56.924Z"
+        "recordedAt": "2026-12-24T06:52:19.701Z"
       },
       {
-        "hook": "preInit",
-        "detail": "Prepared middleware before loading controllers from /Users/thomas.matzke.360/Projekte/privat/expresto-examples/apps/server/dist/controllers.",
+        "hook": "security",
+        "detail": "Validated the secured request POST /api/demo/events/greeting.",
         "source": "apps/server/src/main.ts",
-        "recordedAt": "2026-12-24T05:45:56.920Z"
+        "recordedAt": "2026-12-24T06:52:18.195Z"
       },
       {
-        "hook": "startup",
-        "detail": "Registered the demo services in the ServiceRegistry for route, message-board, and live-feed inspection.",
+        "hook": "security",
+        "detail": "Validated the secured request POST /api/auth/login.",
         "source": "apps/server/src/main.ts",
-        "recordedAt": "2026-12-24T05:45:56.894Z"
+        "recordedAt": "2026-12-24T06:52:18.184Z"
       }
     ],
     "registeredHooks": [
@@ -243,7 +243,40 @@
         "tone": "info"
       }
     ],
-    "recentEvents": [],
+    "recentEvents": [
+      {
+        "eventName": "expresto-examples.demo.event-system.message",
+        "label": "Greeting",
+        "presetId": "greeting",
+        "recordedAt": "2026-12-24T06:52:22.710Z",
+        "source": "apps/server/src/controllers/demo.controller.ts",
+        "text": "Hello from the live EventBus demo. This text reached the workspace through the backend listener."
+      },
+      {
+        "eventName": "expresto-examples.demo.event-system.message",
+        "label": "Info",
+        "presetId": "info",
+        "recordedAt": "2026-12-24T06:52:21.206Z",
+        "source": "apps/server/src/controllers/demo.controller.ts",
+        "text": "Informational EventBus preset delivered from the server-side demo controller into the workspace message board."
+      },
+      {
+        "eventName": "expresto-examples.demo.event-system.message",
+        "label": "Warning",
+        "presetId": "warning",
+        "recordedAt": "2026-12-24T06:52:19.701Z",
+        "source": "apps/server/src/controllers/demo.controller.ts",
+        "text": "Warning preset emitted through the runtime EventBus. The text field reflects the latest protected event."
+      },
+      {
+        "eventName": "expresto-examples.demo.event-system.message",
+        "label": "Greeting",
+        "presetId": "greeting",
+        "recordedAt": "2026-12-24T06:52:18.196Z",
+        "source": "apps/server/src/controllers/demo.controller.ts",
+        "text": "Hello from the live EventBus demo. This text reached the workspace through the backend listener."
+      }
+    ],
     "selectedText": "Hello from the live EventBus demo. This text reached the workspace through the backend listener."
   }
 }

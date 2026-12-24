@@ -10,9 +10,14 @@ import { FeaturePageTemplate } from "../../apps/web/src/features/pages/FeaturePa
 import { getFeaturePageDescriptor } from "../../apps/web/src/features/pages/feature-page-content";
 import { PublicApiPage } from "../../apps/web/src/features/pages/public-api/PublicApiPage";
 import { ProtectedShell } from "../../apps/web/src/features/shell/ProtectedShell";
+import { publicApiGroups } from "../../content/features/public-api-surface";
 import featureNavigation from "../../content/features/navigation.json";
 import previewAuth from "../../content/preview/auth-session.json";
 import previewBootstrap from "../../content/preview/bootstrap.json";
+
+// The smoke asserts per-entry markup against this exact data, so renaming an
+// export or flipping a badge without a matching data change fails the gate.
+export { publicApiGroups };
 
 export function renderPublicApiSurface() {
   const feature = featureNavigation.items.find(item => item.id === "public-api");

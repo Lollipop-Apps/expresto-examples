@@ -2,14 +2,14 @@
   "metrics": {
     "endpointPath": "/__metrics",
     "sampleLines": [
-      "process_cpu_user_seconds_total 0.111158",
-      "process_cpu_system_seconds_total 0.017375",
-      "process_cpu_seconds_total 0.128533",
-      "process_start_time_seconds 1798091157",
-      "process_resident_memory_bytes 127451136",
-      "nodejs_eventloop_lag_seconds 0",
-      "nodejs_eventloop_lag_min_seconds 0.010010624",
-      "nodejs_eventloop_lag_max_seconds 0.060391423"
+      "process_cpu_user_seconds_total 0.807549",
+      "process_cpu_system_seconds_total 0.18206",
+      "process_cpu_seconds_total 0.989609",
+      "process_start_time_seconds 1798095052",
+      "process_resident_memory_bytes 121192448",
+      "nodejs_eventloop_lag_seconds 0.000504542",
+      "nodejs_eventloop_lag_min_seconds 0.008224768",
+      "nodejs_eventloop_lag_max_seconds 0.024051711"
     ],
     "sampleMetricNames": [
       "process_cpu_user_seconds_total",
@@ -23,19 +23,66 @@
     ],
     "source": "apps/server/src/lib/live-demo-runtime.ts",
     "status": "available",
-    "updatedAt": "2026-12-24T05:45:58.331Z"
+    "updatedAt": "2026-12-24T06:53:10.116Z"
   },
   "scheduler": {
     "enabled": true,
     "intervalLabel": "Every 10 seconds",
-    "latestTick": "Waiting for the first tick",
-    "recentTicks": [],
+    "latestTick": "07:53:10",
+    "recentTicks": [
+      {
+        "isoTime": "2026-12-24T06:53:10.007Z",
+        "recordedAt": "2026-12-24T06:53:10.007Z",
+        "source": "apps/server/src/jobs/clockDemo.job.ts",
+        "timeLabel": "07:53:10"
+      },
+      {
+        "isoTime": "2026-12-24T06:53:00.016Z",
+        "recordedAt": "2026-12-24T06:53:00.016Z",
+        "source": "apps/server/src/jobs/clockDemo.job.ts",
+        "timeLabel": "07:53:00"
+      },
+      {
+        "isoTime": "2026-12-24T06:52:50.009Z",
+        "recordedAt": "2026-12-24T06:52:50.009Z",
+        "source": "apps/server/src/jobs/clockDemo.job.ts",
+        "timeLabel": "07:52:50"
+      },
+      {
+        "isoTime": "2026-12-24T06:52:40.011Z",
+        "recordedAt": "2026-12-24T06:52:40.011Z",
+        "source": "apps/server/src/jobs/clockDemo.job.ts",
+        "timeLabel": "07:52:40"
+      },
+      {
+        "isoTime": "2026-12-24T06:52:30.010Z",
+        "recordedAt": "2026-12-24T06:52:30.010Z",
+        "source": "apps/server/src/jobs/clockDemo.job.ts",
+        "timeLabel": "07:52:30"
+      },
+      {
+        "isoTime": "2026-12-24T06:52:20.011Z",
+        "recordedAt": "2026-12-24T06:52:20.011Z",
+        "source": "apps/server/src/jobs/clockDemo.job.ts",
+        "timeLabel": "07:52:20"
+      }
+    ],
     "source": "apps/server/src/lib/live-demo-runtime.ts"
   },
   "schedulerDemo": {
     "contextDemo": {
-      "emissions": 0,
-      "lastEmission": null,
+      "emissions": 14,
+      "lastEmission": {
+        "facets": {
+          "contextRoot": "/api",
+          "logLevel": "info",
+          "port": 3100,
+          "schedulerJobs": 4,
+          "schedulerMode": "attached"
+        },
+        "logMessage": "[contextDemo] job context verified via ctx.logger with facets {\"contextRoot\":\"/api\",\"logLevel\":\"info\",\"port\":3100,\"schedulerJobs\":4,\"schedulerMode\":\"attached\"}",
+        "ts": "2026-12-24T06:53:10.006Z"
+      },
       "logProbeHint": "GET /api/__logs/application?lines=40 (JWT) shows the job's ctx.logger lines."
     },
     "counters": {
@@ -49,14 +96,24 @@
       {
         "attempts": 1,
         "attempt": 1,
-        "detail": "succeeded on attempt 1/1 after 1 attempt(s) in 201ms",
-        "durationMs": 201,
+        "detail": "succeeded on attempt 1/1 after 1 attempt(s) in 0ms",
+        "durationMs": 0,
         "event": "scheduler.job.success",
-        "job": "slowDemo",
+        "job": "clockDemo",
         "maxAttempts": 1,
-        "summary": "slowDemo · success · attempt 1/1",
-        "ts": "2026-12-24T05:45:58.210Z",
-        "id": 2
+        "summary": "clockDemo · success · attempt 1/1",
+        "ts": "2026-12-24T06:53:10.007Z",
+        "id": 211
+      },
+      {
+        "attempt": 1,
+        "detail": "attempt 1 of 1 started",
+        "event": "scheduler.job.start",
+        "job": "clockDemo",
+        "maxAttempts": 1,
+        "summary": "clockDemo · start · attempt 1/1",
+        "ts": "2026-12-24T06:53:10.007Z",
+        "id": 210
       },
       {
         "attempt": 1,
@@ -65,8 +122,416 @@
         "job": "slowDemo",
         "maxAttempts": 1,
         "summary": "slowDemo · start · attempt 1/1",
-        "ts": "2026-12-24T05:45:58.008Z",
-        "id": 1
+        "ts": "2026-12-24T06:53:10.006Z",
+        "id": 209
+      },
+      {
+        "attempts": 1,
+        "attempt": 1,
+        "detail": "succeeded on attempt 1/1 after 1 attempt(s) in 0ms",
+        "durationMs": 0,
+        "event": "scheduler.job.success",
+        "job": "contextDemo",
+        "maxAttempts": 1,
+        "summary": "contextDemo · success · attempt 1/1",
+        "ts": "2026-12-24T06:53:10.006Z",
+        "id": 208
+      },
+      {
+        "attempt": 1,
+        "detail": "attempt 1 of 1 started",
+        "event": "scheduler.job.start",
+        "job": "contextDemo",
+        "maxAttempts": 1,
+        "summary": "contextDemo · start · attempt 1/1",
+        "ts": "2026-12-24T06:53:10.006Z",
+        "id": 207
+      },
+      {
+        "attempts": 1,
+        "attempt": 1,
+        "detail": "succeeded on attempt 1/1 after 1 attempt(s) in 201ms",
+        "durationMs": 201,
+        "event": "scheduler.job.success",
+        "job": "slowDemo",
+        "maxAttempts": 1,
+        "summary": "slowDemo · success · attempt 1/1",
+        "ts": "2026-12-24T06:53:08.204Z",
+        "id": 206
+      },
+      {
+        "attempt": 1,
+        "detail": "attempt 1 of 1 started",
+        "event": "scheduler.job.start",
+        "job": "slowDemo",
+        "maxAttempts": 1,
+        "summary": "slowDemo · start · attempt 1/1",
+        "ts": "2026-12-24T06:53:08.003Z",
+        "id": 205
+      },
+      {
+        "attempts": 1,
+        "attempt": 1,
+        "detail": "succeeded on attempt 1/1 after 1 attempt(s) in 202ms",
+        "durationMs": 202,
+        "event": "scheduler.job.success",
+        "job": "slowDemo",
+        "maxAttempts": 1,
+        "summary": "slowDemo · success · attempt 1/1",
+        "ts": "2026-12-24T06:53:06.209Z",
+        "id": 204
+      },
+      {
+        "attempt": 1,
+        "detail": "attempt 1 of 1 started",
+        "event": "scheduler.job.start",
+        "job": "slowDemo",
+        "maxAttempts": 1,
+        "summary": "slowDemo · start · attempt 1/1",
+        "ts": "2026-12-24T06:53:06.007Z",
+        "id": 203
+      },
+      {
+        "attempts": 1,
+        "attempt": 1,
+        "detail": "succeeded on attempt 1/1 after 1 attempt(s) in 201ms",
+        "durationMs": 201,
+        "event": "scheduler.job.success",
+        "job": "slowDemo",
+        "maxAttempts": 1,
+        "summary": "slowDemo · success · attempt 1/1",
+        "ts": "2026-12-24T06:53:04.209Z",
+        "id": 202
+      },
+      {
+        "attempt": 1,
+        "detail": "attempt 1 of 1 started",
+        "event": "scheduler.job.start",
+        "job": "slowDemo",
+        "maxAttempts": 1,
+        "summary": "slowDemo · start · attempt 1/1",
+        "ts": "2026-12-24T06:53:04.007Z",
+        "id": 201
+      },
+      {
+        "attempts": 1,
+        "attempt": 1,
+        "detail": "succeeded on attempt 1/1 after 1 attempt(s) in 202ms",
+        "durationMs": 202,
+        "event": "scheduler.job.success",
+        "job": "slowDemo",
+        "maxAttempts": 1,
+        "summary": "slowDemo · success · attempt 1/1",
+        "ts": "2026-12-24T06:53:02.208Z",
+        "id": 200
+      },
+      {
+        "attempt": 1,
+        "detail": "attempt 1 of 1 started",
+        "event": "scheduler.job.start",
+        "job": "slowDemo",
+        "maxAttempts": 1,
+        "summary": "slowDemo · start · attempt 1/1",
+        "ts": "2026-12-24T06:53:02.006Z",
+        "id": 199
+      },
+      {
+        "attempts": 1,
+        "attempt": 1,
+        "detail": "succeeded on attempt 1/1 after 1 attempt(s) in 201ms",
+        "durationMs": 201,
+        "event": "scheduler.job.success",
+        "job": "slowDemo",
+        "maxAttempts": 1,
+        "summary": "slowDemo · success · attempt 1/1",
+        "ts": "2026-12-24T06:53:00.219Z",
+        "id": 198
+      },
+      {
+        "attempts": 1,
+        "attempt": 1,
+        "detail": "succeeded on attempt 1/3 after 1 attempt(s) in 152ms",
+        "durationMs": 152,
+        "event": "scheduler.job.success",
+        "job": "flakyDemo",
+        "maxAttempts": 3,
+        "summary": "flakyDemo · success · attempt 1/3",
+        "ts": "2026-12-24T06:53:00.167Z",
+        "id": 197
+      },
+      {
+        "attempt": 1,
+        "detail": "attempt 1 of 1 started",
+        "event": "scheduler.job.start",
+        "job": "slowDemo",
+        "maxAttempts": 1,
+        "summary": "slowDemo · start · attempt 1/1",
+        "ts": "2026-12-24T06:53:00.017Z",
+        "id": 196
+      },
+      {
+        "attempts": 1,
+        "attempt": 1,
+        "detail": "succeeded on attempt 1/1 after 1 attempt(s) in 0ms",
+        "durationMs": 0,
+        "event": "scheduler.job.success",
+        "job": "contextDemo",
+        "maxAttempts": 1,
+        "summary": "contextDemo · success · attempt 1/1",
+        "ts": "2026-12-24T06:53:00.017Z",
+        "id": 195
+      },
+      {
+        "attempt": 1,
+        "detail": "attempt 1 of 1 started",
+        "event": "scheduler.job.start",
+        "job": "contextDemo",
+        "maxAttempts": 1,
+        "summary": "contextDemo · start · attempt 1/1",
+        "ts": "2026-12-24T06:53:00.017Z",
+        "id": 194
+      },
+      {
+        "attempts": 1,
+        "attempt": 1,
+        "detail": "succeeded on attempt 1/1 after 1 attempt(s) in 0ms",
+        "durationMs": 0,
+        "event": "scheduler.job.success",
+        "job": "clockDemo",
+        "maxAttempts": 1,
+        "summary": "clockDemo · success · attempt 1/1",
+        "ts": "2026-12-24T06:53:00.016Z",
+        "id": 193
+      },
+      {
+        "attempt": 1,
+        "detail": "attempt 1 of 1 started",
+        "event": "scheduler.job.start",
+        "job": "clockDemo",
+        "maxAttempts": 1,
+        "summary": "clockDemo · start · attempt 1/1",
+        "ts": "2026-12-24T06:53:00.016Z",
+        "id": 192
+      },
+      {
+        "attempt": 1,
+        "detail": "attempt 1 of 3 started",
+        "event": "scheduler.job.start",
+        "job": "flakyDemo",
+        "maxAttempts": 3,
+        "summary": "flakyDemo · start · attempt 1/3",
+        "ts": "2026-12-24T06:53:00.015Z",
+        "id": 191
+      },
+      {
+        "attempts": 1,
+        "attempt": 1,
+        "detail": "succeeded on attempt 1/1 after 1 attempt(s) in 201ms",
+        "durationMs": 201,
+        "event": "scheduler.job.success",
+        "job": "slowDemo",
+        "maxAttempts": 1,
+        "summary": "slowDemo · success · attempt 1/1",
+        "ts": "2026-12-24T06:52:58.206Z",
+        "id": 190
+      },
+      {
+        "attempt": 1,
+        "detail": "attempt 1 of 1 started",
+        "event": "scheduler.job.start",
+        "job": "slowDemo",
+        "maxAttempts": 1,
+        "summary": "slowDemo · start · attempt 1/1",
+        "ts": "2026-12-24T06:52:58.005Z",
+        "id": 189
+      },
+      {
+        "attempts": 1,
+        "attempt": 1,
+        "detail": "succeeded on attempt 1/1 after 1 attempt(s) in 202ms",
+        "durationMs": 202,
+        "event": "scheduler.job.success",
+        "job": "slowDemo",
+        "maxAttempts": 1,
+        "summary": "slowDemo · success · attempt 1/1",
+        "ts": "2026-12-24T06:52:56.204Z",
+        "id": 188
+      },
+      {
+        "attempt": 1,
+        "detail": "attempt 1 of 1 started",
+        "event": "scheduler.job.start",
+        "job": "slowDemo",
+        "maxAttempts": 1,
+        "summary": "slowDemo · start · attempt 1/1",
+        "ts": "2026-12-24T06:52:56.002Z",
+        "id": 187
+      },
+      {
+        "attempts": 1,
+        "attempt": 1,
+        "detail": "succeeded on attempt 1/1 after 1 attempt(s) in 202ms",
+        "durationMs": 202,
+        "event": "scheduler.job.success",
+        "job": "slowDemo",
+        "maxAttempts": 1,
+        "summary": "slowDemo · success · attempt 1/1",
+        "ts": "2026-12-24T06:52:54.208Z",
+        "id": 186
+      },
+      {
+        "attempt": 1,
+        "detail": "attempt 1 of 1 started",
+        "event": "scheduler.job.start",
+        "job": "slowDemo",
+        "maxAttempts": 1,
+        "summary": "slowDemo · start · attempt 1/1",
+        "ts": "2026-12-24T06:52:54.006Z",
+        "id": 185
+      },
+      {
+        "attempts": 1,
+        "attempt": 1,
+        "detail": "succeeded on attempt 1/1 after 1 attempt(s) in 202ms",
+        "durationMs": 202,
+        "event": "scheduler.job.success",
+        "job": "slowDemo",
+        "maxAttempts": 1,
+        "summary": "slowDemo · success · attempt 1/1",
+        "ts": "2026-12-24T06:52:52.207Z",
+        "id": 184
+      },
+      {
+        "attempt": 1,
+        "detail": "attempt 1 of 1 started",
+        "event": "scheduler.job.start",
+        "job": "slowDemo",
+        "maxAttempts": 1,
+        "summary": "slowDemo · start · attempt 1/1",
+        "ts": "2026-12-24T06:52:52.005Z",
+        "id": 183
+      },
+      {
+        "attempts": 1,
+        "attempt": 1,
+        "detail": "succeeded on attempt 1/1 after 1 attempt(s) in 200ms",
+        "durationMs": 200,
+        "event": "scheduler.job.success",
+        "job": "slowDemo",
+        "maxAttempts": 1,
+        "summary": "slowDemo · success · attempt 1/1",
+        "ts": "2026-12-24T06:52:50.210Z",
+        "id": 182
+      },
+      {
+        "attempts": 1,
+        "attempt": 1,
+        "detail": "succeeded on attempt 1/1 after 1 attempt(s) in 0ms",
+        "durationMs": 0,
+        "event": "scheduler.job.success",
+        "job": "contextDemo",
+        "maxAttempts": 1,
+        "summary": "contextDemo · success · attempt 1/1",
+        "ts": "2026-12-24T06:52:50.010Z",
+        "id": 181
+      },
+      {
+        "attempt": 1,
+        "detail": "attempt 1 of 1 started",
+        "event": "scheduler.job.start",
+        "job": "contextDemo",
+        "maxAttempts": 1,
+        "summary": "contextDemo · start · attempt 1/1",
+        "ts": "2026-12-24T06:52:50.010Z",
+        "id": 180
+      },
+      {
+        "attempt": 1,
+        "detail": "attempt 1 of 1 started",
+        "event": "scheduler.job.start",
+        "job": "slowDemo",
+        "maxAttempts": 1,
+        "summary": "slowDemo · start · attempt 1/1",
+        "ts": "2026-12-24T06:52:50.010Z",
+        "id": 179
+      },
+      {
+        "attempts": 1,
+        "attempt": 1,
+        "detail": "succeeded on attempt 1/1 after 1 attempt(s) in 0ms",
+        "durationMs": 0,
+        "event": "scheduler.job.success",
+        "job": "clockDemo",
+        "maxAttempts": 1,
+        "summary": "clockDemo · success · attempt 1/1",
+        "ts": "2026-12-24T06:52:50.009Z",
+        "id": 178
+      },
+      {
+        "attempt": 1,
+        "detail": "attempt 1 of 1 started",
+        "event": "scheduler.job.start",
+        "job": "clockDemo",
+        "maxAttempts": 1,
+        "summary": "clockDemo · start · attempt 1/1",
+        "ts": "2026-12-24T06:52:50.009Z",
+        "id": 177
+      },
+      {
+        "attempts": 1,
+        "attempt": 1,
+        "detail": "succeeded on attempt 1/1 after 1 attempt(s) in 202ms",
+        "durationMs": 202,
+        "event": "scheduler.job.success",
+        "job": "slowDemo",
+        "maxAttempts": 1,
+        "summary": "slowDemo · success · attempt 1/1",
+        "ts": "2026-12-24T06:52:48.207Z",
+        "id": 176
+      },
+      {
+        "attempt": 1,
+        "detail": "attempt 1 of 1 started",
+        "event": "scheduler.job.start",
+        "job": "slowDemo",
+        "maxAttempts": 1,
+        "summary": "slowDemo · start · attempt 1/1",
+        "ts": "2026-12-24T06:52:48.004Z",
+        "id": 175
+      },
+      {
+        "attempts": 1,
+        "attempt": 1,
+        "detail": "succeeded on attempt 1/1 after 1 attempt(s) in 203ms",
+        "durationMs": 203,
+        "event": "scheduler.job.success",
+        "job": "slowDemo",
+        "maxAttempts": 1,
+        "summary": "slowDemo · success · attempt 1/1",
+        "ts": "2026-12-24T06:52:46.209Z",
+        "id": 174
+      },
+      {
+        "attempt": 1,
+        "detail": "attempt 1 of 1 started",
+        "event": "scheduler.job.start",
+        "job": "slowDemo",
+        "maxAttempts": 1,
+        "summary": "slowDemo · start · attempt 1/1",
+        "ts": "2026-12-24T06:52:46.006Z",
+        "id": 173
+      },
+      {
+        "attempts": 1,
+        "attempt": 1,
+        "detail": "succeeded on attempt 1/3 after 1 attempt(s) in 151ms",
+        "durationMs": 151,
+        "event": "scheduler.job.success",
+        "job": "flakyDemo",
+        "maxAttempts": 3,
+        "summary": "flakyDemo · success · attempt 1/3",
+        "ts": "2026-12-24T06:52:45.159Z",
+        "id": 172
       }
     ],
     "jobs": {
@@ -95,16 +560,65 @@
     "source": "apps/server/src/lib/scheduler-demo.ts"
   },
   "transport": {
-    "messages": [],
+    "messages": [
+      {
+        "kind": "clock-tick",
+        "recordedAt": "2026-12-24T06:53:10.007Z",
+        "source": "apps/server/src/jobs/clockDemo.job.ts",
+        "summary": "clock-tick · 07:53:10 · scheduler"
+      },
+      {
+        "kind": "clock-tick",
+        "recordedAt": "2026-12-24T06:53:00.016Z",
+        "source": "apps/server/src/jobs/clockDemo.job.ts",
+        "summary": "clock-tick · 07:53:00 · scheduler"
+      },
+      {
+        "kind": "clock-tick",
+        "recordedAt": "2026-12-24T06:52:50.009Z",
+        "source": "apps/server/src/jobs/clockDemo.job.ts",
+        "summary": "clock-tick · 07:52:50 · scheduler"
+      },
+      {
+        "kind": "clock-tick",
+        "recordedAt": "2026-12-24T06:52:40.011Z",
+        "source": "apps/server/src/jobs/clockDemo.job.ts",
+        "summary": "clock-tick · 07:52:40 · scheduler"
+      },
+      {
+        "kind": "clock-tick",
+        "recordedAt": "2026-12-24T06:52:30.010Z",
+        "source": "apps/server/src/jobs/clockDemo.job.ts",
+        "summary": "clock-tick · 07:52:30 · scheduler"
+      },
+      {
+        "kind": "event-bus-demo",
+        "recordedAt": "2026-12-24T06:52:22.710Z",
+        "source": "apps/server/src/controllers/demo.controller.ts",
+        "summary": "event-bus-demo · Greeting · Hello from the live EventBus demo. This text reached the workspace through the backend listener."
+      },
+      {
+        "kind": "event-bus-demo",
+        "recordedAt": "2026-12-24T06:52:21.206Z",
+        "source": "apps/server/src/controllers/demo.controller.ts",
+        "summary": "event-bus-demo · Info · Informational EventBus preset delivered from the server-side demo controller into the workspace message board."
+      },
+      {
+        "kind": "clock-tick",
+        "recordedAt": "2026-12-24T06:52:20.011Z",
+        "source": "apps/server/src/jobs/clockDemo.job.ts",
+        "summary": "clock-tick · 07:52:20 · scheduler"
+      }
+    ],
     "note": "This combined feed is relayed to authenticated Socket.IO clients by the live bridge; the UI labels every entry with its transport.",
     "source": "apps/server/src/lib/live-demo-runtime.ts",
-    "status": "Waiting for scheduler or EventBus activity"
+    "status": "Backend feed active"
   },
   "websocket": {
     "authMode": "jwt",
     "bridgeAttached": true,
     "connectedClients": 0,
-    "lastTokenSource": null,
+    "lastTokenSource": "auth.token",
     "note": "Scheduler ticks and EventBus messages are relayed over the JWT-protected shared Socket.IO server. Rate limiting applies only after successful handshake authentication (ADR-015).",
     "path": "/socket.io",
     "rateLimit": {

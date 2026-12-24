@@ -46,11 +46,12 @@ export function PublicApiPage(_props: FeaturePageProps) {
         <div className="detail-card">
           <span className="detail-card__label">Documented surface</span>
           <strong>
-            {stableTotal} stable names in {publicApiGroups.length} groups
+            {counts.stable} of {stableTotal} names stable
           </strong>
           <p>
-            {counts.contract} runtime contract members, {counts.undocumented} artifact-only types,
-            and {counts.pending} name pending the next publish are marked per entry.
+            {stableTotal} documented names in {publicApiGroups.length} groups: {counts.contract}{" "}
+            runtime contract members, {counts.undocumented} artifact-only types, and{" "}
+            {counts.pending} name pending the next publish are marked per entry.
           </p>
         </div>
         <div className="detail-card">
