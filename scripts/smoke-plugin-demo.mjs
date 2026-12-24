@@ -100,7 +100,7 @@ async function main() {
   const position = stage => bootOrder.indexOf(stage);
 
   record(
-    "A lifecycle trace shows setup -> INITIALIZE -> STARTUP in documented order",
+    "A boot ledger shows setup -> INITIALIZE -> STARTUP in documented order",
     ["initialize", "setup", "startup"].every(stage => position(stage) !== -1) &&
       position("setup") < position("initialize") &&
       position("initialize") < position("startup"),
