@@ -99,6 +99,36 @@ export function FeaturePageTemplate({
         <div className="demo-surface">{demoContent}</div>
       </article>
 
+      {page.tutorial ? (
+        <article className="panel">
+          <div className="panel__header">
+            <h2>Pitfall walkthrough</h2>
+            <p>{page.tutorial.intro}</p>
+          </div>
+
+          <div className="demo-stack">
+            {page.tutorial.steps.map(step => (
+              <article className="demo-callout" key={step.title}>
+                <div className="demo-callout__header">
+                  <strong>{step.title}</strong>
+                </div>
+                <p>
+                  <span className="feature-badge feature-badge--muted">The trap</span> {step.trap}
+                </p>
+                <p>
+                  <span className="feature-badge">In expresto</span> {step.handling}
+                </p>
+                {step.code ? (
+                  <pre className="snippet-block language-ts">
+                    <code>{step.code}</code>
+                  </pre>
+                ) : null}
+              </article>
+            ))}
+          </div>
+        </article>
+      ) : null}
+
       <article className="panel">
         <div className="panel__header">
           <h2>Code examples</h2>

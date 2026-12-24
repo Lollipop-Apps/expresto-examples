@@ -27,6 +27,18 @@ export type AuthoredFeaturePageDocumentationNote = DocumentationReferenceLink & 
   title: string;
 };
 
+export type AuthoredTutorialStep = {
+  code?: string;
+  handling: string;
+  title: string;
+  trap: string;
+};
+
+export type AuthoredTutorial = {
+  intro: string;
+  steps: AuthoredTutorialStep[];
+};
+
 export type AuthoredFeaturePageContent = {
   codeExamples: AuthoredFeaturePageCodeExampleRef[];
   demo: {
@@ -40,6 +52,7 @@ export type AuthoredFeaturePageContent = {
   eyebrow: string;
   highlights: string[];
   intro: string;
+  tutorial?: AuthoredTutorial;
 };
 
 function docsReference(label: string, docFileName: string): DocumentationReferenceLink {
@@ -65,6 +78,10 @@ export function getFeatureDocumentationReference(featureId: string): Documentati
 
   if (featureId === "controllers") {
     return docsReference("Controllers docs", "controllers.md");
+  }
+
+  if (featureId === "async-tutorial") {
+    return docsReference("Controllers docs: Sync vs. Async Handlers", "controllers.md");
   }
 
   if (featureId === "security") {
@@ -245,6 +262,105 @@ export const featurePageContent: Record<string, AuthoredFeaturePageContent> = {
         title: "Route security modes",
         body: "The security guide explains how public, Basic, and JWT handlers coexist in the same runtime, which is exactly what this page demonstrates through the current endpoints.",
         ...docsReference("Security docs", "security.md")
+      }
+    ]
+  },
+  "async-tutorial": {
+    eyebrow: "Async guide",
+    intro: "Seven async traps, why they bite, and what expresto does about each.",
+    description:
+      "Asynchronous JavaScript is fast to write and easy to get subtly wrong. This tutorial walks the classic Stolperfallen of Node request handling and pairs every trap with the expresto behavior or idiom that defuses it - several of them provable against the live demo routes on this very server.",
+    highlights: [
+      "Every claim on this page is proven live: GET /api/demo/handler-styles/reject answers the structured 500 envelope, GET /api/demo/handler-styles/await shows a handler that really awaits.",
+      "expresto runs Express 5: rejected async handlers reach the framework error handler automatically, the Express 4 hang pattern cannot happen.",
+      "The framework keeps its safety nets honest: EventBus listeners run in a try/catch, and a true unhandled rejection triggers a logged, controlled shutdown instead of a zombie process."
+    ],
+    demo: {
+      status: "implemented",
+      title: "Live proof routes",
+      summary:
+        "The handler-styles demo controller exposes the async paths described below as real, callable routes on this server.",
+      bullets: [
+        "GET /api/demo/handler-styles/await: async handler that awaits ServiceRegistry.healthAll() and reports awaited=true",
+        "GET /api/demo/handler-styles/reject: async handler that rejects; the framework answers the structured 500 envelope {error:{message,code},requestId}",
+        "GET /api/demo/handler-styles/class: sync handler by design, the contrast case for async-as-decoration",
+        "Framework event expresto-server.eventbus.listener_error carries {event, error, payload} for failing listeners"
+      ]
+    },
+    tutorial: {
+      intro:
+        "Work through the seven steps top to bottom; the code example below the walkthrough collects every trap/safe pair in one file.",
+      steps: [
+        {
+          title: "1. The forgotten await",
+          trap:
+            "Calling an async function without await hands you a pending promise. res.json(pendingPromise) serializes to {}, and the real work resolves after the response is long gone - a whole class of 'it works, but the data is empty' bugs.",
+          handling:
+            "Await the work before responding. Anything that still slips through surfaces loudly instead of silently: expresto installs process-level unhandledRejection/uncaughtException handlers that log fatal and run a controlled shutdown with a timeout ceiling. Fail fast, no zombie serving stale answers."
+        },
+        {
+          title: "2. The Express 4 classic: async throw bypasses the error handler",
+          trap:
+            "Under Express 4 a rejected handler promise never reached app.use(err, req, res, next). The request hung until timeout and the error went to the process - the single most infamous async trap in Express history.",
+          handling:
+            "expresto runs Express 5, which forwards rejected handler promises to the error middleware automatically. Prove it here: GET /api/demo/handler-styles/reject throws inside an async handler and answers the structured 500 envelope {error:{message,code},requestId}. No asyncHandler wrapper needed, and this app never adds one.",
+          code: "router.get('/reject', async (_req, res) => {\n  throw new Error('becomes a structured 500');\n});"
+        },
+        {
+          title: "3. async as decoration",
+          trap:
+            "Marking every handler async 'just in case' wraps each call in a needless promise and hides which routes actually do asynchronous work - the opposite of readable.",
+          handling:
+            "Rule: declare async only when you await. res.json() is fire-and-forget, so compute-and-respond handlers stay sync. Contrast on this server: /api/demo/handler-styles/class is sync by design, /api/demo/handler-styles/await awaits healthAll() for real."
+        },
+        {
+          title: "4. Every error becomes a 500",
+          trap:
+            "throw new Error('not found') inside an async handler is honest about failing but dishonest about the status: the client always hears 500, monitoring always screams server fault.",
+          handling:
+            "The framework error handler honours error status: HttpError instances (or any error object carrying a numeric .status) keep their code all the way through the async chain. Throw HttpError(404, 'task not found') and the client hears 404.",
+          code: "import { HttpError } from 'expresto-server';\n\nasync function complete(req, res) {\n  const task = await tasks.complete(id);\n  if (!task) throw new HttpError(404, 'task not found');\n  res.json({ task });\n}"
+        },
+        {
+          title: "5. The double response after await",
+          trap:
+            "Respond, then await, then respond again: in raw Node that is ERR_STREAM_WRITE_AFTER_END, often surfacing far from the code that caused it.",
+          handling:
+            "Respond exactly once, after the last await. As a backstop the framework error handler checks res.headersSent before writing its envelope, so a late failure cannot corrupt an already-sent response."
+        },
+        {
+          title: "6. A throwing EventBus listener kills the process",
+          trap:
+            "eventBus.emit() does not await your listener. An async listener that rejects produces an unhandled rejection - outside any request, invisible to the error handler, and in a bare Node process fatal.",
+          handling:
+            "expresto wraps every listener (sync or async) in a try/catch and re-emits failures as expresto-server.eventbus.listener_error with {event, error, payload}. Subscribe there to observe listener failures instead of inheriting them.",
+          code: "eventBus.on('expresto-server.eventbus.listener_error', ({ event, error }) => {\n  logger.app.error(`listener for ${event} failed:`, error);\n});"
+        },
+        {
+          title: "7. await inside a loop",
+          trap:
+            "for (const id of ids) await load(id) serializes independent calls: total latency becomes the sum, and one slow target blocks the whole request.",
+          handling:
+            "Use Promise.all (or allSettled) for independent work; keep sequential awaits only where order or isolation matters - healthAll() deliberately checks services one by one to keep reports deterministic. And work that is simply long belongs in a scheduler job, not on the request path."
+        }
+      ]
+    },
+    codeExamples: [
+      {
+        type: "shared-snippet",
+        snippetId: "async-tutorial.patterns"
+      }
+    ],
+    documentation: [
+      {
+        title: "Sync vs. Async in the contract",
+        body: "The controllers guide pins the rule this tutorial teaches: handlers are sync by default, async only when they await, and Express 5 error forwarding removes the wrapper era for good.",
+        ...docsReference("Controllers docs", "controllers.md")
+      },
+      {
+        title: "EventBus error contract",
+        body: "The event system guide documents listener behavior and the expresto-server.eventbus.listener_error channel for failing listeners.",
+        ...docsReference("Event system docs", "event-system.md")
       }
     ]
   },

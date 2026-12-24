@@ -3,6 +3,7 @@ import eventBusDemoSnippet from "./contracts/event-bus-demo.ts?raw";
 import liveDemoMessageSnippet from "./contracts/live-demo-message.ts?raw";
 import schedulerClockTickSnippet from "./contracts/scheduler-clock-tick.ts?raw";
 import authControllerLoginSnippet from "./server/auth-controller-login.ts?raw";
+import asyncTutorialPatternsSnippet from "./server/async-tutorial-patterns.ts?raw";
 import bootstrapMainSnippet from "./server/bootstrap-main.ts?raw";
 import clockDemoJobSnippet from "./server/clock-demo-job.ts?raw";
 import clusteringConfigSnippet from "./contracts/clustering-config.json?raw";
@@ -110,6 +111,16 @@ const snippetRegistry = {
     language: "ts",
     sourceLabel: "Current implementation",
     code: handlerStylesControllerSnippet.trim()
+  },
+  "async-tutorial.patterns": {
+    title: "Async pitfalls: trap vs. safe pattern",
+    description:
+      "Compact trap/safe pairs for the seven Stolperfallen taught on this page: forgotten await, the Express 4 rejection hang, async as decoration, uncontrolled status codes, double responses, throwing EventBus listeners, and await in loops.",
+    emphasis: "variant",
+    filePath: "content/snippets/server/async-tutorial-patterns.ts",
+    language: "ts",
+    sourceLabel: "Tutorial example",
+    code: asyncTutorialPatternsSnippet.trim()
   },
   "hooks.registration": {
     title: "Lifecycle hook registration",

@@ -2,7 +2,8 @@ import {
   featurePageContent,
   getFeatureDocumentationReference,
   getReadmeDocumentationReference,
-  type AuthoredFeaturePageCodeExampleRef
+  type AuthoredFeaturePageCodeExampleRef,
+  type AuthoredTutorial
 } from "../../../../../content/features/page-content";
 import { getSharedSnippet } from "../../../../../content/snippets/snippet-registry";
 import type { FeatureMenuItem } from "../../lib/session";
@@ -39,6 +40,7 @@ export type FeaturePageDescriptor = {
   eyebrow: string;
   highlights: string[];
   intro: string;
+  tutorial?: AuthoredTutorial;
 };
 
 function createNavigationSnippet(feature: FeatureMenuItem): string {
@@ -143,6 +145,7 @@ export function getFeaturePageDescriptor(feature: FeatureMenuItem): FeaturePageD
     highlights: authoredContent.highlights,
     demo: authoredContent.demo,
     codeExamples: authoredContent.codeExamples.map(reference => resolveCodeExample(reference, feature)),
-    documentation: authoredContent.documentation
+    documentation: authoredContent.documentation,
+    tutorial: authoredContent.tutorial
   };
 }

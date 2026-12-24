@@ -25,6 +25,14 @@
       "status": "implemented"
     },
     {
+      "id": "async-tutorial",
+      "title": "Async Tutorial",
+      "summary": "Pitfalls of asynchronous development and how expresto handles them.",
+      "detail": "A compact walkthrough of seven async traps - forgotten await, the Express 4 rejection hang, async as decoration, uncontrolled status codes, double responses, throwing EventBus listeners, and await in loops - each paired with the expresto behavior or pattern that defuses it.",
+      "package": "HTTP",
+      "status": "implemented"
+    },
+    {
       "id": "security",
       "title": "Security",
       "summary": "Basic Auth, JWT, and the live security hook pipeline lab.",

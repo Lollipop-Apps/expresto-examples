@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 
+import { AsyncTutorialPage } from "./async-tutorial/AsyncTutorialPage";
 import { BootstrapPage } from "./bootstrap/BootstrapPage";
 import { ControllersPage } from "./controllers/ControllersPage";
 import { EventSystemPage } from "./event-system/EventSystemPage";
@@ -18,6 +19,7 @@ import { WebSocketPage } from "./websocket/WebSocketPage";
 export type FeaturePageComponent = ComponentType<FeaturePageProps>;
 
 const featurePages: Record<string, FeaturePageComponent> = {
+  "async-tutorial": AsyncTutorialPage,
   bootstrap: BootstrapPage,
   controllers: ControllersPage,
   "event-system": EventSystemPage,
