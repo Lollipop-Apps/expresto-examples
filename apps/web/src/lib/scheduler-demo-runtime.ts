@@ -1,3 +1,5 @@
+import previewSchedulerLogs from "../../../../content/preview/scheduler-logs.json";
+
 import type {
   SchedulerDemoSection,
   SchedulerReliabilityFeedEntry
@@ -15,6 +17,9 @@ export type FlakyArmMode = "fail" | "succeed" | "timeout";
 export type ArmActionResult = {
   armed: FlakyArmMode | boolean;
   note: string;
+  // True only in the offline preview twin: arming wrote to the local mock
+  // feed instead of the real scheduler job.
+  simulated?: boolean;
 };
 
 export type ContextDemoLogLine = {
@@ -120,7 +125,8 @@ export async function armFlakyDemoRun(mode: FlakyArmMode, token: string): Promis
 
     return {
       armed: mode,
-      note: `Preview simulation: the next flakyDemo entry behaves as "${mode}" (the live runtime arms the real scheduler job).`
+      note: `Preview simulation: the next flakyDemo entry behaves as "${mode}" (the live runtime arms the real scheduler job).`,
+      simulated: true
     };
   }
 
@@ -157,7 +163,8 @@ export async function armSlowDemoRun(enabled: boolean, token: string): Promise<A
       armed: enabled,
       note: enabled
         ? "Preview simulation: the next slowDemo run is slow and colliding cron triggers are skipped (the live runtime arms the real scheduler job)."
-        : "Preview simulation: slowDemo disarmed."
+        : "Preview simulation: slowDemo disarmed.",
+      simulated: true
     };
   }
 
@@ -182,8 +189,9 @@ export async function armSlowDemoRun(enabled: boolean, token: string): Promise<A
 // log4js JSON object; only the operational fields are surfaced.
 export async function loadContextDemoLogLines(token: string, lines = 60): Promise<ContextDemoLogLine[]> {
   if (isPreviewMode()) {
-    const { default: previewLog } = await import("../../../../content/preview/scheduler-logs.json");
-    const raw = previewLog as unknown as { lines: string[] };
+    // Static import (bundled into the main chunk): the file:// twin must not
+    // depend on fetching an extra dynamic-import chunk from disk.
+    const raw = previewSchedulerLogs as unknown as { lines: string[] };
 
     return raw.lines
       .map(line => parseLogLine(line))

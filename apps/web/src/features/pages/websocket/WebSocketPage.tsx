@@ -4,7 +4,7 @@ import { sendLiveDemoFlood } from "../../../lib/live-demo-socket";
 import { EventFeed } from "../../widgets/EventFeed";
 import { RuntimeStatePanel } from "../../widgets/RuntimeStatePanel";
 import { StatusStrip } from "../../widgets/StatusStrip";
-import { resolveDataSource } from "../../widgets/source-chip";
+import { resolveDataSource, SimulatedChip, SourceChip } from "../../widgets/source-chip";
 import type { FeaturePageProps } from "../page-types";
 
 export function WebSocketPage({ live, runtimeSnapshot }: FeaturePageProps) {
@@ -128,10 +128,16 @@ export function WebSocketPage({ live, runtimeSnapshot }: FeaturePageProps) {
         </button>
       </div>
 
-      {floodMessage ? <div className="inline-message">{floodMessage}</div> : null}
+      {floodMessage ? (
+        <div className="inline-message">
+          {window.location.protocol === "file:" ? <SimulatedChip /> : null} {floodMessage}
+        </div>
+      ) : null}
 
       <div className="detail-card">
-        <span className="detail-card__label">Backend feed</span>
+        <span className="detail-card__label">
+          Backend feed <SourceChip source={source} />
+        </span>
         <strong>{transport.status}</strong>
         <p>{transport.note}</p>
       </div>

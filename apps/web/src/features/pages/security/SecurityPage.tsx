@@ -2,7 +2,7 @@ import { useSecurityRuntime } from "../../hooks/useSecurityRuntime";
 import { EventFeed } from "../../widgets/EventFeed";
 import { RuntimeStatePanel } from "../../widgets/RuntimeStatePanel";
 import { StatusStrip } from "../../widgets/StatusStrip";
-import { resolveDataSource } from "../../widgets/source-chip";
+import { resolveDataSource, SimulatedChip } from "../../widgets/source-chip";
 import type { FeaturePageProps } from "../page-types";
 import type { SecurityTrace, SecurityTraceStage } from "../../../lib/security-runtime";
 
@@ -200,11 +200,17 @@ export function SecurityPage({ live, runtimeSnapshot, session }: FeaturePageProp
       {callResult ? (
         <div className="detail-grid">
           <div className="detail-card">
-            <span className="detail-card__label">HTTP response</span>
+            <span className="detail-card__label">
+              HTTP response {callResult.simulated === true ? <SimulatedChip /> : null}
+            </span>
             <strong>
               {callResult.httpStatus} · {callResult.ok ? "delivered" : "rejected"}
             </strong>
-            <p>{callResult.label}</p>
+            <p>
+              {callResult.simulated === true
+                ? "Preview simulation: the offline pipeline twin recorded this decision; no live server was contacted."
+                : callResult.label}
+            </p>
           </div>
           <div className="detail-card">
             <span className="detail-card__label">Hook decision ({config.decisionEvent})</span>

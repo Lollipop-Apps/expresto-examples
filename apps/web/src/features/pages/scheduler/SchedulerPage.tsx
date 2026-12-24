@@ -3,7 +3,7 @@ import { mergeSchedulerDemoSection } from "../../../lib/scheduler-demo-runtime";
 import { EventFeed } from "../../widgets/EventFeed";
 import { RuntimeStatePanel } from "../../widgets/RuntimeStatePanel";
 import { StatusStrip } from "../../widgets/StatusStrip";
-import { resolveDataSource } from "../../widgets/source-chip";
+import { resolveDataSource, SimulatedChip, SourceChip } from "../../widgets/source-chip";
 import type { FeaturePageProps } from "../page-types";
 
 export function SchedulerPage({ live, runtimeSnapshot, session }: FeaturePageProps) {
@@ -123,7 +123,12 @@ export function SchedulerPage({ live, runtimeSnapshot, session }: FeaturePagePro
         </button>
       </div>
 
-      {demo.actionNote ? <div className="inline-message">{demo.actionNote}</div> : null}
+      {demo.actionNote ? (
+        <div className="inline-message">
+          {demo.actionNote.startsWith("Preview simulation") ? <SimulatedChip /> : null}{" "}
+          {demo.actionNote}
+        </div>
+      ) : null}
 
       <EventFeed
         cap={18}
@@ -138,6 +143,7 @@ export function SchedulerPage({ live, runtimeSnapshot, session }: FeaturePagePro
         source={source}
       />
 
+      <SourceChip source={source} />
       <div className="detail-grid">
         <div className="detail-card">
           <span className="detail-card__label">Facet ctx.logger (ops log probe)</span>

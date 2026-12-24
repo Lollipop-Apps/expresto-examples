@@ -10,127 +10,23 @@
       "afterAuth",
       "beforeAuthorize",
       "security",
-      "afterAuthorize"
+      "afterAuthorize",
+      "pluginWitness"
     ],
     "recordingScope": [
       "/api/auth/*",
       "/api/demo/security/* (except the snapshot route)"
     ],
-    "source": "content/preview/security.json"
+    "source": "apps/server/src/lib/security-demo.ts"
   },
   "counters": {
-    "allowed": 2,
-    "denied": 2,
-    "tracedRequests": 4
+    "allowed": 1,
+    "denied": 0,
+    "tracedRequests": 1
   },
   "recentTraces": [
     {
-      "error": "security demo policy denies this resource",
-      "finishedAt": "2026-03-22T10:31:40.000Z",
-      "id": 4,
-      "method": "GET",
-      "mode": "jwt",
-      "path": "/api/demo/security/forbidden",
-      "result": "denied",
-      "stages": [
-        {
-          "detail": "secured route, credentials not validated yet",
-          "recordedAt": "2026-03-22T10:31:40.000Z",
-          "stage": "beforeAuth"
-        },
-        {
-          "detail": "framework credential check passed",
-          "recordedAt": "2026-03-22T10:31:40.010Z",
-          "stage": "authenticate"
-        },
-        {
-          "detail": "identity demo role=demo-admin",
-          "recordedAt": "2026-03-22T10:31:40.020Z",
-          "stage": "afterAuth"
-        },
-        {
-          "detail": "resource policy: deny (throwing HttpError 403)",
-          "recordedAt": "2026-03-22T10:31:40.030Z",
-          "stage": "beforeAuthorize"
-        },
-        {
-          "detail": "plugin 'plugin-demo' observed the denied decision on expresto-server.security.authorize",
-          "recordedAt": "2026-03-22T10:31:40.000Z",
-          "stage": "pluginWitness"
-        }
-      ],
-      "startedAt": "2026-03-22T10:31:40.000Z",
-      "status": 403
-    },
-    {
-      "error": null,
-      "finishedAt": "2026-03-22T10:31:30.000Z",
-      "id": 3,
-      "method": "GET",
-      "mode": "jwt",
-      "path": "/api/demo/security/permitted",
-      "result": "allowed",
-      "stages": [
-        {
-          "detail": "secured route, credentials not validated yet",
-          "recordedAt": "2026-03-22T10:31:30.000Z",
-          "stage": "beforeAuth"
-        },
-        {
-          "detail": "framework credential check passed",
-          "recordedAt": "2026-03-22T10:31:30.010Z",
-          "stage": "authenticate"
-        },
-        {
-          "detail": "identity demo role=demo-admin",
-          "recordedAt": "2026-03-22T10:31:30.020Z",
-          "stage": "afterAuth"
-        },
-        {
-          "detail": "resource policy: allow",
-          "recordedAt": "2026-03-22T10:31:30.030Z",
-          "stage": "beforeAuthorize"
-        },
-        {
-          "detail": "pipeline passed, handing over to the controller",
-          "recordedAt": "2026-03-22T10:31:30.040Z",
-          "stage": "afterAuthorize"
-        },
-        {
-          "detail": "plugin 'plugin-demo' observed the allowed decision on expresto-server.security.authorize",
-          "recordedAt": "2026-03-22T10:31:30.000Z",
-          "stage": "pluginWitness"
-        }
-      ],
-      "startedAt": "2026-03-22T10:31:30.000Z",
-      "status": 200
-    },
-    {
-      "error": "invalid token",
-      "finishedAt": "2026-03-22T10:31:20.000Z",
-      "id": 2,
-      "method": "GET",
-      "mode": "jwt",
-      "path": "/api/auth/session",
-      "result": "denied",
-      "stages": [
-        {
-          "detail": "secured route, credentials not validated yet",
-          "recordedAt": "2026-03-22T10:31:20.000Z",
-          "stage": "beforeAuth"
-        },
-        {
-          "detail": "framework credential check failed: invalid signature",
-          "recordedAt": "2026-03-22T10:31:20.010Z",
-          "stage": "authenticate"
-        }
-      ],
-      "startedAt": "2026-03-22T10:31:20.000Z",
-      "status": 403
-    },
-    {
-      "error": null,
-      "finishedAt": "2026-03-22T10:31:10.000Z",
+      "finishedAt": "2026-12-24T05:45:58.313Z",
       "id": 1,
       "method": "POST",
       "mode": "basic",
@@ -139,31 +35,36 @@
       "stages": [
         {
           "detail": "secured route, credentials not validated yet",
-          "recordedAt": "2026-03-22T10:31:10.000Z",
+          "recordedAt": "2026-12-24T05:45:58.311Z",
           "stage": "beforeAuth"
         },
         {
           "detail": "framework credential check passed",
-          "recordedAt": "2026-03-22T10:31:10.010Z",
+          "recordedAt": "2026-12-24T05:45:58.311Z",
           "stage": "authenticate"
         },
         {
-          "detail": "identity demo role=demo-admin",
-          "recordedAt": "2026-03-22T10:31:10.020Z",
+          "detail": "identity demo",
+          "recordedAt": "2026-12-24T05:45:58.311Z",
           "stage": "afterAuth"
         },
         {
           "detail": "resource policy: allow",
-          "recordedAt": "2026-03-22T10:31:10.030Z",
+          "recordedAt": "2026-12-24T05:45:58.311Z",
           "stage": "beforeAuthorize"
         },
         {
           "detail": "pipeline passed, handing over to the controller",
-          "recordedAt": "2026-03-22T10:31:10.040Z",
+          "recordedAt": "2026-12-24T05:45:58.311Z",
           "stage": "afterAuthorize"
+        },
+        {
+          "detail": "plugin 'plugin-demo' observed the allowed decision on expresto-server.security.authorize",
+          "recordedAt": "2026-12-24T05:45:58.311Z",
+          "stage": "pluginWitness"
         }
       ],
-      "startedAt": "2026-03-22T10:31:10.000Z",
+      "startedAt": "2026-12-24T05:45:58.311Z",
       "status": 200
     }
   ]

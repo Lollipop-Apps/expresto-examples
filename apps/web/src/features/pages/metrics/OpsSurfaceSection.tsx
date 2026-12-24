@@ -5,6 +5,7 @@ import type {
 } from "../../../lib/ops-console-runtime";
 import type { OpsConsoleState } from "../../hooks/useOpsConsoleRuntime";
 import type { OpsEnvelope, OpsHealthBody, OpsRouteEntry, OpsServiceEntry } from "../../../lib/ops-console-runtime";
+import { SimulatedChip, SourceChip, type DataSource } from "../../widgets/source-chip";
 
 // Ops surface section (EXPSTO-EX5, Francesco F2): the framework ops
 // endpoints as one live cockpit on the Metrics & Observability page. Every
@@ -71,7 +72,7 @@ function HealthEnvelope({ envelope }: { envelope: OpsEnvelope }) {
   );
 }
 
-export function OpsSurfaceSection({ ops }: { ops: OpsConsoleState }) {
+export function OpsSurfaceSection({ ops, source }: { ops: OpsConsoleState; source: DataSource }) {
   const services =
     ops.servicesEnvelope?.httpStatus === 200
       ? ((ops.servicesEnvelope.body as { services: OpsServiceEntry[] }).services ?? [])
@@ -79,11 +80,15 @@ export function OpsSurfaceSection({ ops }: { ops: OpsConsoleState }) {
   const routes =
     ops.routesEnvelope?.httpStatus === 200 ? (ops.routesEnvelope.body as OpsRouteEntry[]) : [];
   const loglevel = ops.loglevel;
+  // The demo snapshot only carries simulated:true in the offline preview;
+  // it marks every readiness/loglevel mutation widget on this page.
+  const simulatedMutations = ops.snapshot?.simulated === true;
 
   return (
     <>
       <div className="panel__header">
         <h3>Ops surface</h3>
+        <SourceChip source={source} />
         <p>
           One cockpit over the framework ops endpoints, using the hardened policy from the
           security chain: <code>ops.enabled=true</code> with <code>ops.secure=&quot;jwt&quot;</code>.
@@ -118,6 +123,7 @@ export function OpsSurfaceSection({ ops }: { ops: OpsConsoleState }) {
       <div className="panel">
         <div className="panel__header">
           <h4>Readiness lab · GET /__health</h4>
+          <SourceChip source={source} />
           <p>
             Two explicit HealthContributors of the demo app are registered via{" "}
             <code>addHealthContributor</code> and show up in <code>dependencies</code> with{" "}
@@ -145,6 +151,13 @@ export function OpsSurfaceSection({ ops }: { ops: OpsConsoleState }) {
         <p>
           Current demo mode: <strong>{ops.snapshot?.mode ?? "loading"}</strong> · contributors:{" "}
           {ops.snapshot?.contributors.join(", ") ?? "loading"}
+          {simulatedMutations ? (
+            <>
+              {" "}
+              · <SimulatedChip /> arming is simulated locally: the toggle writes to the mock state
+              and the health envelopes below are produced by the offline twin.
+            </>
+          ) : null}
         </p>
         <div className="demo-surface">
           {ops.healthEnvelopes.length === 0 ? (
@@ -158,6 +171,7 @@ export function OpsSurfaceSection({ ops }: { ops: OpsConsoleState }) {
       <div className="panel">
         <div className="panel__header">
           <h4>Services inventory · GET /__services</h4>
+          <SourceChip source={source} />
           <p>
             Registry inventory with the JWT: lifecycle entries carry status, dependsOn and the
             aggregated health report; plain <code>set()</code> entries are listed by name only.
@@ -200,6 +214,7 @@ export function OpsSurfaceSection({ ops }: { ops: OpsConsoleState }) {
       <div className="panel">
         <div className="panel__header">
           <h4>Route registry · GET /__routes</h4>
+          <SourceChip source={source} />
           <p>
             Every registered route with method, path, security mode and source. The ops routes
             themselves appear here with <code>secure: &quot;jwt&quot;</code> - the fail-closed
@@ -231,10 +246,19 @@ export function OpsSurfaceSection({ ops }: { ops: OpsConsoleState }) {
       <div className="panel">
         <div className="panel__header">
           <h4>Active config · GET /__config (redacted)</h4>
+          <SourceChip source={source} />
           <p>
             The live configuration as the runtime sees it. Every secret-like value is masked to{" "}
             <code>***</code> by the ops redaction (key matches secret|password|token|key, plus all
             values under <code>auth.basic.users</code>), so this view is safe to demo.
+          </p>
+          <p>
+            Known framework gap: the framework config singleton is only initialized when the server
+            boots with a config file <em>path</em>; a config object passed straight to{" "}
+            <code>createServer()</code> would make this route answer 500 &quot;Configuration not
+            initialized&quot;. This demo therefore boots from a resolved-config snapshot
+            (<code>apps/server/.runtime/middleware.resolved.json</code>, generated at startup and
+            gitignored) so <code>GET /__config</code> can serve.
           </p>
         </div>
         <pre className="token-viewer">
@@ -245,6 +269,7 @@ export function OpsSurfaceSection({ ops }: { ops: OpsConsoleState }) {
       <div className="panel">
         <div className="panel__header">
           <h4>Runtime log levels · GET + PUT /__loglevel</h4>
+          <SourceChip source={source} />
           <p>
             The only mutating ops endpoint, covered by the same fail-closed JWT policy. A PUT
             changes both framework categories at runtime; it is not persisted, the configured{" "}
@@ -253,6 +278,13 @@ export function OpsSurfaceSection({ ops }: { ops: OpsConsoleState }) {
             Restore button puts the level captured at page load back so the demo never destroys
             the runtime state.
           </p>
+          {simulatedMutations ? (
+            <p>
+              <SimulatedChip /> In the preview the PUT is answered by the local twin: the level
+              change takes effect in the mock state (and toggles the simulated DEBUG line below)
+              without any server being contacted.
+            </p>
+          ) : null}
         </div>
         <LogLevelControls ops={ops} loglevel={loglevel} />
         <div className="demo-surface">
@@ -268,6 +300,7 @@ export function OpsSurfaceSection({ ops }: { ops: OpsConsoleState }) {
       <div className="panel">
         <div className="panel__header">
           <h4>Prometheus export · GET /__metrics (parsed)</h4>
+          <SourceChip source={source} />
           <p>
             The exposition format parsed into a table, auto-refreshing every five seconds.{" "}
             <code>http_requests_total</code> counts your own clicks on this page; the process and

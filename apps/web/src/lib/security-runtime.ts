@@ -50,6 +50,9 @@ export type SecurityDemoCallResult = {
   label: string;
   ok: boolean;
   recordedAt: string;
+  // True only in the offline preview twin: the call was answered by the
+  // local pipeline simulation, not by a live HTTP round trip.
+  simulated?: boolean;
 };
 
 const CALL_LABELS: Record<SecurityDemoCallKind, string> = {
@@ -193,7 +196,8 @@ export async function performSecurityDemoCall(
       kind,
       label: CALL_LABELS[kind],
       ok: kind === "permitted" || kind === "session-valid",
-      recordedAt
+      recordedAt,
+      simulated: true
     };
   }
 

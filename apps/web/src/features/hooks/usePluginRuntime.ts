@@ -14,7 +14,7 @@ const PLUGIN_POLLING_INTERVAL_MS = 4000;
 
 export type PluginRuntimeState = {
   errorMessage: string;
-  labResult: { httpStatus: number; kind: "allowed" | "denied"; ok: boolean } | null;
+  labResult: { httpStatus: number; kind: "allowed" | "denied"; ok: boolean; simulated?: boolean } | null;
   loadState: RuntimeDataLoadState;
   pendingLab: "allowed" | "denied" | null;
   pendingScenario: PluginScenarioKind | null;

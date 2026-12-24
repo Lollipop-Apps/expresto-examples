@@ -2,7 +2,7 @@ import { usePluginRuntime } from "../../hooks/usePluginRuntime";
 import { EventFeed } from "../../widgets/EventFeed";
 import { RuntimeStatePanel } from "../../widgets/RuntimeStatePanel";
 import { StatusStrip } from "../../widgets/StatusStrip";
-import { resolveDataSource } from "../../widgets/source-chip";
+import { resolveDataSource, SimulatedChip } from "../../widgets/source-chip";
 import type { FeaturePageProps } from "../page-types";
 import type { PluginScenarioResult, PluginTraceStage } from "../../../lib/plugin-demo-runtime";
 
@@ -51,9 +51,12 @@ function ScenarioEvidencePanel({ result }: { result: PluginScenarioResult }) {
   return (
     <div className="demo-stack">
       <div className="inline-message">
-        {result.ok
-          ? `${result.scenario} scenario completed: all ${evidence?.checks.length ?? 0} checks passed (child process exit code ${result.exitCode}).`
-          : `${result.scenario} scenario reported a problem: ${result.failure ?? "one or more checks failed"} (child process exit code ${result.exitCode}).`}
+        {result.simulated === true ? <SimulatedChip /> : null}{" "}
+        {result.simulated === true
+          ? `${result.scenario} scenario replayed by the offline twin: all ${evidence?.checks.length ?? 0} recorded checks passed (no child process is spawned under file://).`
+          : result.ok
+            ? `${result.scenario} scenario completed: all ${evidence?.checks.length ?? 0} checks passed (child process exit code ${result.exitCode}).`
+            : `${result.scenario} scenario reported a problem: ${result.failure ?? "one or more checks failed"} (child process exit code ${result.exitCode}).`}
       </div>
 
       {evidence ? (
@@ -157,8 +160,11 @@ export function PluginSystemPage({ live, runtimeSnapshot, session }: FeaturePage
 
       {labResult ? (
         <div className="inline-message">
-          Lab decision triggered: HTTP {labResult.httpStatus} on {labResult.kind === "allowed" ? "the permitted resource" : "the forbidden resource"}; the plugin witnessed the closing{" "}
-          {config.decisionEvent} event and the Security page trace gained a pluginWitness stage.
+          {labResult.simulated === true ? <SimulatedChip /> : null} Lab decision triggered: HTTP{" "}
+          {labResult.httpStatus} on {labResult.kind === "allowed" ? "the permitted resource" : "the forbidden resource"};
+          {labResult.simulated === true
+            ? " the offline twin recorded the closing witness entry against local mock state."
+            : ` the plugin witnessed the closing ${config.decisionEvent} event and the Security page trace gained a pluginWitness stage.`}
         </div>
       ) : null}
 

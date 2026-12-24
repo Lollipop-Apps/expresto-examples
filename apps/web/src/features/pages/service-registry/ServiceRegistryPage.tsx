@@ -2,7 +2,7 @@ import { useRegistryDemoRuntime } from "../../hooks/useRegistryDemoRuntime";
 import { EventFeed } from "../../widgets/EventFeed";
 import { RuntimeStatePanel } from "../../widgets/RuntimeStatePanel";
 import { StatusStrip } from "../../widgets/StatusStrip";
-import { resolveDataSource } from "../../widgets/source-chip";
+import { resolveDataSource, SimulatedChip, SourceChip } from "../../widgets/source-chip";
 import type { FeaturePageProps } from "../page-types";
 
 function statusClass(status: string | undefined): string {
@@ -82,6 +82,7 @@ export function ServiceRegistryPage({ core, runtimeSnapshot, session }: FeatureP
 
       <div className="panel__header">
         <h3>Lifecycle simulation</h3>
+        <SourceChip source={source} />
         <p>
           Three demo services (demoConfigStore -&gt; demoCache -&gt; demoSearchIndex, chained via
           dependsOn) walk the real ServiceRegistry status machine. Every transition below is a real
@@ -121,10 +122,14 @@ export function ServiceRegistryPage({ core, runtimeSnapshot, session }: FeatureP
 
       {lastRun ? (
         <div className="inline-message">
-          Last run {lastRun.mode} at {lastRun.at.slice(11, 19)}Z · order {lastRun.orderUsed.join(" -> ")}
+          {lastRun.simulated === true ? <SimulatedChip /> : null} Last run {lastRun.mode} at{" "}
+          {lastRun.at.slice(11, 19)}Z · order {lastRun.orderUsed.join(" -> ")}
           {lastRun.blockedServices.length > 0
             ? ` · fail-closed blocked: ${lastRun.blockedServices.join(", ")}`
             : " · no service blocked"}
+          {lastRun.simulated === true
+            ? " · simulated: the offline twin replayed the fail-closed walk against local mock state"
+            : ""}
         </div>
       ) : null}
 
@@ -208,6 +213,7 @@ export function ServiceRegistryPage({ core, runtimeSnapshot, session }: FeatureP
 
       <div className="panel__header">
         <h3>GET /__services (authenticated ops view)</h3>
+        <SourceChip source={source} />
         <p>
           The table and the raw JSON are rendered from the same fetched response object, read with
           the workspace JWT. Without the token the endpoint answers 401 (ops surface is fail-closed

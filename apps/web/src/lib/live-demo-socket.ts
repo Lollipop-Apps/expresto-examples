@@ -1,6 +1,6 @@
 import { io, type Socket } from "socket.io-client";
 
-import { isPreviewMode } from "./live-demo-runtime";
+import { getPreviewRateLimit, isPreviewMode } from "./live-demo-runtime";
 
 // Socket event names mirroring apps/server/src/lib/live-demo-events.ts.
 export const LIVE_SOCKET_CLOCK_TICK_EVENT = "expresto-examples.live.clock-tick";
@@ -283,19 +283,23 @@ export function sendLiveDemoFlood(messageCount: number): number {
 // Deterministic offline twin of the rate-limit path for the static preview:
 // the same feed entry and disconnect state the live server produces with
 // action "disconnect", including the N1 auto-reconnect recovery after the
-// damped window, without ever touching a socket.
+// damped window, without ever touching a socket. The limit, window and
+// action are read from the captured websocket snapshot (getPreviewRateLimit)
+// so the twin replays exactly what the recorded runtime was configured with.
 function simulatePreviewFlood(messageCount: number): void {
-  const limit = 20;
-  const windowMs = 15000;
+  const rateLimit = getPreviewRateLimit();
+  const limit = rateLimit.maxMessagesPerSocket ?? 20;
+  const windowMs = rateLimit.windowMs;
+  const action = rateLimit.action;
   const recordedAt = new Date().toISOString();
 
   publishStatus("open", "Preview simulation: socket treated as open for the flood demo.");
 
   window.setTimeout(() => {
-    const summary = `rate-limit · scope=message · action=disconnect · ${messageCount}/${limit} messages per ${windowMs}ms`;
+    const summary = `rate-limit · scope=message · action=${action} · ${messageCount}/${limit} messages per ${windowMs}ms`;
 
     notifyMessage({
-      action: "disconnect",
+      action,
       count: messageCount,
       kind: "rate-limited",
       limit,
@@ -307,7 +311,7 @@ function simulatePreviewFlood(messageCount: number): void {
 
     publishStatus(
       "closed",
-      `Preview simulation: the server closed this socket (rate-limit disconnect). The ${windowMs}ms rate-limit window resets after this disconnect; one automatic reconnect is scheduled in ${windowMs + 2000}ms.`
+      `Preview simulation: the server closed this socket (rate-limit ${action}). The ${windowMs}ms rate-limit window resets after this disconnect; one automatic reconnect is scheduled in ${windowMs + 2000}ms.`
     );
 
     // N1 twin: the recovery the live client performs after the damped window.

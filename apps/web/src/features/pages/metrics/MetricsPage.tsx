@@ -1,7 +1,7 @@
 import { useOpsConsoleRuntime } from "../../hooks/useOpsConsoleRuntime";
 import { RuntimeStatePanel } from "../../widgets/RuntimeStatePanel";
 import { StatusStrip } from "../../widgets/StatusStrip";
-import { resolveDataSource } from "../../widgets/source-chip";
+import { resolveDataSource, type DataSource } from "../../widgets/source-chip";
 import type { FeaturePageProps } from "../page-types";
 
 import { OpsSurfaceSection } from "./OpsSurfaceSection";
@@ -27,6 +27,7 @@ export function MetricsPage({ live, runtimeSnapshot, session }: FeaturePageProps
   }
 
   const metrics = live.runtime.metrics;
+  const source: DataSource = resolveDataSource(runtimeSnapshot);
 
   return (
     <div className="demo-stack">
@@ -48,16 +49,16 @@ export function MetricsPage({ live, runtimeSnapshot, session }: FeaturePageProps
             value: metrics.status
           }
         ]}
-        source={resolveDataSource(runtimeSnapshot)}
+        source={source}
       />
 
       <pre className="token-viewer">
         {metrics.sampleLines.join("\n") || "No metrics sample available yet."}
       </pre>
 
-      <OpsSurfaceSection ops={ops} />
+      <OpsSurfaceSection ops={ops} source={source} />
 
-      <RequestTraceSection ops={ops} />
+      <RequestTraceSection ops={ops} source={source} />
     </div>
   );
 }

@@ -1,17 +1,118 @@
 {
+  "config": {
+    "port": 3100,
+    "host": "127.0.0.1",
+    "contextRoot": "/api",
+    "controllersPath": "/Users/thomas.matzke.360/Projekte/privat/expresto-examples/apps/server/dist/controllers",
+    "log": {
+      "level": "info",
+      "application": "./logs/application.log",
+      "access": "./logs/access.log"
+    },
+    "cors": {
+      "enabled": true,
+      "options": {
+        "origin": true,
+        "credentials": true
+      }
+    },
+    "helmet": {
+      "enabled": true,
+      "options": {}
+    },
+    "rateLimit": {
+      "enabled": false,
+      "options": {}
+    },
+    "metrics": {
+      "enabled": true,
+      "endpoint": "/__metrics"
+    },
+    "telemetry": {
+      "enabled": false,
+      "serviceName": "expresto-examples"
+    },
+    "auth": {
+      "jwt": {
+        "enabled": true,
+        "secret": "***",
+        "algorithm": "HS256",
+        "expiresIn": "1h"
+      },
+      "basic": {
+        "enabled": true,
+        "users": {
+          "demo": "***"
+        }
+      }
+    },
+    "websocket": {
+      "enabled": true,
+      "path": "/socket.io",
+      "rateLimit": {
+        "enabled": true,
+        "windowMs": 15000,
+        "maxMessagesPerSocket": 20,
+        "maxConnectionsPerIp": 10,
+        "action": "disconnect"
+      }
+    },
+    "ops": {
+      "enabled": true,
+      "secure": "jwt"
+    },
+    "plugins": [
+      {
+        "name": "plugin-demo",
+        "module": "/Users/thomas.matzke.360/Projekte/privat/expresto-examples/apps/server/dist/plugins/plugin-demo.plugin.js",
+        "enabled": true,
+        "options": {
+          "relayEvent": "expresto-examples.plugin.authorize-witness",
+          "witnessScope": "every matched route; lab paths are relayed to the Security page"
+        }
+      }
+    ],
+    "scheduler": {
+      "enabled": true,
+      "mode": "attached",
+      "jobs": {
+        "clockDemo": {
+          "enabled": true,
+          "cron": "*/10 * * * * *",
+          "module": "/Users/thomas.matzke.360/Projekte/privat/expresto-examples/apps/server/dist/jobs/clockDemo.job.js"
+        },
+        "flakyDemo": {
+          "enabled": true,
+          "cron": "*/15 * * * * *",
+          "module": "/Users/thomas.matzke.360/Projekte/privat/expresto-examples/apps/server/dist/jobs/flakyDemo.job.js",
+          "timeout": 2000,
+          "retry": 2,
+          "backoff": {
+            "mode": "exponential",
+            "baseMs": 1000,
+            "maxMs": 4000
+          }
+        },
+        "slowDemo": {
+          "enabled": true,
+          "cron": "*/2 * * * * *",
+          "module": "/Users/thomas.matzke.360/Projekte/privat/expresto-examples/apps/server/dist/jobs/slowDemo.job.js"
+        },
+        "contextDemo": {
+          "enabled": true,
+          "cron": "*/10 * * * * *",
+          "module": "/Users/thomas.matzke.360/Projekte/privat/expresto-examples/apps/server/dist/jobs/contextDemo.job.js"
+        }
+      }
+    }
+  },
   "demoNote": "Both entries are explicit HealthContributors (addHealthContributor), visible in /__health with source: contributor. fail flips readiness to 503; hang proves the per-contributor timeout (ADR-017). Liveness never fails with them.",
   "health": {
-    "dependencies": {
-      "demoCache": { "checked": true, "detail": "9 entries", "ok": true, "source": "service", "status": "ready" },
-      "demoConfigStore": { "checked": true, "detail": "4 entries", "ok": true, "source": "service", "status": "ready" },
-      "demoPaymentGateway": { "detail": "simulated probe \u00b7 gateway reachable", "ok": true, "source": "contributor" },
-      "demoSearchIndex": { "checked": true, "detail": "9 entries", "ok": true, "source": "service", "status": "ready" },
-      "demoSlowProbe": { "detail": "simulated probe answered within budget", "ok": true, "source": "contributor" }
-    },
-    "liveness": { "alive": true },
-    "pid": 4242,
-    "readiness": { "failedDependencies": [], "ready": true },
+    "status": "ok",
+    "uptime": 1.641425334,
+    "pid": 6228,
     "services": [
+      "pluginDemoWitness",
       "featureCatalog",
       "demoMessageBoard",
       "liveDemoFeed",
@@ -22,80 +123,2109 @@
       "routes",
       "websocketManager"
     ],
-    "status": "ok",
-    "uptime": 128.4
+    "cluster": {
+      "configured": false,
+      "active": false,
+      "role": "single",
+      "pid": 6228,
+      "primaryPid": 6228,
+      "workerCount": 30,
+      "schedulerLeader": false
+    },
+    "liveness": {
+      "alive": true
+    },
+    "readiness": {
+      "ready": true,
+      "failedDependencies": []
+    },
+    "dependencies": {
+      "pluginDemoWitness": {
+        "ok": true,
+        "source": "service",
+        "status": "starting",
+        "checked": true,
+        "detail": "witnessed 11 authorize decisions"
+      },
+      "demoConfigStore": {
+        "ok": true,
+        "source": "service",
+        "status": "ready",
+        "checked": true,
+        "detail": "4 entries"
+      },
+      "demoCache": {
+        "ok": true,
+        "source": "service",
+        "status": "ready",
+        "checked": true,
+        "detail": "9 entries"
+      },
+      "demoSearchIndex": {
+        "ok": true,
+        "source": "service",
+        "status": "ready",
+        "checked": true,
+        "detail": "9 entries"
+      },
+      "demoPaymentGateway": {
+        "ok": true,
+        "source": "contributor",
+        "detail": "simulated probe · gateway reachable"
+      },
+      "demoSlowProbe": {
+        "ok": true,
+        "source": "contributor",
+        "detail": "simulated probe answered within budget"
+      }
+    }
   },
-  "unauthorized": {
-    "error": { "code": "UNAUTHORIZED", "message": "Missing or invalid token" },
-    "note": "Preview twin of the fail-closed ops policy: with ops.secure=jwt every ops route except /__metrics answers 401 without a bearer token."
+  "loglevel": {
+    "application": "INFO",
+    "access": "INFO"
   },
+  "metrics": [
+    {
+      "labels": "",
+      "name": "process_cpu_user_seconds_total",
+      "type": "counter",
+      "value": "0.120975"
+    },
+    {
+      "labels": "",
+      "name": "process_cpu_system_seconds_total",
+      "type": "counter",
+      "value": "0.018557"
+    },
+    {
+      "labels": "",
+      "name": "process_cpu_seconds_total",
+      "type": "counter",
+      "value": "0.13953200000000002"
+    },
+    {
+      "labels": "",
+      "name": "process_start_time_seconds",
+      "type": "gauge",
+      "value": "1798091157"
+    },
+    {
+      "labels": "",
+      "name": "process_resident_memory_bytes",
+      "type": "gauge",
+      "value": "130121728"
+    },
+    {
+      "labels": "",
+      "name": "nodejs_eventloop_lag_seconds",
+      "type": "gauge",
+      "value": "0.0010105"
+    },
+    {
+      "labels": "",
+      "name": "nodejs_eventloop_lag_min_seconds",
+      "type": "gauge",
+      "value": "9223372036.854776"
+    },
+    {
+      "labels": "",
+      "name": "nodejs_eventloop_lag_max_seconds",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "",
+      "name": "nodejs_eventloop_lag_mean_seconds",
+      "type": "gauge",
+      "value": "Nan"
+    },
+    {
+      "labels": "",
+      "name": "nodejs_eventloop_lag_stddev_seconds",
+      "type": "gauge",
+      "value": "Nan"
+    },
+    {
+      "labels": "",
+      "name": "nodejs_eventloop_lag_p50_seconds",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "",
+      "name": "nodejs_eventloop_lag_p90_seconds",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "",
+      "name": "nodejs_eventloop_lag_p99_seconds",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "type=\"FSReqCallback\"",
+      "name": "nodejs_active_resources",
+      "type": "gauge",
+      "value": "2"
+    },
+    {
+      "labels": "type=\"TCPServerWrap\"",
+      "name": "nodejs_active_resources",
+      "type": "gauge",
+      "value": "1"
+    },
+    {
+      "labels": "type=\"TCPSocketWrap\"",
+      "name": "nodejs_active_resources",
+      "type": "gauge",
+      "value": "9"
+    },
+    {
+      "labels": "type=\"Timeout\"",
+      "name": "nodejs_active_resources",
+      "type": "gauge",
+      "value": "4"
+    },
+    {
+      "labels": "type=\"Immediate\"",
+      "name": "nodejs_active_resources",
+      "type": "gauge",
+      "value": "1"
+    },
+    {
+      "labels": "",
+      "name": "nodejs_active_resources_total",
+      "type": "gauge",
+      "value": "17"
+    },
+    {
+      "labels": "type=\"Server\"",
+      "name": "nodejs_active_handles",
+      "type": "gauge",
+      "value": "1"
+    },
+    {
+      "labels": "type=\"Socket\"",
+      "name": "nodejs_active_handles",
+      "type": "gauge",
+      "value": "9"
+    },
+    {
+      "labels": "",
+      "name": "nodejs_active_handles_total",
+      "type": "gauge",
+      "value": "10"
+    },
+    {
+      "labels": "type=\"FSReqCallback\"",
+      "name": "nodejs_active_requests",
+      "type": "gauge",
+      "value": "2"
+    },
+    {
+      "labels": "",
+      "name": "nodejs_active_requests_total",
+      "type": "gauge",
+      "value": "2"
+    },
+    {
+      "labels": "",
+      "name": "nodejs_heap_size_total_bytes",
+      "type": "gauge",
+      "value": "46022656"
+    },
+    {
+      "labels": "",
+      "name": "nodejs_heap_size_used_bytes",
+      "type": "gauge",
+      "value": "32274456"
+    },
+    {
+      "labels": "",
+      "name": "nodejs_external_memory_bytes",
+      "type": "gauge",
+      "value": "5028994"
+    },
+    {
+      "labels": "space=\"read_only\"",
+      "name": "nodejs_heap_space_size_total_bytes",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "space=\"new\"",
+      "name": "nodejs_heap_space_size_total_bytes",
+      "type": "gauge",
+      "value": "17563648"
+    },
+    {
+      "labels": "space=\"old\"",
+      "name": "nodejs_heap_space_size_total_bytes",
+      "type": "gauge",
+      "value": "22282240"
+    },
+    {
+      "labels": "space=\"code\"",
+      "name": "nodejs_heap_space_size_total_bytes",
+      "type": "gauge",
+      "value": "2097152"
+    },
+    {
+      "labels": "space=\"shared\"",
+      "name": "nodejs_heap_space_size_total_bytes",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "space=\"trusted\"",
+      "name": "nodejs_heap_space_size_total_bytes",
+      "type": "gauge",
+      "value": "3932160"
+    },
+    {
+      "labels": "space=\"shared_trusted\"",
+      "name": "nodejs_heap_space_size_total_bytes",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "space=\"new_large_object\"",
+      "name": "nodejs_heap_space_size_total_bytes",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "space=\"large_object\"",
+      "name": "nodejs_heap_space_size_total_bytes",
+      "type": "gauge",
+      "value": "147456"
+    },
+    {
+      "labels": "space=\"code_large_object\"",
+      "name": "nodejs_heap_space_size_total_bytes",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "space=\"shared_large_object\"",
+      "name": "nodejs_heap_space_size_total_bytes",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "space=\"shared_trusted_large_object\"",
+      "name": "nodejs_heap_space_size_total_bytes",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "space=\"trusted_large_object\"",
+      "name": "nodejs_heap_space_size_total_bytes",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "space=\"read_only\"",
+      "name": "nodejs_heap_space_size_used_bytes",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "space=\"new\"",
+      "name": "nodejs_heap_space_size_used_bytes",
+      "type": "gauge",
+      "value": "5517208"
+    },
+    {
+      "labels": "space=\"old\"",
+      "name": "nodejs_heap_space_size_used_bytes",
+      "type": "gauge",
+      "value": "21450448"
+    },
+    {
+      "labels": "space=\"code\"",
+      "name": "nodejs_heap_space_size_used_bytes",
+      "type": "gauge",
+      "value": "1949152"
+    },
+    {
+      "labels": "space=\"shared\"",
+      "name": "nodejs_heap_space_size_used_bytes",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "space=\"trusted\"",
+      "name": "nodejs_heap_space_size_used_bytes",
+      "type": "gauge",
+      "value": "3230552"
+    },
+    {
+      "labels": "space=\"shared_trusted\"",
+      "name": "nodejs_heap_space_size_used_bytes",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "space=\"new_large_object\"",
+      "name": "nodejs_heap_space_size_used_bytes",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "space=\"large_object\"",
+      "name": "nodejs_heap_space_size_used_bytes",
+      "type": "gauge",
+      "value": "131088"
+    },
+    {
+      "labels": "space=\"code_large_object\"",
+      "name": "nodejs_heap_space_size_used_bytes",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "space=\"shared_large_object\"",
+      "name": "nodejs_heap_space_size_used_bytes",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "space=\"shared_trusted_large_object\"",
+      "name": "nodejs_heap_space_size_used_bytes",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "space=\"trusted_large_object\"",
+      "name": "nodejs_heap_space_size_used_bytes",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "space=\"read_only\"",
+      "name": "nodejs_heap_space_size_available_bytes",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "space=\"new\"",
+      "name": "nodejs_heap_space_size_available_bytes",
+      "type": "gauge",
+      "value": "11258984"
+    },
+    {
+      "labels": "space=\"old\"",
+      "name": "nodejs_heap_space_size_available_bytes",
+      "type": "gauge",
+      "value": "791256"
+    },
+    {
+      "labels": "space=\"code\"",
+      "name": "nodejs_heap_space_size_available_bytes",
+      "type": "gauge",
+      "value": "147744"
+    },
+    {
+      "labels": "space=\"shared\"",
+      "name": "nodejs_heap_space_size_available_bytes",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "space=\"trusted\"",
+      "name": "nodejs_heap_space_size_available_bytes",
+      "type": "gauge",
+      "value": "701088"
+    },
+    {
+      "labels": "space=\"shared_trusted\"",
+      "name": "nodejs_heap_space_size_available_bytes",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "space=\"new_large_object\"",
+      "name": "nodejs_heap_space_size_available_bytes",
+      "type": "gauge",
+      "value": "16777216"
+    },
+    {
+      "labels": "space=\"large_object\"",
+      "name": "nodejs_heap_space_size_available_bytes",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "space=\"code_large_object\"",
+      "name": "nodejs_heap_space_size_available_bytes",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "space=\"shared_large_object\"",
+      "name": "nodejs_heap_space_size_available_bytes",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "space=\"shared_trusted_large_object\"",
+      "name": "nodejs_heap_space_size_available_bytes",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "space=\"trusted_large_object\"",
+      "name": "nodejs_heap_space_size_available_bytes",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "version=\"v26.15.1\",major=\"26\",minor=\"15\",patch=\"1\"",
+      "name": "nodejs_version_info",
+      "type": "gauge",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.001\",kind=\"incremental\"",
+      "name": "nodejs_gc_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.01\",kind=\"incremental\"",
+      "name": "nodejs_gc_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.1\",kind=\"incremental\"",
+      "name": "nodejs_gc_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"1\",kind=\"incremental\"",
+      "name": "nodejs_gc_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"2\",kind=\"incremental\"",
+      "name": "nodejs_gc_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"5\",kind=\"incremental\"",
+      "name": "nodejs_gc_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"+Inf\",kind=\"incremental\"",
+      "name": "nodejs_gc_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "kind=\"incremental\"",
+      "name": "nodejs_gc_duration_seconds_sum",
+      "type": "",
+      "value": "0.00029029101133346555"
+    },
+    {
+      "labels": "kind=\"incremental\"",
+      "name": "nodejs_gc_duration_seconds_count",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.001\",kind=\"major\"",
+      "name": "nodejs_gc_duration_seconds_bucket",
+      "type": "",
+      "value": "0"
+    },
+    {
+      "labels": "le=\"0.01\",kind=\"major\"",
+      "name": "nodejs_gc_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.1\",kind=\"major\"",
+      "name": "nodejs_gc_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"1\",kind=\"major\"",
+      "name": "nodejs_gc_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"2\",kind=\"major\"",
+      "name": "nodejs_gc_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"5\",kind=\"major\"",
+      "name": "nodejs_gc_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"+Inf\",kind=\"major\"",
+      "name": "nodejs_gc_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "kind=\"major\"",
+      "name": "nodejs_gc_duration_seconds_sum",
+      "type": "",
+      "value": "0.0025330410003662107"
+    },
+    {
+      "labels": "kind=\"major\"",
+      "name": "nodejs_gc_duration_seconds_count",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
+      "name": "http_requests_total",
+      "type": "counter",
+      "value": "3"
+    },
+    {
+      "labels": "method=\"POST\",route=\"/api/auth/login\",status_code=\"200\"",
+      "name": "http_requests_total",
+      "type": "counter",
+      "value": "1"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/demo/core-features\",status_code=\"200\"",
+      "name": "http_requests_total",
+      "type": "counter",
+      "value": "1"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/__metrics\",status_code=\"200\"",
+      "name": "http_requests_total",
+      "type": "counter",
+      "value": "1"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/demo/live-demo\",status_code=\"200\"",
+      "name": "http_requests_total",
+      "type": "counter",
+      "value": "1"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/demo/security\",status_code=\"200\"",
+      "name": "http_requests_total",
+      "type": "counter",
+      "value": "1"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/demo/registry\",status_code=\"200\"",
+      "name": "http_requests_total",
+      "type": "counter",
+      "value": "1"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/__services\",status_code=\"200\"",
+      "name": "http_requests_total",
+      "type": "counter",
+      "value": "1"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/__health\",status_code=\"401\"",
+      "name": "http_requests_total",
+      "type": "counter",
+      "value": "1"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/__health\",status_code=\"200\"",
+      "name": "http_requests_total",
+      "type": "counter",
+      "value": "1"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/__routes\",status_code=\"200\"",
+      "name": "http_requests_total",
+      "type": "counter",
+      "value": "1"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/__config\",status_code=\"200\"",
+      "name": "http_requests_total",
+      "type": "counter",
+      "value": "1"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/__loglevel\",status_code=\"200\"",
+      "name": "http_requests_total",
+      "type": "counter",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.005\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "3"
+    },
+    {
+      "labels": "le=\"0.01\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "3"
+    },
+    {
+      "labels": "le=\"0.025\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "3"
+    },
+    {
+      "labels": "le=\"0.05\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "3"
+    },
+    {
+      "labels": "le=\"0.1\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "3"
+    },
+    {
+      "labels": "le=\"0.25\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "3"
+    },
+    {
+      "labels": "le=\"0.5\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "3"
+    },
+    {
+      "labels": "le=\"1\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "3"
+    },
+    {
+      "labels": "le=\"2.5\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "3"
+    },
+    {
+      "labels": "le=\"5\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "3"
+    },
+    {
+      "labels": "le=\"10\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "3"
+    },
+    {
+      "labels": "le=\"+Inf\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "3"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_sum",
+      "type": "",
+      "value": "0.003821084"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_count",
+      "type": "",
+      "value": "3"
+    },
+    {
+      "labels": "le=\"0.005\",method=\"POST\",route=\"/api/auth/login\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.01\",method=\"POST\",route=\"/api/auth/login\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.025\",method=\"POST\",route=\"/api/auth/login\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.05\",method=\"POST\",route=\"/api/auth/login\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.1\",method=\"POST\",route=\"/api/auth/login\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.25\",method=\"POST\",route=\"/api/auth/login\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.5\",method=\"POST\",route=\"/api/auth/login\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"1\",method=\"POST\",route=\"/api/auth/login\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"2.5\",method=\"POST\",route=\"/api/auth/login\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"5\",method=\"POST\",route=\"/api/auth/login\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"10\",method=\"POST\",route=\"/api/auth/login\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"+Inf\",method=\"POST\",route=\"/api/auth/login\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "method=\"POST\",route=\"/api/auth/login\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_sum",
+      "type": "",
+      "value": "0.002964"
+    },
+    {
+      "labels": "method=\"POST\",route=\"/api/auth/login\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_count",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.005\",method=\"GET\",route=\"/api/demo/core-features\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.01\",method=\"GET\",route=\"/api/demo/core-features\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.025\",method=\"GET\",route=\"/api/demo/core-features\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.05\",method=\"GET\",route=\"/api/demo/core-features\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.1\",method=\"GET\",route=\"/api/demo/core-features\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.25\",method=\"GET\",route=\"/api/demo/core-features\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.5\",method=\"GET\",route=\"/api/demo/core-features\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"1\",method=\"GET\",route=\"/api/demo/core-features\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"2.5\",method=\"GET\",route=\"/api/demo/core-features\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"5\",method=\"GET\",route=\"/api/demo/core-features\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"10\",method=\"GET\",route=\"/api/demo/core-features\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"+Inf\",method=\"GET\",route=\"/api/demo/core-features\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/demo/core-features\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_sum",
+      "type": "",
+      "value": "0.000309375"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/demo/core-features\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_count",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.005\",method=\"GET\",route=\"/__metrics\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.01\",method=\"GET\",route=\"/__metrics\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.025\",method=\"GET\",route=\"/__metrics\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.05\",method=\"GET\",route=\"/__metrics\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.1\",method=\"GET\",route=\"/__metrics\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.25\",method=\"GET\",route=\"/__metrics\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.5\",method=\"GET\",route=\"/__metrics\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"1\",method=\"GET\",route=\"/__metrics\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"2.5\",method=\"GET\",route=\"/__metrics\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"5\",method=\"GET\",route=\"/__metrics\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"10\",method=\"GET\",route=\"/__metrics\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"+Inf\",method=\"GET\",route=\"/__metrics\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/__metrics\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_sum",
+      "type": "",
+      "value": "0.001175416"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/__metrics\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_count",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.005\",method=\"GET\",route=\"/api/demo/live-demo\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "0"
+    },
+    {
+      "labels": "le=\"0.01\",method=\"GET\",route=\"/api/demo/live-demo\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "0"
+    },
+    {
+      "labels": "le=\"0.025\",method=\"GET\",route=\"/api/demo/live-demo\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.05\",method=\"GET\",route=\"/api/demo/live-demo\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.1\",method=\"GET\",route=\"/api/demo/live-demo\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.25\",method=\"GET\",route=\"/api/demo/live-demo\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.5\",method=\"GET\",route=\"/api/demo/live-demo\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"1\",method=\"GET\",route=\"/api/demo/live-demo\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"2.5\",method=\"GET\",route=\"/api/demo/live-demo\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"5\",method=\"GET\",route=\"/api/demo/live-demo\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"10\",method=\"GET\",route=\"/api/demo/live-demo\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"+Inf\",method=\"GET\",route=\"/api/demo/live-demo\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/demo/live-demo\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_sum",
+      "type": "",
+      "value": "0.013377416"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/demo/live-demo\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_count",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.005\",method=\"GET\",route=\"/api/demo/security\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.01\",method=\"GET\",route=\"/api/demo/security\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.025\",method=\"GET\",route=\"/api/demo/security\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.05\",method=\"GET\",route=\"/api/demo/security\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.1\",method=\"GET\",route=\"/api/demo/security\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.25\",method=\"GET\",route=\"/api/demo/security\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.5\",method=\"GET\",route=\"/api/demo/security\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"1\",method=\"GET\",route=\"/api/demo/security\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"2.5\",method=\"GET\",route=\"/api/demo/security\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"5\",method=\"GET\",route=\"/api/demo/security\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"10\",method=\"GET\",route=\"/api/demo/security\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"+Inf\",method=\"GET\",route=\"/api/demo/security\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/demo/security\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_sum",
+      "type": "",
+      "value": "0.000331917"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/demo/security\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_count",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.005\",method=\"GET\",route=\"/api/demo/registry\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.01\",method=\"GET\",route=\"/api/demo/registry\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.025\",method=\"GET\",route=\"/api/demo/registry\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.05\",method=\"GET\",route=\"/api/demo/registry\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.1\",method=\"GET\",route=\"/api/demo/registry\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.25\",method=\"GET\",route=\"/api/demo/registry\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.5\",method=\"GET\",route=\"/api/demo/registry\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"1\",method=\"GET\",route=\"/api/demo/registry\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"2.5\",method=\"GET\",route=\"/api/demo/registry\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"5\",method=\"GET\",route=\"/api/demo/registry\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"10\",method=\"GET\",route=\"/api/demo/registry\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"+Inf\",method=\"GET\",route=\"/api/demo/registry\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/demo/registry\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_sum",
+      "type": "",
+      "value": "0.000371458"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/demo/registry\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_count",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.005\",method=\"GET\",route=\"/api/__services\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.01\",method=\"GET\",route=\"/api/__services\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.025\",method=\"GET\",route=\"/api/__services\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.05\",method=\"GET\",route=\"/api/__services\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.1\",method=\"GET\",route=\"/api/__services\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.25\",method=\"GET\",route=\"/api/__services\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.5\",method=\"GET\",route=\"/api/__services\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"1\",method=\"GET\",route=\"/api/__services\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"2.5\",method=\"GET\",route=\"/api/__services\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"5\",method=\"GET\",route=\"/api/__services\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"10\",method=\"GET\",route=\"/api/__services\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"+Inf\",method=\"GET\",route=\"/api/__services\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/__services\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_sum",
+      "type": "",
+      "value": "0.000771792"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/__services\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_count",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.005\",method=\"GET\",route=\"/api/__health\",status_code=\"401\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.01\",method=\"GET\",route=\"/api/__health\",status_code=\"401\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.025\",method=\"GET\",route=\"/api/__health\",status_code=\"401\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.05\",method=\"GET\",route=\"/api/__health\",status_code=\"401\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.1\",method=\"GET\",route=\"/api/__health\",status_code=\"401\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.25\",method=\"GET\",route=\"/api/__health\",status_code=\"401\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.5\",method=\"GET\",route=\"/api/__health\",status_code=\"401\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"1\",method=\"GET\",route=\"/api/__health\",status_code=\"401\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"2.5\",method=\"GET\",route=\"/api/__health\",status_code=\"401\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"5\",method=\"GET\",route=\"/api/__health\",status_code=\"401\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"10\",method=\"GET\",route=\"/api/__health\",status_code=\"401\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"+Inf\",method=\"GET\",route=\"/api/__health\",status_code=\"401\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/__health\",status_code=\"401\"",
+      "name": "http_request_duration_seconds_sum",
+      "type": "",
+      "value": "0.000462125"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/__health\",status_code=\"401\"",
+      "name": "http_request_duration_seconds_count",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.005\",method=\"GET\",route=\"/api/__health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.01\",method=\"GET\",route=\"/api/__health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.025\",method=\"GET\",route=\"/api/__health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.05\",method=\"GET\",route=\"/api/__health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.1\",method=\"GET\",route=\"/api/__health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.25\",method=\"GET\",route=\"/api/__health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.5\",method=\"GET\",route=\"/api/__health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"1\",method=\"GET\",route=\"/api/__health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"2.5\",method=\"GET\",route=\"/api/__health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"5\",method=\"GET\",route=\"/api/__health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"10\",method=\"GET\",route=\"/api/__health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"+Inf\",method=\"GET\",route=\"/api/__health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/__health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_sum",
+      "type": "",
+      "value": "0.001475625"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/__health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_count",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.005\",method=\"GET\",route=\"/api/__routes\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.01\",method=\"GET\",route=\"/api/__routes\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.025\",method=\"GET\",route=\"/api/__routes\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.05\",method=\"GET\",route=\"/api/__routes\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.1\",method=\"GET\",route=\"/api/__routes\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.25\",method=\"GET\",route=\"/api/__routes\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.5\",method=\"GET\",route=\"/api/__routes\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"1\",method=\"GET\",route=\"/api/__routes\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"2.5\",method=\"GET\",route=\"/api/__routes\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"5\",method=\"GET\",route=\"/api/__routes\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"10\",method=\"GET\",route=\"/api/__routes\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"+Inf\",method=\"GET\",route=\"/api/__routes\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/__routes\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_sum",
+      "type": "",
+      "value": "0.000909083"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/__routes\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_count",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.005\",method=\"GET\",route=\"/api/__config\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.01\",method=\"GET\",route=\"/api/__config\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.025\",method=\"GET\",route=\"/api/__config\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.05\",method=\"GET\",route=\"/api/__config\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.1\",method=\"GET\",route=\"/api/__config\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.25\",method=\"GET\",route=\"/api/__config\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.5\",method=\"GET\",route=\"/api/__config\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"1\",method=\"GET\",route=\"/api/__config\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"2.5\",method=\"GET\",route=\"/api/__config\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"5\",method=\"GET\",route=\"/api/__config\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"10\",method=\"GET\",route=\"/api/__config\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"+Inf\",method=\"GET\",route=\"/api/__config\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/__config\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_sum",
+      "type": "",
+      "value": "0.001074333"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/__config\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_count",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.005\",method=\"GET\",route=\"/api/__loglevel\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.01\",method=\"GET\",route=\"/api/__loglevel\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.025\",method=\"GET\",route=\"/api/__loglevel\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.05\",method=\"GET\",route=\"/api/__loglevel\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.1\",method=\"GET\",route=\"/api/__loglevel\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.25\",method=\"GET\",route=\"/api/__loglevel\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.5\",method=\"GET\",route=\"/api/__loglevel\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"1\",method=\"GET\",route=\"/api/__loglevel\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"2.5\",method=\"GET\",route=\"/api/__loglevel\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"5\",method=\"GET\",route=\"/api/__loglevel\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"10\",method=\"GET\",route=\"/api/__loglevel\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"+Inf\",method=\"GET\",route=\"/api/__loglevel\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/__loglevel\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_sum",
+      "type": "",
+      "value": "0.00114225"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/__loglevel\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_count",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/__health\",status_code=\"401\"",
+      "name": "http_errors_total",
+      "type": "counter",
+      "value": "1"
+    },
+    {
+      "labels": "route=\"/api/system/health\"",
+      "name": "http_requests_in_flight",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "route=\"/api/auth/login\"",
+      "name": "http_requests_in_flight",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "route=\"/api/demo/core-features\"",
+      "name": "http_requests_in_flight",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "route=\"/api/demo/live-demo\"",
+      "name": "http_requests_in_flight",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "route=\"/__metrics\"",
+      "name": "http_requests_in_flight",
+      "type": "gauge",
+      "value": "1"
+    },
+    {
+      "labels": "route=\"/api/demo/security\"",
+      "name": "http_requests_in_flight",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "route=\"/api/demo/registry\"",
+      "name": "http_requests_in_flight",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "route=\"/api/__services\"",
+      "name": "http_requests_in_flight",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "route=\"/api/__health\"",
+      "name": "http_requests_in_flight",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "route=\"/api/__routes\"",
+      "name": "http_requests_in_flight",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "route=\"/api/__config\"",
+      "name": "http_requests_in_flight",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "route=\"/api/__loglevel\"",
+      "name": "http_requests_in_flight",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "",
+      "name": "services_registered_total",
+      "type": "gauge",
+      "value": "10"
+    },
+    {
+      "labels": "method=\"post\",secure=\"basic\"",
+      "name": "routes_registered_total",
+      "type": "gauge",
+      "value": "1"
+    },
+    {
+      "labels": "method=\"get\",secure=\"jwt\"",
+      "name": "routes_registered_total",
+      "type": "gauge",
+      "value": "4"
+    },
+    {
+      "labels": "method=\"get\",secure=\"none\"",
+      "name": "routes_registered_total",
+      "type": "gauge",
+      "value": "8"
+    },
+    {
+      "labels": "method=\"post\",secure=\"jwt\"",
+      "name": "routes_registered_total",
+      "type": "gauge",
+      "value": "8"
+    },
+    {
+      "labels": "",
+      "name": "route_conflicts_total",
+      "type": "gauge",
+      "value": "0"
+    },
+    {
+      "labels": "role=\"single\",worker_id=\"0\",worker_ordinal=\"0\",scheduler_leader=\"false\"",
+      "name": "cluster_worker_info",
+      "type": "gauge",
+      "value": "1"
+    },
+    {
+      "labels": "",
+      "name": "cluster_workers_configured_total",
+      "type": "gauge",
+      "value": "30"
+    }
+  ],
+  "routes": [
+    {
+      "method": "post",
+      "path": "/login",
+      "fullPath": "/api/auth/login",
+      "secure": "basic",
+      "controller": "auth.controller.js"
+    },
+    {
+      "method": "get",
+      "path": "/session",
+      "fullPath": "/api/auth/session",
+      "secure": "jwt",
+      "controller": "auth.controller.js"
+    },
+    {
+      "method": "get",
+      "path": "/core-features",
+      "fullPath": "/api/demo/core-features",
+      "secure": "none",
+      "controller": "demo.controller.js"
+    },
+    {
+      "method": "get",
+      "path": "/live-demo",
+      "fullPath": "/api/demo/live-demo",
+      "secure": "none",
+      "controller": "demo.controller.js"
+    },
+    {
+      "method": "post",
+      "path": "/events/:presetId",
+      "fullPath": "/api/demo/events/:presetId",
+      "secure": "jwt",
+      "controller": "demo.controller.js"
+    },
+    {
+      "method": "get",
+      "path": "/",
+      "fullPath": "/api/demo/ops/",
+      "secure": "none",
+      "controller": "ops-demo.controller.js"
+    },
+    {
+      "method": "post",
+      "path": "/readiness",
+      "fullPath": "/api/demo/ops/readiness",
+      "secure": "jwt",
+      "controller": "ops-demo.controller.js"
+    },
+    {
+      "method": "get",
+      "path": "/trace",
+      "fullPath": "/api/demo/ops/trace",
+      "secure": "jwt",
+      "controller": "ops-demo.controller.js"
+    },
+    {
+      "method": "get",
+      "path": "/",
+      "fullPath": "/api/demo/registry/",
+      "secure": "none",
+      "controller": "registry-demo.controller.js"
+    },
+    {
+      "method": "post",
+      "path": "/startup",
+      "fullPath": "/api/demo/registry/startup",
+      "secure": "jwt",
+      "controller": "registry-demo.controller.js"
+    },
+    {
+      "method": "post",
+      "path": "/shutdown",
+      "fullPath": "/api/demo/registry/shutdown",
+      "secure": "jwt",
+      "controller": "registry-demo.controller.js"
+    },
+    {
+      "method": "get",
+      "path": "/snapshot",
+      "fullPath": "/api/demo/scheduler/snapshot",
+      "secure": "none",
+      "controller": "scheduler-demo.controller.js"
+    },
+    {
+      "method": "post",
+      "path": "/arm",
+      "fullPath": "/api/demo/scheduler/arm",
+      "secure": "jwt",
+      "controller": "scheduler-demo.controller.js"
+    },
+    {
+      "method": "post",
+      "path": "/slow",
+      "fullPath": "/api/demo/scheduler/slow",
+      "secure": "jwt",
+      "controller": "scheduler-demo.controller.js"
+    },
+    {
+      "method": "get",
+      "path": "/",
+      "fullPath": "/api/demo/security/",
+      "secure": "none",
+      "controller": "security-demo.controller.js"
+    },
+    {
+      "method": "get",
+      "path": "/permitted",
+      "fullPath": "/api/demo/security/permitted",
+      "secure": "jwt",
+      "controller": "security-demo.controller.js"
+    },
+    {
+      "method": "get",
+      "path": "/forbidden",
+      "fullPath": "/api/demo/security/forbidden",
+      "secure": "jwt",
+      "controller": "security-demo.controller.js"
+    },
+    {
+      "method": "get",
+      "path": "/health",
+      "fullPath": "/api/system/health",
+      "secure": "none",
+      "controller": "system.controller.js"
+    },
+    {
+      "method": "get",
+      "path": "/",
+      "fullPath": "/api/plugins-demo/",
+      "secure": "none",
+      "controller": "plugin:plugin-demo"
+    },
+    {
+      "method": "post",
+      "path": "/scenarios/rollback",
+      "fullPath": "/api/plugins-demo/scenarios/rollback",
+      "secure": "jwt",
+      "controller": "plugin:plugin-demo"
+    },
+    {
+      "method": "post",
+      "path": "/scenarios/graceful",
+      "fullPath": "/api/plugins-demo/scenarios/graceful",
+      "secure": "jwt",
+      "controller": "plugin:plugin-demo"
+    }
+  ],
   "services": {
     "services": [
-      { "kind": "plain", "name": "featureCatalog" },
-      { "kind": "plain", "name": "demoMessageBoard" },
-      { "kind": "plain", "name": "liveDemoFeed" },
       {
+        "name": "pluginDemoWitness",
+        "kind": "lifecycle",
+        "status": "starting",
         "dependsOn": [],
-        "health": { "checked": true, "detail": "4 entries", "ok": true, "status": "ready" },
-        "kind": "lifecycle",
+        "health": {
+          "ok": true,
+          "checked": true,
+          "status": "starting",
+          "detail": "witnessed 9 authorize decisions"
+        }
+      },
+      {
+        "name": "featureCatalog",
+        "kind": "plain"
+      },
+      {
+        "name": "demoMessageBoard",
+        "kind": "plain"
+      },
+      {
+        "name": "liveDemoFeed",
+        "kind": "plain"
+      },
+      {
         "name": "demoConfigStore",
-        "status": "ready"
+        "kind": "lifecycle",
+        "status": "ready",
+        "dependsOn": [],
+        "health": {
+          "ok": true,
+          "checked": true,
+          "status": "ready",
+          "detail": "4 entries"
+        }
       },
       {
-        "dependsOn": ["demoConfigStore"],
-        "health": { "checked": true, "detail": "9 entries", "ok": true, "status": "ready" },
-        "kind": "lifecycle",
         "name": "demoCache",
-        "status": "ready"
+        "kind": "lifecycle",
+        "status": "ready",
+        "dependsOn": [
+          "demoConfigStore"
+        ],
+        "health": {
+          "ok": true,
+          "checked": true,
+          "status": "ready",
+          "detail": "9 entries"
+        }
       },
       {
-        "dependsOn": ["demoCache"],
-        "health": { "checked": true, "detail": "9 entries", "ok": true, "status": "ready" },
-        "kind": "lifecycle",
         "name": "demoSearchIndex",
-        "status": "ready"
+        "kind": "lifecycle",
+        "status": "ready",
+        "dependsOn": [
+          "demoCache"
+        ],
+        "health": {
+          "ok": true,
+          "checked": true,
+          "status": "ready",
+          "detail": "9 entries"
+        }
       },
-      { "kind": "plain", "name": "scheduler" },
-      { "kind": "plain", "name": "routes" },
-      { "kind": "plain", "name": "websocketManager" }
+      {
+        "name": "scheduler",
+        "kind": "plain"
+      },
+      {
+        "name": "routes",
+        "kind": "plain"
+      },
+      {
+        "name": "websocketManager",
+        "kind": "plain"
+      }
     ]
   },
-  "routes": [
-    { "method": "post", "path": "/api/auth/login", "secure": "basic", "source": "auth.controller.ts" },
-    { "method": "get", "path": "/api/auth/session", "secure": "jwt", "source": "auth.controller.ts" },
-    { "method": "get", "path": "/api/demo/ops", "secure": "none", "source": "ops-demo.controller.ts" },
-    { "method": "post", "path": "/api/demo/ops/readiness", "secure": "jwt", "source": "ops-demo.controller.ts" },
-    { "method": "get", "path": "/api/demo/ops/trace", "secure": "jwt", "source": "ops-demo.controller.ts" },
-    { "method": "get", "path": "/api/__health", "secure": "jwt", "source": "ops-controller" },
-    { "method": "get", "path": "/api/__services", "secure": "jwt", "source": "ops-controller" },
-    { "method": "get", "path": "/api/__config", "secure": "jwt", "source": "ops-controller" },
-    { "method": "get", "path": "/api/__loglevel", "secure": "jwt", "source": "ops-controller" },
-    { "method": "put", "path": "/api/__loglevel", "secure": "jwt", "source": "ops-controller" },
-    { "method": "get", "path": "/api/__logs/:type", "secure": "jwt", "source": "ops-controller" }
-  ],
-  "config": {
-    "auth": {
-      "basic": { "enabled": true, "users": { "demo": "***" } },
-      "jwt": { "algorithm": "HS256", "enabled": true, "expiresIn": "1h", "secret": "***" }
+  "unauthorized": {
+    "error": {
+      "message": "Unauthorized"
     },
-    "contextRoot": "/api",
-    "host": "127.0.0.1",
-    "log": { "access": "./logs/access.log", "application": "./logs/application.log", "level": "info" },
-    "metrics": { "enabled": true, "endpoint": "/__metrics" },
-    "ops": { "enabled": true, "secure": "jwt" },
-    "port": 3100
-  },
-  "loglevel": { "access": "INFO", "application": "INFO" },
-  "metrics": [
-    { "labels": "method=\"GET\",route=\"/api/demo/ops\",status=\"200\"", "name": "http_requests_total", "type": "counter", "value": "12" },
-    { "labels": "method=\"POST\",route=\"/api/demo/ops/readiness\",status=\"200\"", "name": "http_requests_total", "type": "counter", "value": "4" },
-    { "labels": "le=\"0.1\",method=\"GET\",route=\"/api/__health\"", "name": "http_request_duration_seconds_bucket", "type": "histogram", "value": "16" },
-    { "labels": "", "name": "http_errors_total", "type": "counter", "value": "2" },
-    { "labels": "", "name": "http_requests_in_flight", "type": "gauge", "value": "1" },
-    { "labels": "", "name": "process_cpu_seconds_total", "type": "counter", "value": "0.84" },
-    { "labels": "", "name": "process_resident_memory_bytes", "type": "gauge", "value": "78643200" },
-    { "labels": "", "name": "nodejs_eventloop_lag_seconds", "type": "gauge", "value": "0.0011" },
-    { "labels": "", "name": "services_registered_total", "type": "gauge", "value": "9" },
-    { "labels": "", "name": "routes_registered_total", "type": "gauge", "value": "23" }
-  ]
+    "requestId": "5d840dc0-55d4-4d37-8ced-32faf45e5776",
+    "note": "Recorded from the live server: the ops surface is fail-closed and answers 401 without the workspace JWT."
+  }
 }
