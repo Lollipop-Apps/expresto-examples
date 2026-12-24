@@ -6,6 +6,7 @@ import { isPreviewMode } from "./live-demo-runtime";
 export const LIVE_SOCKET_CLOCK_TICK_EVENT = "expresto-examples.live.clock-tick";
 export const LIVE_SOCKET_EVENT_BUS_EVENT = "expresto-examples.live.eventbus-message";
 export const LIVE_SOCKET_RATE_LIMITED_EVENT = "expresto-examples.live.rate-limited";
+export const LIVE_SOCKET_RELIABILITY_EVENT = "expresto-examples.live.reliability";
 export const LIVE_DEMO_FLOOD_EVENT = "expresto-examples.demo.flood";
 
 export type LiveDemoSocketStatus = "connecting" | "open" | "closed" | "error";
@@ -40,10 +41,23 @@ export type LiveSocketRateLimitedMessage = {
   windowMs: number;
 };
 
+// Reliability feed entry relayed by the bridge (scheduler job events and
+// services.status.changed). The server assigns the id, so polling and socket
+// transport can be deduplicated by it.
+export type LiveSocketReliabilityMessage = {
+  detail?: string;
+  entryId: number;
+  event: string;
+  kind: "reliability";
+  summary: string;
+  ts: string;
+};
+
 export type LiveSocketMessage =
   | LiveSocketClockTickMessage
   | LiveSocketEventBusMessage
-  | LiveSocketRateLimitedMessage;
+  | LiveSocketRateLimitedMessage
+  | LiveSocketReliabilityMessage;
 
 type MessageHandler = (message: LiveSocketMessage) => void;
 type StatusHandler = (status: LiveDemoSocketStatus, detail: string) => void;
@@ -54,6 +68,28 @@ const statusHandlers = new Set<StatusHandler>();
 let socket: Socket | null = null;
 let status: LiveDemoSocketStatus = "closed";
 let statusDetail = "No live socket has been opened in this session.";
+
+// N1 recovery path: socket.io suppresses its automatic reconnect after the
+// server force-closes a socket (disconnect reason "io server disconnect",
+// which is exactly what the rate-limit action "disconnect" does). Without a
+// recovery path the flood demo would leave the UI on polling forever. The
+// client therefore schedules ONE manual reconnect per disconnect episode,
+// damped by windowMs + 2s so the rate-limit window has reset when the new
+// handshake lands. The budget is the loop guard: a second forced disconnect
+// without a successful connect in between stays closed instead of looping.
+const AUTO_RECONNECT_BUDGET = 1;
+const DEFAULT_DAMPING_MS = 17000; // 15s window + 2s safety margin
+
+let autoReconnectBudget = AUTO_RECONNECT_BUDGET;
+let reconnectTimer: number | null = null;
+let dampingMs = DEFAULT_DAMPING_MS;
+
+function clearScheduledReconnect(): void {
+  if (reconnectTimer !== null) {
+    window.clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+  }
+}
 
 function publishStatus(nextStatus: LiveDemoSocketStatus, detail: string): void {
   status = nextStatus;
@@ -80,7 +116,15 @@ export function getLiveDemoSocketStatusDetail(): string {
 // `socket.handshake.auth.token`. The documented precedence is auth.token ->
 // query.token -> Authorization header; the server bridge reports which
 // source the shared server actually saw for the last connection.
-export function connectLiveDemoSocket(token: string): void {
+//
+// reconnectDampingMs: caller passes the live websocket.rateLimit windowMs
+// plus a 2s margin so the auto-reconnect never lands inside the still-open
+// limit window.
+export function connectLiveDemoSocket(token: string, reconnectDampingMs?: number): void {
+  if (typeof reconnectDampingMs === "number" && reconnectDampingMs > 0) {
+    dampingMs = reconnectDampingMs;
+  }
+
   disconnectLiveDemoSocket();
 
   if (isPreviewMode()) {
@@ -101,6 +145,9 @@ export function connectLiveDemoSocket(token: string): void {
   socket = nextSocket;
 
   nextSocket.on("connect", () => {
+    // A successful open ends the disconnect episode: the guard budget is
+    // refilled, so a later flood can recover once again.
+    autoReconnectBudget = AUTO_RECONNECT_BUDGET;
     publishStatus("open", "Socket open. The framework verified the JWT during the handshake.");
   });
 
@@ -109,10 +156,45 @@ export function connectLiveDemoSocket(token: string): void {
   });
 
   nextSocket.on("disconnect", reason => {
+    if (reason === "io server disconnect") {
+      const windowMs = Math.max(0, dampingMs - 2000);
+
+      if (autoReconnectBudget > 0) {
+        autoReconnectBudget -= 1;
+        publishStatus(
+          "closed",
+          `The server closed this socket (rate-limit disconnect). The ${windowMs}ms rate-limit window resets after this disconnect; one automatic reconnect is scheduled in ${dampingMs}ms.`
+        );
+        clearScheduledReconnect();
+        reconnectTimer = window.setTimeout(() => {
+          reconnectTimer = null;
+
+          if (socket !== nextSocket) {
+            return;
+          }
+
+          publishStatus(
+            "connecting",
+            "Auto-reconnect: reopening the handshake now that the rate-limit window has reset."
+          );
+          nextSocket.connect();
+        }, dampingMs);
+
+        return;
+      }
+
+      publishStatus(
+        "closed",
+        "The server closed this socket again right after the auto-reconnect. The reconnect guard keeps it closed (no reconnect storm); the polling feed keeps running and a manual reconnect is possible via Reconnect."
+      );
+
+      return;
+    }
+
     const explanation =
-      reason === "io server disconnect"
-        ? "The server closed this socket (for example a rate-limit disconnect)."
-        : `Socket closed (${reason}).`;
+      reason === "io client disconnect"
+        ? "Socket closed (client-side disconnect)."
+        : `Socket closed (${reason}). The client will retry automatically unless the server forced the close.`;
 
     publishStatus("closed", explanation);
   });
@@ -128,9 +210,38 @@ export function connectLiveDemoSocket(token: string): void {
   nextSocket.on(LIVE_SOCKET_RATE_LIMITED_EVENT, message => {
     notifyMessage(message as LiveSocketRateLimitedMessage);
   });
+
+  nextSocket.on(LIVE_SOCKET_RELIABILITY_EVENT, raw => {
+    // The bridge relays the scheduler-demo entry as-is: the entry's own
+    // fields (id, event, summary, detail, ts) are flattened next to the
+    // standard envelope fields (ts, source) by createEventPayload.
+    const payload = raw as {
+      detail?: string;
+      event?: string;
+      id?: number;
+      summary?: string;
+      ts?: string;
+    };
+
+    if (typeof payload.id !== "number" || typeof payload.event !== "string") {
+      return;
+    }
+
+    notifyMessage({
+      detail: payload.detail,
+      entryId: payload.id,
+      event: payload.event,
+      kind: "reliability",
+      summary: payload.summary ?? payload.event,
+      ts: payload.ts ?? new Date().toISOString()
+    });
+  });
 }
 
 export function disconnectLiveDemoSocket(): void {
+  clearScheduledReconnect();
+  autoReconnectBudget = AUTO_RECONNECT_BUDGET;
+
   if (!socket) {
     return;
   }
@@ -171,7 +282,8 @@ export function sendLiveDemoFlood(messageCount: number): number {
 
 // Deterministic offline twin of the rate-limit path for the static preview:
 // the same feed entry and disconnect state the live server produces with
-// action "disconnect", without ever touching a socket.
+// action "disconnect", including the N1 auto-reconnect recovery after the
+// damped window, without ever touching a socket.
 function simulatePreviewFlood(messageCount: number): void {
   const limit = 20;
   const windowMs = 15000;
@@ -195,8 +307,16 @@ function simulatePreviewFlood(messageCount: number): void {
 
     publishStatus(
       "closed",
-      "Preview simulation: the server closed this socket (for example a rate-limit disconnect)."
+      `Preview simulation: the server closed this socket (rate-limit disconnect). The ${windowMs}ms rate-limit window resets after this disconnect; one automatic reconnect is scheduled in ${windowMs + 2000}ms.`
     );
+
+    // N1 twin: the recovery the live client performs after the damped window.
+    window.setTimeout(() => {
+      publishStatus(
+        "open",
+        "Preview simulation: auto-reconnect succeeded after the window reset; the tick feed runs again."
+      );
+    }, 2500);
   }, 120);
 }
 

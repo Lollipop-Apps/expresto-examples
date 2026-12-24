@@ -1,0 +1,8 @@
+{
+  "note": "Committed tail of apps/server/logs/application.log filtered to the contextDemo job. The live page reads GET /api/__logs/application?lines=N (JWT) instead; these lines show the exact structured shape.",
+  "lines": [
+    "{\"startTime\":\"2026-03-22T10:30:10.004Z\",\"categoryName\":\"application\",\"data\":{\"message\":\"[contextDemo] job context verified via ctx.logger with facets {\\\"contextRoot\\\":\\\"/api\\\",\\\"logLevel\\\":\\\"info\\\",\\\"port\\\":3100,\\\"schedulerJobs\\\":4,\\\"schedulerMode\\\":\\\"attached\\\"}\",\"module\":\"app\",\"source\":\"apps/server/src/jobs/contextDemo.job.ts\",\"requestId\":\"sched-context-1\"},\"level\":{\"levelStr\":\"INFO\"},\"pid\":4242}",
+    "{\"startTime\":\"2026-03-22T10:30:00.002Z\",\"categoryName\":\"application\",\"data\":{\"duration\":0.4,\"message\":\"request completed\",\"method\":\"GET\",\"module\":\"http\",\"path\":\"/api/system/health\",\"requestId\":\"c0ffee00-0000-0000-0000-000000000000\",\"status\":200},\"level\":{\"levelStr\":\"INFO\"},\"pid\":4242}",
+    "{\"startTime\":\"2026-03-22T10:30:10.010Z\",\"categoryName\":\"application\",\"data\":{\"message\":\"[contextDemo] job context verified via ctx.logger with facets {\\\"contextRoot\\\":\\\"/api\\\",\\\"logLevel\\\":\\\"info\\\",\\\"port\\\":3100,\\\"schedulerJobs\\\":4,\\\"schedulerMode\\\":\\\"attached\\\"}\",\"module\":\"app\",\"source\":\"apps/server/src/jobs/contextDemo.job.ts\",\"requestId\":\"sched-context-2\"},\"level\":{\"levelStr\":\"INFO\"},\"pid\":4242}"
+  ]
+}

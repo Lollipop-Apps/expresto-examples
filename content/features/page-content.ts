@@ -345,29 +345,39 @@ export const featurePageContent: Record<string, AuthoredFeaturePageContent> = {
   },
   "service-registry": {
     eyebrow: "Service registry docs",
-    intro: "Services registered during startup and inspected from the authenticated workspace.",
+    intro: "Services registered during startup, a live lifecycle simulation, and the authenticated ops view.",
     description:
-      "The Service Registry page shows the demo services that are registered during startup and then consumed by the controllers and EventBus flow.",
+      "The Service Registry page shows the registered services plus a lifecycle section that drives the real status machine: dependsOn ordering, the fail-closed rule for broken dependencies, status.changed events, healthAll reports, and the authenticated GET /__services response rendered side by side with its raw body.",
     highlights: [
       "The startup hook registers concrete in-memory services in the framework ServiceRegistry.",
-      "The workspace shows both the registry names and the curated service capabilities.",
-      "The EventBus message board depends on a registered service rather than on component-local state."
+      "The lifecycle simulation drives setStatus on the real registry; every transition emits expresto-server.services.status.changed.",
+      "A broken dependency blocks its dependents fail-closed: they are never started and the block stays visible in status and health.",
+      "GET /__services is read with the workspace JWT; the table and the raw JSON on this page come from the very same response object."
     ],
     demo: {
       status: "implemented",
-      title: "Runtime service inventory",
+      title: "Lifecycle simulation and ops view",
       summary:
-        "The service list comes from the same runtime endpoint as the hook and controller data and reflects what the startup hook registered.",
+        "Run the startup (healthy or with a broken dependency) or the shutdown path and watch the status table, the healthAll report, and the status event log update without a reload.",
       bullets: [
-        "featureCatalog service for route metadata",
-        "demoMessageBoard service for the visible EventBus text",
-        "Service names remain inspectable through the framework registry"
+        "demoConfigStore -> demoCache -> demoSearchIndex, chained via dependsOn",
+        "Fail-closed run: demoCache fails, demoSearchIndex is blocked and never started",
+        "healthAll() shown as a live table including not-started services",
+        "The ops /__services panel proves the fail-closed auth (401 without token)"
       ]
     },
     codeExamples: [
       {
         type: "shared-snippet",
         snippetId: "services.registry"
+      },
+      {
+        type: "shared-snippet",
+        snippetId: "services.lifecycle-simulation"
+      },
+      {
+        type: "shared-snippet",
+        snippetId: "services.ops-services-client"
       }
     ],
     documentation: [
@@ -430,28 +440,48 @@ export const featurePageContent: Record<string, AuthoredFeaturePageContent> = {
   },
   scheduler: {
     eyebrow: "Scheduler docs",
-    intro: "Recurring jobs and the scheduled clock message.",
+    intro: "Recurring jobs, reliability under arm, and the job context facets.",
     description:
-      "The scheduler page shows the live clock job that emits the current time every ten seconds and delivers each tick into this feed over the JWT-protected Socket.IO bridge.",
+      "The scheduler page runs four jobs on second-level crons: the clock baseline plus a reliability lab. Arming flakyDemo lets the framework scheduler demonstrate per-attempt timeout, retry with exponential backoff, and the exhausted error; arming slowDemo makes cron triggers collide with the per-job reentrancy guard. Every event lands in one live log on this page.",
     highlights: [
-      "The server-side scheduler owns the recurring time production.",
-      "Every ten seconds the demo emits one clock event.",
-      "The workspace shows the latest received timestamp plus a recent activity feed.",
-      "Every feed entry carries its transport label: websocket for live socket delivery, polling for the snapshot fallback."
+      "flakyDemo carries timeout 2000ms, retry 2, exponential backoff 1000ms base / 4000ms cap - exactly the documented configuration shape.",
+      "job.retry entries show the growing delayMs (1000, 2000) and the cause; the final job.error reports exhausted=true with the attempt count.",
+      "slowDemo armed to 9s against its 2s cron produces job.skipped with reason=running for every colliding trigger.",
+      "contextDemo proves all three context facets: ctx.logger (ops log tail probe), ctx.config (read inside the job), ctx.eventBus (the received emission)."
     ],
     demo: {
       status: "implemented",
-      title: "Live scheduled time feed",
+      title: "Reliability lab with live event log",
       summary:
-        "Clock ticks arrive in real time through the Socket.IO bridge, and the polling snapshot keeps running as a labelled fallback.",
+        "Arm the next run through the buttons; the live log below fills with scheduler.job.timeout, job.retry, job.error, and job.skipped entries - timestamped, with the payload core, over the Socket.IO bridge and the polling snapshot.",
       bullets: [
-        "One job runs every ten seconds",
-        "The current time becomes a demo message payload",
-        "The bridge relays each tick over the shared Socket.IO server",
-        "The feed labels every tick with websocket or polling"
+        "Arm modes apply to exactly one full run (1 first attempt + the retry budget), then disarm themselves",
+        "The framework owns timeout, retry, backoff, and the guard; the demo only shapes job bodies",
+        "Every entry carries its transport label: websocket for live relay, polling for the snapshot",
+        "The ctx.logger facet is verified through the JWT-protected GET /__logs tail"
       ]
     },
     codeExamples: [
+      {
+        type: "shared-snippet",
+        snippetId: "scheduler.reliability-config"
+      },
+      {
+        type: "shared-snippet",
+        snippetId: "scheduler.flaky-job"
+      },
+      {
+        type: "shared-snippet",
+        snippetId: "scheduler.slow-job"
+      },
+      {
+        type: "shared-snippet",
+        snippetId: "scheduler.context-job"
+      },
+      {
+        type: "shared-snippet",
+        snippetId: "scheduler.reliability-lib"
+      },
       {
         type: "shared-snippet",
         snippetId: "scheduler.clock-job"

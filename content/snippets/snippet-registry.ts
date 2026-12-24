@@ -5,20 +5,27 @@ import schedulerClockTickSnippet from "./contracts/scheduler-clock-tick.ts?raw";
 import authControllerLoginSnippet from "./server/auth-controller-login.ts?raw";
 import bootstrapMainSnippet from "./server/bootstrap-main.ts?raw";
 import clockDemoJobSnippet from "./server/clock-demo-job.ts?raw";
+import contextDemoJobSnippet from "./server/context-demo-job.ts?raw";
 import coreFeatureHooksSnippet from "./server/core-feature-hooks.ts?raw";
 import coreFeatureServicesSnippet from "./server/core-feature-services.ts?raw";
 import demoControllerCoreFeaturesSnippet from "./server/demo-controller-core-features.ts?raw";
 import eventDemoEmitterSnippet from "./server/event-demo-emitter.ts?raw";
+import flakyDemoJobSnippet from "./server/flaky-demo-job.ts?raw";
 import jwtResponseSnippet from "./server/jwt-response.ts?raw";
 import liveDemoSocketBridgeSnippet from "./server/live-demo-socket-bridge.ts?raw";
+import registryLifecycleSnippet from "./server/registry-lifecycle.ts?raw";
+import schedulerReliabilityConfigSnippet from "./server/scheduler-reliability-config.ts?raw";
+import schedulerReliabilityLibSnippet from "./server/scheduler-reliability-lib.ts?raw";
 import securityDecisionTraceSnippet from "./server/security-decision-trace.ts?raw";
 import securityDemoRoutesSnippet from "./server/security-demo-routes.ts?raw";
 import securityPipelineHooksSnippet from "./server/security-pipeline-hooks.ts?raw";
+import slowDemoJobSnippet from "./server/slow-demo-job.ts?raw";
 import systemHealthControllerSnippet from "./server/system-health-controller.ts?raw";
 import websocketRateLimitConfigSnippet from "./server/websocket-rate-limit-config.ts?raw";
 import websocketTokenSourceSnippet from "./server/websocket-token-source-detection.ts?raw";
 import liveDemoSocketClientSnippet from "./web/live-demo-socket-client.ts?raw";
 import loadLiveDemoRuntimeSnippet from "./web/load-live-demo-runtime.ts?raw";
+import opsServicesClientSnippet from "./web/ops-services-client.ts?raw";
 import verifySessionSnippet from "./web/verify-session.ts?raw";
 import websocketFloodClientSnippet from "./web/websocket-flood-client.ts?raw";
 
@@ -151,6 +158,26 @@ const snippetRegistry = {
     sourceLabel: "Current implementation",
     code: coreFeatureServicesSnippet.trim()
   },
+  "services.lifecycle-simulation": {
+    title: "Fail-closed lifecycle walk",
+    description:
+      "The simulation drives the real status machine via setStatus; a dependency that cannot reach ready blocks every dependent service before it is ever started.",
+    emphasis: "current",
+    filePath: "apps/server/src/lib/registry-demo.ts",
+    language: "ts",
+    sourceLabel: "Current implementation",
+    code: registryLifecycleSnippet.trim()
+  },
+  "services.ops-services-client": {
+    title: "Authenticated /__services read",
+    description:
+      "The registry page renders its ops table and the raw response JSON from this single JWT-authorized fetch; without the token the endpoint answers 401.",
+    emphasis: "current",
+    filePath: "apps/web/src/lib/registry-demo-runtime.ts",
+    language: "ts",
+    sourceLabel: "Current implementation",
+    code: opsServicesClientSnippet.trim()
+  },
   "event-system.emitter": {
     title: "Protected EventBus emission",
     description:
@@ -170,6 +197,56 @@ const snippetRegistry = {
     language: "ts",
     sourceLabel: "Current implementation",
     code: clockDemoJobSnippet.trim()
+  },
+  "scheduler.reliability-config": {
+    title: "Per-job reliability configuration",
+    description:
+      "The live middleware.config.json scheduler block: flakyDemo carries the documented per-attempt timeout, a retry budget, and exponential backoff (retry is required whenever backoff is configured).",
+    emphasis: "current",
+    filePath: "apps/server/config/middleware.config.json",
+    language: "json",
+    sourceLabel: "Live runtime configuration",
+    code: schedulerReliabilityConfigSnippet.trim()
+  },
+  "scheduler.flaky-job": {
+    title: "flakyDemo: timeout and retry under arm",
+    description:
+      "The UI arms the next run (fail or hang); the scheduler then produces job.retry with growing delayMs, job.timeout per attempt, and the exhausted job.error on its own.",
+    emphasis: "current",
+    filePath: "apps/server/src/jobs/flakyDemo.job.ts",
+    language: "ts",
+    sourceLabel: "Current implementation",
+    code: flakyDemoJobSnippet.trim()
+  },
+  "scheduler.slow-job": {
+    title: "slowDemo: colliding triggers hit the guard",
+    description:
+      "Armed slow runs take 9s against a 2s cron; every colliding trigger emits job.skipped with reason running (the per-job reentrancy guard).",
+    emphasis: "current",
+    filePath: "apps/server/src/jobs/slowDemo.job.ts",
+    language: "ts",
+    sourceLabel: "Current implementation",
+    code: slowDemoJobSnippet.trim()
+  },
+  "scheduler.context-job": {
+    title: "contextDemo: all three context facets",
+    description:
+      "One scheduled run logs via ctx.logger, reads ctx.config, and emits over ctx.eventBus; the page shows evidence for each facet separately.",
+    emphasis: "current",
+    filePath: "apps/server/src/jobs/contextDemo.job.ts",
+    language: "ts",
+    sourceLabel: "Current implementation",
+    code: contextDemoJobSnippet.trim()
+  },
+  "scheduler.reliability-lib": {
+    title: "Reliability event log core",
+    description:
+      "The demo lib listens to every scheduler.job.* and services.status.changed event, keeps a capped feed with a dedicated status log, and relays each entry through the Socket.IO bridge.",
+    emphasis: "current",
+    filePath: "apps/server/src/lib/scheduler-demo.ts",
+    language: "ts",
+    sourceLabel: "Current implementation",
+    code: schedulerReliabilityLibSnippet.trim()
   },
   "live-demo.runtime-loader": {
     title: "Live demo runtime loader",

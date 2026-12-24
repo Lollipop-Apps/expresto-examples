@@ -1,5 +1,77 @@
 import previewLiveDemoRuntime from "../../../../content/preview/live-runtime.json";
 
+export type SchedulerReliabilityEventKind =
+  | "scheduler.job.error"
+  | "scheduler.job.retry"
+  | "scheduler.job.skipped"
+  | "scheduler.job.start"
+  | "scheduler.job.success"
+  | "scheduler.job.timeout"
+  | "services.status.changed";
+
+export type SchedulerReliabilityFeedEntry = {
+  attempts?: number;
+  attempt?: number;
+  cause?: string;
+  delayMs?: number;
+  detail?: string;
+  durationMs?: number;
+  event: SchedulerReliabilityEventKind;
+  exhausted?: boolean;
+  id: number;
+  job?: string;
+  maxAttempts?: number;
+  name?: string;
+  nextAttempt?: number;
+  reason?: string;
+  statusFrom?: string;
+  statusTo?: string;
+  summary: string;
+  timeoutMs?: number;
+  ts: string;
+};
+
+export type ContextDemoFacets = {
+  contextRoot: string;
+  logLevel: string;
+  port: number | string;
+  schedulerJobs: number;
+  schedulerMode: string;
+};
+
+export type SchedulerDemoSection = {
+  contextDemo: {
+    emissions: number;
+    lastEmission: {
+      facets: ContextDemoFacets;
+      logMessage: string;
+      ts: string;
+    } | null;
+    logProbeHint: string;
+  };
+  counters: {
+    errors: number;
+    retries: number;
+    skipped: number;
+    statusChanged: number;
+    timeouts: number;
+  };
+  feed: SchedulerReliabilityFeedEntry[];
+  jobs: {
+    context: { cron: string; enabled: boolean };
+    flaky: {
+      armed: "fail" | "succeed" | "timeout";
+      backoff: { baseMs: number; maxMs: number; mode: string };
+      cron: string;
+      enabled: boolean;
+      retry: number;
+      timeoutMs: number;
+    };
+    slow: { armed: boolean; cron: string; enabled: boolean };
+  };
+  source: string;
+};
+
 export type LiveDemoRuntime = {
   metrics: {
     endpointPath: string;
@@ -21,6 +93,7 @@ export type LiveDemoRuntime = {
     }>;
     source: string;
   };
+  schedulerDemo: SchedulerDemoSection;
   transport: {
     messages: Array<{
       kind: "clock-tick" | "event-bus-demo" | "rate-limited";

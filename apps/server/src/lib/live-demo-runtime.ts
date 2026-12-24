@@ -1,5 +1,7 @@
 import { LifecycleHook, hookManager, type AppConfig, type EventBus } from "expresto-server";
 
+import { getSchedulerDemoSnapshot, type SchedulerDemoSnapshot } from "./scheduler-demo.js";
+
 import { EVENT_SYSTEM_DEMO_EVENT_NAME, SCHEDULER_TICK_EVENT } from "./live-demo-events.js";
 import { getLiveDemoSocketBridgeState } from "./live-demo-socket-bridge.js";
 
@@ -44,6 +46,7 @@ export type LiveDemoRuntimeResponse = {
     }>;
     source: string;
   };
+  schedulerDemo: SchedulerDemoSnapshot;
   transport: {
     messages: Array<{
       kind: "clock-tick" | "event-bus-demo" | "rate-limited";
@@ -333,6 +336,7 @@ export async function getLiveDemoRuntime(): Promise<LiveDemoRuntimeResponse> {
       recentTicks: snapshot.recentTicks,
       source: LIVE_DEMO_SOURCE
     },
+    schedulerDemo: getSchedulerDemoSnapshot(),
     transport: {
       messages: snapshot.transportMessages,
       note:

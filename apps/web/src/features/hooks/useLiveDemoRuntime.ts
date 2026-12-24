@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type { RuntimeDataLoadState } from "../../lib/data-state";
 import {
   isPreviewMode,
   loadLiveDemoRuntime,
-  type LiveDemoRuntime
+  type LiveDemoRuntime,
+  type SchedulerReliabilityFeedEntry
 } from "../../lib/live-demo-runtime";
 import {
   connectLiveDemoSocket,
@@ -32,6 +33,10 @@ const TRANSPORT_LABEL_POLLING = "polling";
 const TRANSPORT_LABEL_WEBSOCKET = "websocket";
 const MAX_RECENT_TICKS = 6;
 const MAX_TRANSPORT_MESSAGES = 8;
+const MAX_RELIABILITY_ENTRIES = 30;
+// N1: the auto-reconnect lands after the rate-limit window plus a margin,
+// so the fresh handshake never hits the still-open window.
+const RECONNECT_DAMPING_MARGIN_MS = 2000;
 
 function tickKey(entry: SchedulerTickEntry): string {
   return `tick-${entry.isoTime}`;
@@ -74,6 +79,13 @@ export function useLiveDemoRuntime(token: string): LiveDemoRuntimeState {
   const [socketDetail, setSocketDetail] = useState(getLiveDemoSocketStatusDetail());
   const [socketTicks, setSocketTicks] = useState<SchedulerTickEntry[]>([]);
   const [socketMessages, setSocketMessages] = useState<TransportMessageEntry[]>([]);
+  const [socketReliability, setSocketReliability] = useState<SchedulerReliabilityFeedEntry[]>([]);
+
+  // Latest live windowMs without re-running the socket effect on every poll:
+  // the reconnect damping must follow the configured rate-limit window.
+  const runtimeRef = useRef<LiveDemoRuntime | null>(null);
+
+  runtimeRef.current = runtime;
 
   // Transport seam (EX2): this effect owns the polling fallback. The 5s loop
   // keeps the snapshot (metrics, scheduler configuration, backend feed) fresh
@@ -135,6 +147,7 @@ export function useLiveDemoRuntime(token: string): LiveDemoRuntimeState {
 
     setSocketTicks([]);
     setSocketMessages([]);
+    setSocketReliability([]);
 
     const unsubscribeStatus = subscribeLiveDemoSocketStatus((nextStatus, detail) => {
       setSocketStatus(nextStatus);
@@ -142,6 +155,29 @@ export function useLiveDemoRuntime(token: string): LiveDemoRuntimeState {
     });
 
     const unsubscribeMessages = subscribeLiveDemoSocketMessages((message: LiveSocketMessage) => {
+      if (message.kind === "reliability") {
+        // Feed entries carry a server-assigned id, so the polling snapshot
+        // and the socket relay deduplicate cleanly when both transports run.
+        setSocketReliability(current => {
+          if (current.some(entry => entry.id === message.entryId)) {
+            return current;
+          }
+
+          return [
+            {
+              detail: message.detail,
+              event: message.event as SchedulerReliabilityFeedEntry["event"],
+              id: message.entryId,
+              summary: message.summary,
+              ts: message.ts
+            },
+            ...current
+          ].slice(0, MAX_RELIABILITY_ENTRIES);
+        });
+
+        return;
+      }
+
       if (message.kind === "clock-tick") {
         setSocketTicks(current =>
           mergeDescending(
@@ -175,7 +211,10 @@ export function useLiveDemoRuntime(token: string): LiveDemoRuntimeState {
       );
     });
 
-    connectLiveDemoSocket(token);
+    connectLiveDemoSocket(
+      token,
+      (runtimeRef.current?.websocket?.rateLimit?.windowMs ?? 15000) + RECONNECT_DAMPING_MARGIN_MS
+    );
 
     return () => {
       unsubscribeStatus();
@@ -212,12 +251,33 @@ export function useLiveDemoRuntime(token: string): LiveDemoRuntimeState {
 
     const socketOpen = socketStatus === "open";
 
+    // Reliability feed: socket-relayed entries lead, polled entries fill in
+    // behind them; the shared server-assigned id deduplicates both transports.
+    const polledReliability = runtime.schedulerDemo.feed;
+    const seenIds = new Set<number>();
+    const reliabilityFeed: SchedulerReliabilityFeedEntry[] = [];
+
+    for (const entry of [...socketReliability, ...polledReliability]) {
+      if (seenIds.has(entry.id)) {
+        continue;
+      }
+
+      seenIds.add(entry.id);
+      reliabilityFeed.push(entry);
+    }
+
+    reliabilityFeed.sort((left, right) => right.ts.localeCompare(left.ts));
+
     return {
       ...runtime,
       scheduler: {
         ...runtime.scheduler,
         latestTick: recentTicks[0]?.timeLabel ?? runtime.scheduler.latestTick,
         recentTicks
+      },
+      schedulerDemo: {
+        ...runtime.schedulerDemo,
+        feed: reliabilityFeed.slice(0, MAX_RELIABILITY_ENTRIES)
       },
       transport: {
         ...runtime.transport,
@@ -238,7 +298,7 @@ export function useLiveDemoRuntime(token: string): LiveDemoRuntimeState {
         status: socketStatus
       }
     };
-  }, [runtime, socketDetail, socketMessages, socketStatus, socketTicks]);
+  }, [runtime, socketDetail, socketMessages, socketReliability, socketStatus, socketTicks]);
 
   const refreshSilently = useCallback(async () => {
     try {
