@@ -60,6 +60,7 @@ const pluginDemo: ExprestoPlugin = async (ctx: ExprestoPluginContext) => {
             },
             lifecycle: {
               activated: internals.activated,
+              boot: internals.boot,
               captured: internals.captured,
               trace: internals.trace,
               witness: internals.witness

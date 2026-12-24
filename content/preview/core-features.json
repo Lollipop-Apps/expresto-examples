@@ -5,7 +5,7 @@
       "jwt"
     ],
     "configPath": "apps/server/config/middleware.config.json",
-    "controllersPath": "/Users/thomas.matzke.360/Projekte/privat/expresto-examples/apps/server/dist/controllers",
+    "controllersPath": "/Users/thomas.matzke.360/Projekte/privat/expresto-examples/.worktrees/t_a86509f2/apps/server/dist/controllers",
     "metricsEndpoint": "/__metrics",
     "schedulerMode": "attached",
     "telemetryEnabled": false
@@ -114,49 +114,43 @@
         "hook": "security",
         "detail": "Validated the secured request GET /api/demo/core-features.",
         "source": "apps/server/src/main.ts",
-        "recordedAt": "2026-12-24T17:01:56.432Z"
+        "recordedAt": "2026-12-24T17:26:19.082Z"
       },
       {
         "hook": "security",
         "detail": "Validated the secured request GET /api/system/health.",
         "source": "apps/server/src/main.ts",
-        "recordedAt": "2026-12-24T17:01:56.431Z"
+        "recordedAt": "2026-12-24T17:26:19.080Z"
       },
       {
         "hook": "security",
         "detail": "Validated the secured request POST /api/auth/login.",
         "source": "apps/server/src/main.ts",
-        "recordedAt": "2026-12-24T17:01:56.426Z"
-      },
-      {
-        "hook": "security",
-        "detail": "Validated the secured request GET /api/system/health.",
-        "source": "apps/server/src/main.ts",
-        "recordedAt": "2026-12-24T17:01:56.306Z"
-      },
-      {
-        "hook": "security",
-        "detail": "Validated the secured request GET /api/system/health.",
-        "source": "apps/server/src/main.ts",
-        "recordedAt": "2026-12-24T17:01:56.298Z"
+        "recordedAt": "2026-12-24T17:26:19.071Z"
       },
       {
         "hook": "postInit",
         "detail": "Controllers are available and the API is reachable below /api.",
         "source": "apps/server/src/main.ts",
-        "recordedAt": "2026-12-24T17:01:54.793Z"
+        "recordedAt": "2026-12-24T17:25:43.332Z"
       },
       {
         "hook": "preInit",
-        "detail": "Prepared middleware before loading controllers from /Users/thomas.matzke.360/Projekte/privat/expresto-examples/apps/server/dist/controllers.",
+        "detail": "Prepared middleware before loading controllers from /Users/thomas.matzke.360/Projekte/privat/expresto-examples/.worktrees/t_a86509f2/apps/server/dist/controllers.",
         "source": "apps/server/src/main.ts",
-        "recordedAt": "2026-12-24T17:01:54.788Z"
+        "recordedAt": "2026-12-24T17:25:43.328Z"
       },
       {
         "hook": "startup",
         "detail": "Registered the demo services in the ServiceRegistry for route, message-board, and live-feed inspection.",
         "source": "apps/server/src/main.ts",
-        "recordedAt": "2026-12-24T17:01:54.777Z"
+        "recordedAt": "2026-12-24T17:25:43.316Z"
+      },
+      {
+        "hook": "initialize",
+        "detail": "Loaded JSON configuration for /api and prepared the shared runtime.",
+        "source": "apps/server/src/main.ts",
+        "recordedAt": "2026-12-24T17:25:43.316Z"
       }
     ],
     "registeredHooks": [

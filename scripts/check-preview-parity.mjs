@@ -188,6 +188,27 @@ if (mocks["plugin-demo.json"]) {
   requirePath("plugin-demo.json", mocks["plugin-demo.json"], ["lifecycle", "activated"]);
   requirePath("plugin-demo.json", mocks["plugin-demo.json"], ["lifecycle", "trace"]);
   requirePath("plugin-demo.json", mocks["plugin-demo.json"], ["lifecycle", "witness", "observed"]);
+
+  // t_a86509f2: the committed trace ring in the mock is saturated with
+  // witness entries (that is real captured traffic), so the documented load
+  // order must be gated on the never-truncated boot ledger, not on the trace.
+  const bootOrder = requirePath("plugin-demo.json", mocks["plugin-demo.json"], ["lifecycle", "boot", "order"]);
+  const bootPos = stage => (Array.isArray(bootOrder) ? bootOrder.indexOf(stage) : -1);
+  const bootSequence = ["setup", "service", "controller", "witness", "initialize", "startup"];
+  const bootOrderOk =
+    bootSequence.every(stage => bootPos(stage) !== -1) &&
+    bootSequence.every((stage, index) => index === 0 || bootPos(bootSequence[index - 1]) < bootPos(stage));
+
+  if (!bootOrderOk) {
+    fail(
+      "content/preview/plugin-demo.json lifecycle.boot.order must show setup -> service -> controller -> witness -> initialize -> startup, got: " +
+        JSON.stringify(bootOrder)
+    );
+  }
+
+  requirePath("plugin-demo.json", mocks["plugin-demo.json"], ["lifecycle", "boot", "recordedAt", "setup"]);
+  requirePath("plugin-demo.json", mocks["plugin-demo.json"], ["lifecycle", "boot", "recordedAt", "initialize"]);
+  requirePath("plugin-demo.json", mocks["plugin-demo.json"], ["lifecycle", "boot", "recordedAt", "startup"]);
 }
 
 if (mocks["scheduler-logs.json"]) {

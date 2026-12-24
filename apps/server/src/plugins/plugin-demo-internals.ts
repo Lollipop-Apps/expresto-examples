@@ -44,6 +44,52 @@ const MAX_TRACE_ENTRIES = 40;
 
 const trace: PluginDemoTraceEntry[] = [];
 
+// t_a86509f2: the documented boot order (setup, registrations during setup,
+// then INITIALIZE, then STARTUP) must not depend on the 40-entry trace ring
+// surviving witness traffic - the same precedent as the `activated` flag
+// below (EXPR N1). The first entry of each boot stage is kept in a small,
+// never-truncated ledger and exposed as lifecycle.boot, so the snapshot
+// proves the load order even on a server that has served hundreds of
+// authorize decisions since boot.
+export type PluginDemoBootStage =
+  | "controller"
+  | "initialize"
+  | "service"
+  | "setup"
+  | "startup"
+  | "witness";
+
+export type PluginDemoBootLedger = {
+  order: PluginDemoBootStage[];
+  recordedAt: Partial<Record<PluginDemoBootStage, string>>;
+};
+
+const BOOT_STAGES = new Set<string>([
+  "controller",
+  "initialize",
+  "service",
+  "setup",
+  "startup",
+  "witness"
+]);
+
+const bootLedger: PluginDemoBootLedger = { order: [], recordedAt: {} };
+
+function recordBootStage(entry: PluginDemoTraceEntry): void {
+  if (!BOOT_STAGES.has(entry.stage)) {
+    return;
+  }
+
+  const stage = entry.stage as PluginDemoBootStage;
+
+  if (bootLedger.recordedAt[stage] !== undefined) {
+    return; // first occurrence wins: later entries are runtime traffic
+  }
+
+  bootLedger.order.push(stage);
+  bootLedger.recordedAt[stage] = entry.recordedAt;
+}
+
 // The graceful-shutdown worker runs in its own process and streams its trace
 // over stdout so the scenario runner can collect it after the framework has
 // exited the worker.
@@ -83,6 +129,7 @@ export function recordPluginDemoTrace(
 
   trace.unshift(entry);
   trace.splice(MAX_TRACE_ENTRIES);
+  recordBootStage(entry);
 
   if (echoTraceToStdout) {
     console.log(`PLUGIN_TRACE ${JSON.stringify(entry)}`);
@@ -106,6 +153,7 @@ export function recordPluginDemoWitness(event: PluginDemoWitnessEvent): void {
 // rollback scenario asserts against it after the failed createServer().
 export function getPluginDemoInternals(): {
   activated: boolean;
+  boot: PluginDemoBootLedger;
   captured: boolean;
   context: CapturedContext | null;
   trace: PluginDemoTraceEntry[];
@@ -113,6 +161,7 @@ export function getPluginDemoInternals(): {
 } {
   return {
     activated,
+    boot: { order: [...bootLedger.order], recordedAt: { ...bootLedger.recordedAt } },
     captured: capturedContext !== null,
     context: capturedContext,
     trace: [...trace],

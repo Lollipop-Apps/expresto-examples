@@ -9,7 +9,7 @@
   "webDelivery": "preview/index.html",
   "previewIndex": "preview/index.html",
   "configPath": "apps/server/config/middleware.config.json",
-  "controllersPath": "/Users/thomas.matzke.360/Projekte/privat/expresto-examples/apps/server/dist/controllers",
+  "controllersPath": "/Users/thomas.matzke.360/Projekte/privat/expresto-examples/.worktrees/t_a86509f2/apps/server/dist/controllers",
   "metricsEndpoint": "/__metrics",
   "authModes": [
     "basic",
@@ -18,5 +18,5 @@
   "schedulerMode": "attached",
   "telemetryEnabled": false,
   "source": "content/preview/bootstrap.json",
-  "timestamp": "2026-12-24T17:01:56.431Z"
+  "timestamp": "2026-12-24T17:26:19.080Z"
 }
