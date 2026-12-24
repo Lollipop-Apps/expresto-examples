@@ -66,3 +66,8 @@ Run it against a started server:
 npm run build && npm start   # terminal 1
 node scripts/smoke-ws.mjs    # terminal 2
 ```
+
+EX3 later extended this transport with the WebSocket rate-limit demo
+(flood button, `expresto-server.websocket.ratelimited` relay, stage-scoped
+handshake counting, and shutdown listener cleanup); see
+`docs/ap-security.md`.

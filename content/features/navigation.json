@@ -27,7 +27,7 @@
     {
       "id": "security",
       "title": "Security",
-      "summary": "Basic Auth, JWT generation, and session verification.",
+      "summary": "Basic Auth, JWT, and the live security hook pipeline lab.",
       "detail": "The page explains the Basic Auth login, JWT issuance, and protected session verification flow used by the workspace.",
       "package": "Auth",
       "status": "implemented"
@@ -67,7 +67,7 @@
     {
       "id": "websocket",
       "title": "WebSocket",
-      "summary": "JWT-protected real-time transport on the shared server.",
+      "summary": "JWT-protected real-time transport with live rate limiting.",
       "detail": "The WebSocket page relays scheduler ticks and EventBus messages over the JWT-protected Socket.IO bridge into the authenticated UI, with a visible transport label per feed entry.",
       "package": "Live demos",
       "status": "implemented"

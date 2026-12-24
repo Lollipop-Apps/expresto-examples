@@ -50,6 +50,12 @@
         "summary": "clock-tick · 10:30:00 · scheduler"
       },
       {
+        "kind": "rate-limited",
+        "recordedAt": "2026-03-22T10:30:20.000Z",
+        "source": "content/preview/live-runtime.json",
+        "summary": "rate-limit · scope=message · action=disconnect · 25/20 messages per 15000ms"
+      },
+      {
         "kind": "event-bus-demo",
         "recordedAt": "2026-03-22T10:29:55.000Z",
         "source": "event-system",
@@ -68,11 +74,31 @@
   },
   "websocket": {
     "authMode": "jwt",
-    "bridgeAttached": false,
-    "connectedClients": 0,
-    "note": "Preview mode never calls the API and never opens a socket. In the live workspace this card shows the real Socket.IO connection state (connecting, open, closed, error).",
+    "bridgeAttached": true,
+    "connectedClients": 1,
+    "lastTokenSource": "auth.token",
+    "note": "Scheduler ticks and EventBus messages are relayed over the JWT-protected shared Socket.IO server. Rate limiting applies only after successful handshake authentication (ADR-015). (Static preview data.)",
     "path": "/socket.io",
-    "rejectedHandshakes": 0,
-    "status": "Preview standby (no live socket)"
+    "rateLimit": {
+      "action": "disconnect",
+      "enabled": true,
+      "maxConnectionsPerIp": 10,
+      "maxMessagesPerSocket": 20,
+      "windowMs": 15000
+    },
+    "rateLimitedEvents": 1,
+    "recentRateLimits": [
+      {
+        "action": "disconnect",
+        "count": 25,
+        "limit": 20,
+        "recordedAt": "2026-03-22T10:30:20.000Z",
+        "scope": "message",
+        "summary": "rate-limit · scope=message · action=disconnect · 25/20 messages per 15000ms",
+        "windowMs": 15000
+      }
+    ],
+    "rejectedHandshakes": 2,
+    "status": "Socket bridge active · 1 live client(s)"
   }
 }

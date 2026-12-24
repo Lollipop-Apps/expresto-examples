@@ -23,7 +23,7 @@ export type LiveDemoRuntime = {
   };
   transport: {
     messages: Array<{
-      kind: "clock-tick" | "event-bus-demo";
+      kind: "clock-tick" | "event-bus-demo" | "rate-limited";
       recordedAt: string;
       source: string;
       summary: string;
@@ -36,8 +36,26 @@ export type LiveDemoRuntime = {
     authMode: string;
     bridgeAttached: boolean;
     connectedClients: number;
+    lastTokenSource: string | null;
     note: string;
     path: string;
+    rateLimit: {
+      action: string;
+      enabled: boolean;
+      maxConnectionsPerIp: number | null;
+      maxMessagesPerSocket: number | null;
+      windowMs: number;
+    };
+    rateLimitedEvents: number;
+    recentRateLimits: Array<{
+      action: string;
+      count: number;
+      limit: number;
+      recordedAt: string;
+      scope: string;
+      summary: string;
+      windowMs: number;
+    }>;
     rejectedHandshakes: number;
     status: string;
   };

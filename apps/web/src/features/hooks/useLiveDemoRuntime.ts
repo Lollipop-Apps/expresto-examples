@@ -163,7 +163,7 @@ export function useLiveDemoRuntime(token: string): LiveDemoRuntimeState {
       setSocketMessages(current =>
         mergeDescending(
           [{
-            kind: "event-bus-demo" as const,
+            kind: message.kind,
             recordedAt: message.recordedAt,
             source: TRANSPORT_LABEL_WEBSOCKET,
             summary: message.summary
