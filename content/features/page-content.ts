@@ -713,7 +713,7 @@ export const featurePageContent: Record<string, AuthoredFeaturePageContent> = {
       "The reference page groups every documented package-root export the way public-api.md does (bootstrap, hooks, events, services, plugins, errors, JWT, logging/request-context, config and authoring types), marks each name stable, runtime contract, or artifact-only, and grounds every authoring pattern in a snippet from this repository's real implementation.",
     highlights: [
       "Every entry was cross-checked against the installed npm artifact's export list, not against memory: the doc rule is that anything not in the stable list is internal.",
-      "initConfig is shown honestly: exported by the installed 1.4.0 artifact since the F2 fix, but not yet named in the doc's stable list, so it carries no v1.x stability promise yet.",
+      "initConfig is stable now: the F2 fix made it an artifact export of the installed 1.4.0 package, and the doc's stable list was completed on 2026-12-24 to name it, so the page shows the stable badge.",
       "What changed since 1.0.0-beta reads as release notes: WebSocket accessor (1.0.0-beta.1), plugins and clustering (1.1.0-beta line), scheduler reliability, registry lifecycle, security hooks, WebSocket rate limiting, and structured logging (1.4.0-beta).",
       "The ops endpoints and the plugin witness are documented by reference to the Metrics & Observability and Plugin System pages instead of being duplicated here.",
       "The page is fully static, so live and preview mode render the identical reference surface."

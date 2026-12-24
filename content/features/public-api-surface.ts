@@ -1,7 +1,8 @@
 // Grounded reference data for the Public API & Contracts page (AP8 / EX6).
 //
 // Sources, both verified on 2026-12-24:
-//   1. The framework doc docs/public-api.md (last updated 2026-12-23) in the
+//   1. The framework doc docs/public-api.md (last updated 2026-12-24, stable
+//      list completed against the published 1.4.0 artifact) in the
 //      expresto-server repository defines the supported v1.x surface. Its rule:
 //      anything not listed there is internal.
 //   2. The installed npm artifact node_modules/expresto-server@1.4.0,
@@ -46,7 +47,7 @@ export const publicApiGroups: PublicApiGroup[] = [
       { name: "createServer", kind: "value", status: "stable", note: "returns app, config, logger, hookManager, eventBus, services, getSocketServer()" },
       { name: "ExprestoRuntime", kind: "type", status: "stable" },
       { name: "runtime.getSocketServer()", kind: "value", status: "contract", note: "the Socket.IO server after listen when websocket.enabled=true, otherwise undefined; same instance for the runtime lifetime" },
-      { name: "initConfig", kind: "value", status: "undocumented", note: "exported by the installed 1.4.0 artifact since the F2 /__config fix, but not yet named in the doc's stable list - exported today, no v1.x stability promise yet" }
+      { name: "initConfig", kind: "value", status: "stable", note: "made an artifact export by the F2 /__config fix and named in the doc's stable list since the 2026-12-24 doc completion" }
     ]
   },
   {
@@ -72,9 +73,9 @@ export const publicApiGroups: PublicApiGroup[] = [
       { name: "EventBusOptions", kind: "type", status: "stable" },
       { name: "EventHandler", kind: "type", status: "stable" },
       { name: "StableEventBus", kind: "type", status: "stable" },
-      { name: "StandardEventPayload", kind: "type", status: "stable", note: "covered by the doc's 'related EventBus payload types' clause and used in its example" },
-      { name: "ListenerErrorPayload", kind: "type", status: "undocumented", note: "exported by the artifact but not named in the stable list" },
-      { name: "AnyEventHandler", kind: "type", status: "undocumented", note: "exported by the artifact but not named in the stable list" }
+      { name: "StandardEventPayload", kind: "type", status: "stable", note: "named in the doc's stable event API list and used in its example" },
+      { name: "ListenerErrorPayload", kind: "type", status: "stable", note: "named in the doc's stable event API list since the 2026-12-24 doc completion" },
+      { name: "AnyEventHandler", kind: "type", status: "stable", note: "named in the doc's stable event API list since the 2026-12-24 doc completion" }
     ]
   },
   {

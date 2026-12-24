@@ -41,7 +41,7 @@ export function PublicApiPage(_props: FeaturePageProps) {
         <div className="detail-card">
           <span className="detail-card__label">Surface as of</span>
           <strong>expresto-server@{PUBLIC_API_PACKAGE_VERSION}</strong>
-          <p>Pinned by apps/server/package.json; the doc was last updated 2026-12-23.</p>
+          <p>Pinned by apps/server/package.json; the doc was last updated 2026-12-24.</p>
         </div>
         <div className="detail-card">
           <span className="detail-card__label">Documented surface</span>
@@ -50,7 +50,8 @@ export function PublicApiPage(_props: FeaturePageProps) {
           </strong>
           <p>
             {stableTotal} documented names in {publicApiGroups.length} groups: {counts.contract}{" "}
-            runtime contract members and {counts.undocumented} artifact-only types
+            runtime contract member{counts.contract === 1 ? "" : "s"}
+            {counts.undocumented > 0 ? ` and ${counts.undocumented} artifact-only type${counts.undocumented === 1 ? "" : "s"}` : ""}
             {counts.pending > 0 ? `, and ${counts.pending} name pending the next publish` : ""}{" "}
             are marked per entry.
           </p>

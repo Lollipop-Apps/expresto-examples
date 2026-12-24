@@ -147,6 +147,34 @@ check(
   `${pinnedEntries - markupDrift.length}/${pinnedEntries} pinned${markupDrift.length ? `; drift: ${markupDrift.slice(0, 4).join(", ")}` : ""}`
 );
 
+// AP8-STABLE (t_35cdb6b0): the doc's stable list was completed against the
+// published 1.4.0 artifact (framework 44647b0, 2026-12-24), so initConfig and
+// the three EventBus names are stable ("named in public-api.md AND present in
+// the artifact"), no longer artifact-only. Hardcoded on purpose: the pin loop
+// above derives its expectation from the same data the page renders, so a
+// flip-back to undocumented would silently stay green there - only this
+// external assertion fails when the data drifts from doc + artifact truth.
+const docCompletedStableNames = [
+  "initConfig",
+  "AnyEventHandler",
+  "ListenerErrorPayload",
+  "StandardEventPayload"
+];
+
+for (const name of docCompletedStableNames) {
+  const stableBadge = new RegExp(
+    `<code>${escapeRe(name)}</code>(?:<!-- -->|\\s)*<span class="feature-badge">stable</span>`
+  );
+  const artifactBadge = new RegExp(
+    `<code>${escapeRe(name)}</code>(?:<!-- -->|\\s)*` +
+      `<span class="feature-badge feature-badge--muted">artifact-only</span>`
+  );
+  check(
+    `doc-completed name renders the stable badge: ${name}`,
+    stableBadge.test(rendered.demo) && !artifactBadge.test(rendered.demo)
+  );
+}
+
 check(
   "page renders every export group",
   ["Runtime bootstrap", "Hooks", "Events", "Services", "Plugins", "Errors", "JWT helpers", "Logging &amp; request context", "Config &amp; authoring types"].every(group => rendered.demo.includes(group))
@@ -182,8 +210,13 @@ check("live index references a hashed bundle", Boolean(liveAsset), liveAsset ?? 
 
 if (liveAsset) {
   const liveBundle = await (await fetch(`${baseUrl}${liveAsset}`)).text();
+  // AP8-STABLE (t_35cdb6b0): the surface probe names the doc-completed
+  // entries instead of the "artifact-only" badge literal - that string only
+  // rides in the label map now (zero entries use it), so it could not detect
+  // the surface itself going missing.
   check("live bundle carries the reference surface",
-    liveBundle.includes("Surface as of") && liveBundle.includes("artifact-only"));
+    liveBundle.includes("Surface as of") &&
+      ["initConfig", "AnyEventHandler", "ListenerErrorPayload", "StandardEventPayload"].every(name => liveBundle.includes(name)));
   check("live bundle carries the release deltas",
     liveBundle.includes("What changed since 1.0.0-beta"));
 }
@@ -201,7 +234,8 @@ check("preview index references a hashed bundle", Boolean(previewAsset), preview
 if (previewAsset) {
   const previewBundle = await readFile(path.join(previewRoot, previewAsset.replace(/^\.\//, "")), "utf8");
   check("preview bundle carries the reference surface",
-    previewBundle.includes("Surface as of") && previewBundle.includes("artifact-only"));
+    previewBundle.includes("Surface as of") &&
+      ["initConfig", "AnyEventHandler", "ListenerErrorPayload", "StandardEventPayload"].every(name => previewBundle.includes(name)));
   check("preview bundle carries the authoring snippet headers",
     previewBundle.includes("apps/server/src/jobs/clockDemo.job.ts"));
 }
