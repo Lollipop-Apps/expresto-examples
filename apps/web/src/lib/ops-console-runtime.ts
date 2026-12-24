@@ -7,8 +7,9 @@ import { isPreviewMode } from "./live-demo-runtime";
 // The cockpit reads the untouched framework ops endpoints with the
 // workspace JWT (ops.secure = "jwt", fail-closed): /__health, /__services,
 // /__routes, /__config, /__loglevel (GET + PUT), /__logs/:type, and the
-// unauthenticated /__metrics export (mounted outside contextRoot, so the
-// ops policy does not cover it - the page says so explicitly).
+// /__metrics exposition - since the E7 hardening (framework 1.4.0, ADR-019)
+// the metrics endpoint is covered by the same ops policy even though it is
+// mounted outside the contextRoot, so it authenticates with the JWT too.
 //
 // Every fetch returns the full HTTP envelope (status code + parsed body)
 // instead of throwing, because the demo's evidence IS the envelope: the
@@ -549,12 +550,14 @@ export function parsePrometheusText(text: string): OpsMetricsRow[] {
   return rows;
 }
 
-export async function loadMetricsRows(): Promise<OpsMetricsRow[]> {
+export async function loadMetricsRows(token: string): Promise<OpsMetricsRow[]> {
   if (isPreviewMode()) {
     return structuredClone(previewOpsConsole.metrics) as OpsMetricsRow[];
   }
 
-  const response = await fetch(METRICS_ENDPOINT);
+  const response = await fetch(METRICS_ENDPOINT, {
+    headers: { Authorization: `Bearer ${token}` }
+  });
 
   if (!response.ok) {
     throw new Error(`Metrics endpoint returned HTTP ${response.status}.`);

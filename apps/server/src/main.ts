@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -27,10 +27,10 @@ function resolveSchedulerModuleExtension(): string {
 }
 
 // Same path-injection rule as controllersPath and scheduler job modules: the
-// resolved config snapshot is snapshotted into apps/server/.runtime/, and
-// local plugin module paths resolve relative to the config file directory.
-// Rewriting them to absolute paths keeps the plugin loadable from src (tsx
-// dev mode) and dist (npm start) alike.
+// framework resolves local plugin module paths against the config directory
+// (the process cwd for an object bootstrap), so rewriting them to absolute
+// paths keeps the plugin loadable from src (tsx dev mode) and dist (npm
+// start) alike.
 function resolvePluginModules(config: AppConfig): AppConfig["plugins"] {
   if (!config.plugins) {
     return undefined;
@@ -78,21 +78,6 @@ async function loadConfig(): Promise<AppConfig> {
   };
 }
 
-// createServer() only initializes the framework's config singleton when it
-// receives a config file PATH (documented in its JSDoc); the ops endpoint
-// GET /__config reads exactly that singleton. This app must inject absolute
-// controllersPath and job module paths, so the resolved config is snapshotted
-// to a gitignored runtime file and that path goes to createServer(). Without
-// this, /__config answers 500 "Configuration not initialized".
-async function writeResolvedConfig(config: AppConfig): Promise<string> {
-  const resolvedConfigPath = resolve(repositoryRoot, "apps/server/.runtime/middleware.resolved.json");
-
-  await mkdir(dirname(resolvedConfigPath), { recursive: true });
-  await writeFile(resolvedConfigPath, `${JSON.stringify(config, null, 2)}\n`, "utf8");
-
-  return resolvedConfigPath;
-}
-
 async function main(): Promise<void> {
   registerCoreFeatureHooks();
   registerLiveDemoHooks();
@@ -113,8 +98,11 @@ async function main(): Promise<void> {
   });
 
   const config = await loadConfig();
-  const resolvedConfigPath = await writeResolvedConfig(config);
-  const runtime = await createServer(resolvedConfigPath);
+  // Object bootstrap: since the F2 fix (framework 1.4.0) GET /__config reads
+  // app.locals.config with the framework singleton as fallback, so passing
+  // the resolved AppConfig directly is fully supported - no config-file
+  // snapshot needed.
+  const runtime = await createServer(config);
   const host = runtime.config.host ?? "0.0.0.0";
 
   bindCoreFeatureRuntime(runtime.config, runtime.services, runtime.eventBus);

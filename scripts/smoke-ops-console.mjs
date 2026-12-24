@@ -11,8 +11,9 @@
 //   F. request-id echo: custom, unsafe (sanitized), overlong (capped 200),
 //      missing (UUID fallback) + structured completion line with duration.
 //   G. redaction: /__config masks secrets, /__services exposes metadata only.
-//   H. /__metrics unauthenticated, contains http_requests_total and process
-//      metrics (outside contextRoot, not covered by the ops policy).
+//   H. /__metrics behind the ops policy (E7 hardening, ADR-019): 401 without
+//      a token (swept in A); with the ops token the exposition contains
+//      http_requests_total and process metrics.
 //
 // The script restores readiness mode and log level before exiting.
 //
@@ -117,7 +118,9 @@ async function waitForLogLine(token, needle, timeoutMs = 5000) {
 async function main() {
   const token = await login();
 
-  // A. fail-closed ops policy (EX4 hardening, shown not bypassed).
+  // A. fail-closed ops policy (EX4 hardening, shown not bypassed). The
+  // /__metrics route joined the policy with the E7 hardening (framework
+  // 1.4.0, ADR-019) even though it is mounted outside the contextRoot.
   const opsPaths = [
     ["GET", "/api/__health"],
     ["GET", "/api/__services"],
@@ -125,7 +128,8 @@ async function main() {
     ["GET", "/api/__config"],
     ["GET", "/api/__loglevel"],
     ["PUT", "/api/__loglevel"],
-    ["GET", "/api/__logs/application?lines=5"]
+    ["GET", "/api/__logs/application?lines=5"],
+    ["GET", "/__metrics"]
   ];
 
   for (const [method, path] of opsPaths) {
@@ -282,10 +286,12 @@ async function main() {
     `entries=${servicesBody.services.length} strayKeys=${strayKeys.join(",") || "none"}`
   );
 
-  // H. metrics outside the ops policy.
-  const metricsResponse = await fetch(`${args.baseUrl}/__metrics`);
+  // H. metrics behind the ops policy (E7 hardening, ADR-019): the 401
+  // without a token is swept in A; here the authenticated read must serve
+  // the exposition.
+  const metricsResponse = await api(token, "/__metrics");
   const metricsText = await metricsResponse.text();
-  record("H /__metrics readable without auth", metricsResponse.status === 200, `HTTP ${metricsResponse.status}`);
+  record("H /__metrics readable with ops token", metricsResponse.status === 200, `HTTP ${metricsResponse.status}`);
   record(
     "H metrics contain http_requests_total + process metrics",
     metricsText.includes("http_requests_total") && metricsText.includes("process_cpu_seconds_total"),

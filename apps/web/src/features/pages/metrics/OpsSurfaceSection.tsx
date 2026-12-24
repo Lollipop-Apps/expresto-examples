@@ -93,9 +93,10 @@ export function OpsSurfaceSection({ ops, source }: { ops: OpsConsoleState; sourc
           One cockpit over the framework ops endpoints, using the hardened policy from the
           security chain: <code>ops.enabled=true</code> with <code>ops.secure=&quot;jwt&quot;</code>.
           Every ops route (health, services, routes, config, loglevel GET+PUT, logs) answers 401
-          without the workspace JWT; only <code>/__metrics</code> sits outside the contextRoot and
-          outside the ops policy, which is why the metrics table below is the one unauthenticated
-          read. Redaction rule: <code>/__health</code> and <code>/__services</code> never serialize
+          without the workspace JWT, and since the E7 hardening (framework 1.4.0, ADR-019) the{" "}
+          <code>/__metrics</code> exposition is covered by the same policy even though it is
+          mounted outside the contextRoot - the metrics table below authenticates with the
+          workspace JWT too. Redaction rule: <code>/__health</code> and <code>/__services</code> never serialize
           service instances (credentials, connection strings, payloads cannot leak), and{" "}
           <code>/__config</code> masks every key matching secret|password|token|key plus all{" "}
           <code>auth.basic.users</code> values.
@@ -253,12 +254,11 @@ export function OpsSurfaceSection({ ops, source }: { ops: OpsConsoleState; sourc
             values under <code>auth.basic.users</code>), so this view is safe to demo.
           </p>
           <p>
-            Known framework gap: the framework config singleton is only initialized when the server
-            boots with a config file <em>path</em>; a config object passed straight to{" "}
-            <code>createServer()</code> would make this route answer 500 &quot;Configuration not
-            initialized&quot;. This demo therefore boots from a resolved-config snapshot
-            (<code>apps/server/.runtime/middleware.resolved.json</code>, generated at startup and
-            gitignored) so <code>GET /__config</code> can serve.
+            Since the F2 fix (framework 1.4.0) this route reads the config from{" "}
+            <code>app.locals.config</code>, falling back to the framework config singleton. It
+            therefore answers 200 for this app's object bootstrap, where{" "}
+            <code>main.ts</code> passes the resolved <code>AppConfig</code> straight into{" "}
+            <code>createServer()</code> instead of a config file path.
           </p>
         </div>
         <pre className="token-viewer">
