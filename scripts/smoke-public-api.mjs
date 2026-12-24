@@ -53,6 +53,21 @@ const outfile = path.join(mkdtempSync(path.join(os.tmpdir(), "ex6-ssr-")), "rend
 await build({
   absWorkingDir: repoRoot,
   bundle: true,
+  define: {
+    // Decision (t_591d447c): emulate the Vite contract in the harness, do
+    // not relax the product source. Vite defines `import.meta.env` in every
+    // real build, so a smoke that bundles the same sources with esbuild must
+    // provide it too. Rewriting it to the mutable global `__SMOKE_ENV__`
+    // (created and flipped per render by scripts/fixtures/window-shim.ts)
+    // keeps live and preview as two real, mode-distinct renders.
+    //
+    // The rejected alternative - making preview-mode.ts read
+    // import.meta.env?.MODE - would silently classify a bundle built without
+    // the env as LIVE, which is exactly the failure mode F18 ("build-time
+    // preview mode", 1635d6b) introduced MODE to eliminate. preview-mode.ts
+    // stays strict: a harness that forgets the env must crash loudly.
+    "import.meta.env": "__SMOKE_ENV__"
+  },
   entryPoints: [path.join(repoRoot, "scripts/fixtures/public-api-ssr-entry.tsx")],
   format: "esm",
   jsx: "automatic",
