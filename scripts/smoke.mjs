@@ -8,8 +8,9 @@
 //   A  bootstrap/system info, public route reachability
 //   B  login Basic -> JWT, wrong credentials 401
 //   C  protected route with and without token
-//   D  EventBus preset -> board entry
-//   E  scheduler feed freshness (newest tick age < 11s)
+//   D  EventBus preset -> board entry (content + time proof, capped-ring safe)
+//   E  scheduler feed freshness (newest tick age < 11s; a freshly booted
+//      server is given a bounded window for the first cron tick)
 //   F  WebSocket: connect, tick, EventBus relay, bad-token rejection,
 //      missing-token rejection, rate-limit disconnect (flood)
 //   G  ops: /__health 200 -> arm fail -> 503 -> restore -> 200,
@@ -33,6 +34,10 @@ const CLOCK_TICK_EVENT = "expresto-examples.live.clock-tick";
 const EVENT_BUS_EVENT = "expresto-examples.live.eventbus-message";
 const RATE_LIMITED_EVENT = "expresto-examples.live.rate-limited";
 const FLOOD_EVENT = "expresto-examples.demo.flood";
+// Check D compares a client-side timestamp with a server-side recordedAt.
+// On one machine they share a clock; across hosts a small skew is tolerated
+// so the proof stays honest against --base-url targets on other machines.
+const CLOCK_SKEW_TOLERANCE_MS = 2000;
 
 function parseArgs(argv) {
   const args = {
@@ -207,32 +212,66 @@ async function main() {
   record("C", "GET /api/auth/session without token -> 401", withoutToken.status === 401, `HTTP ${withoutToken.status}`);
   record("C", "GET /api/auth/session with token -> 200", withToken.status === 200, `HTTP ${withToken.status}`);
 
-  // D. EventBus preset -> board entry.
+  // D. EventBus preset -> board entry. The board is a capped ring
+  // (MAX_EVENT_ENTRIES=6 via prependLimited in core-feature-demo.ts), so
+  // length growth is NOT a valid proof: on a saturated board a correct emit
+  // evicts the oldest entry and the length stays pinned at the cap. Prove
+  // the delivery by content and time instead: the newest entry must be the
+  // greeting just emitted, and it must be fresh - either its recordedAt is
+  // at/after the emit call (small clock-skew tolerance) or it differs from
+  // the previous newest entry (the ring always prepends, so a fresh entry
+  // wins slot 0 even when the length is capped). The entries carry no id
+  // field, so the previous-entry comparison uses the content signature.
   const snapshotBefore = await api("/api/demo/core-features", { token });
-  const presetBefore = snapshotBefore.body?.eventSystem?.recentEvents?.length ?? 0;
+  const newestBefore = (snapshotBefore.body?.eventSystem?.recentEvents ?? [])[0];
+  const emitStartedAt = Date.now();
   const emitted = await api("/api/demo/events/greeting", { method: "POST", token });
   const snapshotAfter = await api("/api/demo/core-features", { token });
   const boardEntries = snapshotAfter.body?.eventSystem?.recentEvents ?? [];
   const newest = boardEntries[0];
+  const newestRecordedAtMs = newest?.recordedAt ? Date.parse(newest.recordedAt) : Number.NaN;
+  const freshByTime = Number.isFinite(newestRecordedAtMs) && newestRecordedAtMs >= emitStartedAt - CLOCK_SKEW_TOLERANCE_MS;
+  const freshByEntry =
+    newest !== undefined &&
+    (newestBefore === undefined ||
+      newest.recordedAt !== newestBefore.recordedAt ||
+      newest.text !== newestBefore.text);
   record(
     "D",
     "POST /api/demo/events/greeting -> board entry (presetId greeting)",
-    emitted.status === 200 &&
-      boardEntries.length >= presetBefore + 1 &&
-      newest?.presetId === "greeting",
-    `HTTP ${emitted.status} board=${boardEntries.length} newest=${newest?.presetId}`
+    emitted.status === 200 && newest?.presetId === "greeting" && (freshByTime || freshByEntry),
+    `HTTP ${emitted.status} board=${boardEntries.length} newest=${newest?.presetId} ` +
+      `recordedAt=${newest?.recordedAt} freshByTime=${freshByTime} freshByEntry=${freshByEntry}`
   );
 
-  // E. Scheduler feed freshness.
-  const live = await api("/api/demo/live-demo", { token });
-  const ticks = live.body?.scheduler?.recentTicks ?? [];
-  const newestTick = ticks[0];
-  const tickAgeMs = newestTick ? Date.now() - Date.parse(newestTick.recordedAt) : Number.NaN;
+  // E. Scheduler feed freshness. The clockDemo cron fires every 10s, so a
+  // server younger than the first cron pass legitimately has no ticks yet.
+  // Wait a bounded window for the FIRST tick instead of failing inside that
+  // freshness window. Once ticks exist the < 11s rule is judged immediately
+  // and unchanged: a stale tick still fails right away, no extra waiting.
+  let newestTick;
+  let tickAgeMs = Number.NaN;
+
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    const live = await api("/api/demo/live-demo", { token });
+    const ticks = live.body?.scheduler?.recentTicks ?? [];
+    newestTick = ticks[0];
+
+    if (newestTick !== undefined) {
+      tickAgeMs = Date.now() - Date.parse(newestTick.recordedAt);
+      break;
+    }
+
+    await sleep(1000);
+  }
+
   record(
     "E",
     "scheduler feed newest tick age < 11s",
     newestTick !== undefined && tickAgeMs >= 0 && tickAgeMs < 11000,
-    newestTick ? `age=${Math.round(tickAgeMs)}ms recordedAt=${newestTick.recordedAt}` : "no ticks recorded"
+    newestTick
+      ? `age=${Math.round(tickAgeMs)}ms recordedAt=${newestTick.recordedAt}`
+      : "no ticks recorded within 12s"
   );
 
   // F. WebSocket suite.

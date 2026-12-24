@@ -231,6 +231,9 @@ Key implementation points:
 
 - every preview twin lives beside its live fetch path in
   `apps/web/src/lib/*-runtime.ts`, guarded by `isPreviewMode()`
+  (38 call sites across 14 modules as of the AP9 closeout; the helper is the
+  single place that decides preview vs live, no `file:`-protocol check
+  survives outside the helper itself)
 - simulated server mutations carry a `simulated: true` flag and render a
   **Simulated** chip (`source-chip.tsx`); the mode shows on three levels
   (topbar badge, widget source chips, login hint)

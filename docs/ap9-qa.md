@@ -6,9 +6,10 @@ the v1 scope from `roadmap.md`.
 
 ## Inputs
 
-The closeout consumed twelve review findings that accumulated across the EX
-chain (EX2 pre-take, Giovanni N1..N4 reviews, EXPV/EXPVR handoffs). All are
-closed; the mapping is at the end of this document.
+The closeout consumed seventeen review findings that accumulated across the
+EX chain (EX2 pre-take, Giovanni N1..N4 reviews, EXPV/EXPVR handoffs, and the
+issue-referenced items 302-N3, 307, 311-1..3). All are closed; the mapping is
+at the end of this document.
 
 ## Smoke suite
 
@@ -26,47 +27,70 @@ code non-zero on any failure):
 
 | Group | Covers |
 | ----- | ------ |
-| A | bootstrap/system info shape |
+| A | bootstrap/system info shape (public route) |
 | B | login Basic → JWT, wrong credentials 401 |
-| C | protected route with/without token, public route |
-| D | EventBus presets → board entry roundtrip |
-| E | scheduler feed, tick age < 11s |
-| F | WebSocket connect, tick, EventBus event, bad-token rejection, reconnect after token change |
-| G | ops console: `/__health` 200 → toggle → 503 → toggle → 200, `/__services`, `/__loglevel` GET/PUT roundtrip |
-| H | request-ID echo, rate-limit fall |
+| C | protected route with/without token |
+| D | EventBus preset → board entry, proven by content + time (capped-ring safe) |
+| E | scheduler feed, newest tick age < 11s (first tick awaited up to 12s on a freshly booted server) |
+| F | WebSocket connect, fresh tick, EventBus relay, tick dedup key, missing-token rejection, invalid-token rejection, rate-limit disconnect (flood) |
+| G | ops console: `/__health` 200 → toggle → 503 → toggle → 200, `/__services` (entries, pluginDemoWitness ready, instance redaction), `/__loglevel` GET/PUT roundtrip + invalid level 400 + baseline restore |
+| H | request-ID echo: custom verbatim, unsafe sanitized, missing → generated UUID |
 | I | plugin scenarios: rollback run twice back-to-back with per-run evidence, activation flag |
 
-Latest full run (fresh `npm ci` + build, server restarted from fresh dist):
+Latest full run (`npm run smoke`, server up for 5 minutes 13 seconds, board
+ring already saturated at 6/6 entries by prior greetings - the exact state
+where the previous growth-based assertion failed - and run twice back-to-back
+with identical results, both exit code 0). Output verbatim from the first
+run; the second run differed only in timestamps and the generated UUID echo:
 
 ```
+> expresto-examples@0.1.0 smoke
+> node ./scripts/smoke.mjs
+
 PASS [A] GET /api/system/health -> 200 with bootstrap metadata (public route) :: HTTP 200 status=ready contextRoot=/api
 PASS [B] POST /api/auth/login with Basic credentials -> JWT :: HTTP 200 user=demo
 PASS [B] POST /api/auth/login with wrong credentials -> 401 :: HTTP 401
 PASS [C] GET /api/auth/session without token -> 401 :: HTTP 401
 PASS [C] GET /api/auth/session with token -> 200 :: HTTP 200
-PASS [D] POST /api/demo/events/greeting -> board entry (presetId greeting) :: HTTP 200 board=5 newest=greeting
-PASS [E] scheduler feed newest tick age < 11s :: age=9625ms recordedAt=2026-12-24T07:37:40.003Z
+PASS [D] POST /api/demo/events/greeting -> board entry (presetId greeting) :: HTTP 200 board=6 newest=greeting recordedAt=2026-12-24T08:17:14.631Z freshByTime=true freshByEntry=true
+PASS [E] scheduler feed newest tick age < 11s :: age=4633ms recordedAt=2026-12-24T08:17:10.012Z
 PASS [F] WS connect with JWT -> open :: handshake accepted
-PASS [F] WS scheduler tick arrives fresh (< 11s) :: age=0ms
+PASS [F] WS scheduler tick arrives fresh (< 11s) :: age=1ms
 PASS [F] WS EventBus relay (preset greeting) :: presetId=greeting
-PASS [F] tick dedup key matches polled snapshot entry (WS wins label)
+PASS [F] tick dedup key matches polled snapshot entry (WS wins label) :: isoTime=2026-12-24T08:17:20.011Z matches=1
 PASS [F] WS handshake without token rejected :: error=Unauthorized
 PASS [F] WS handshake with invalid token rejected :: error=Forbidden
 PASS [F] WS rate-limit fall (flood crosses budget) :: outcome=disconnect:io server disconnect
-PASS [G] GET /__health -> 200 / armed fail -> 503 / restored -> 200 (toggle roundtrip)
-PASS [G] /__services -> 200 count=10, pluginDemoWitness status ready, instance redaction intact
-PASS [G] /__loglevel GET/PUT roundtrip + invalid level 400 + baseline restore
-PASS [H] x-request-id: custom echoed verbatim / unsafe sanitized / missing -> UUID
-PASS [I] plugin activation flag independent of witness traffic (EXPR N1)
-PASS [I] rollback scenario run 1 of 2 -> per-run proofs ok :: checks=8/8
-PASS [I] rollback scenario run 2 of 2 -> per-run proofs ok :: checks=8/8
-PASS [I] rollback repeatable: both consecutive runs ok
+PASS [G] GET /__health -> 200 :: HTTP 200
+PASS [G] /__health lists demo HealthContributors :: demoPaymentGateway present
+PASS [G] armed fail contributor -> /__health 503 :: HTTP 503
+PASS [G] restored healthy -> /__health 200 :: HTTP 200
+PASS [G] GET /__services -> 200 with entries :: HTTP 200 count=10
+PASS [G] pluginDemoWitness reaches status ready :: status=ready
+PASS [G] /__services redacts instances (metadata only) :: no instance leakage
+PASS [G] GET /__loglevel reports baseline level :: level=INFO
+PASS [G] PUT /__loglevel debug -> GET reports debug (roundtrip) :: put=200 get=DEBUG
+PASS [G] PUT /__loglevel invalid level -> 400 :: HTTP 400
+PASS [G] PUT /__loglevel restores baseline :: level=INFO
+PASS [H] custom x-request-id echoed verbatim :: echo=ap9-smoke-1798100240580
+PASS [H] unsafe x-request-id sanitized (no control/unsafe chars) :: echo=ap9unsafeid
+PASS [H] missing x-request-id -> generated UUID echoed :: echo=37f04533-08d3...
+PASS [I] demo plugin reports activated=true independent of witness traffic (EXPR N1) :: activated=true
+PASS [I] rollback scenario run 1 of 2 -> per-run proofs ok :: HTTP 200 ok=true exit=0 checks=8/8
+PASS [I] rollback scenario run 2 of 2 -> per-run proofs ok :: HTTP 200 ok=true exit=0 checks=8/8
+PASS [I] rollback repeatable: both consecutive runs ok :: run1=true run2=true
 
 SMOKE CHECKLIST
-  group A: 1/1 ok   group B: 2/2 ok   group C: 2/2 ok
-  group D: 1/1 ok   group E: 1/1 ok   group F: 7/7 ok
-  group G: 11/11 ok group H: 3/3 ok   group I: 4/4 ok
-TOTAL: 32/32 checks passed   (exit code 0)
+  group A: 1/1 ok
+  group B: 2/2 ok
+  group C: 2/2 ok
+  group D: 1/1 ok
+  group E: 1/1 ok
+  group F: 7/7 ok
+  group G: 11/11 ok
+  group H: 3/3 ok
+  group I: 4/4 ok
+TOTAL: 32/32 checks passed
 ```
 
 ## Preview validation
@@ -196,7 +220,7 @@ Drift between docs and implementation now fails the build check.
   `check:structure` verifies every snippet source path and every reference
   URL target exists (40 snippets, 16 reference URLs).
 
-## Review findings ledger (12 handoffs)
+## Review findings ledger (17 handoffs)
 
 | # | Finding (source) | Resolution |
 | - | ---------------- | ---------- |
@@ -212,14 +236,23 @@ Drift between docs and implementation now fails the build check.
 | 10 | parity gate misses a deleted mock file (EXPVR 1) | fixed required set of all ten mock names in `check-preview-parity.mjs` |
 | 11 | preview README demands committing `apps/web/dist` (EXPVR 2) | sentence corrected (dist is gitignored; only `preview/` is committed) |
 | 12 | committed capture showed `contextDemo emissions=0` (EXPVR 3) | capture re-run with 30+ second activity window (emissions now 14) |
+| 13 | robust-marker target size for the public-api gate (302-N3, EX6R handoff) | `smoke-public-api.mjs` pins the full table row (code + badge + kind) per entry, the hardened-marker target from the handoff (same work as row 8, verified by the EX7R audit) |
+| 14 | no snippet alignment rule in `check:structure` (307, N1R2 handoff) | alignment rule added: every "Current implementation" snippet must occur verbatim (subsequence, `...` elision allowed) in its source file, plus `regenerate-snippets.mjs`; tampering with a snippet fails the gate with a `drift?` error |
+| 15 | SIGTERM shutdown logs `ERR_SERVER_NOT_RUNNING` (311-1, EXPV handoff) | classified framework-side (no demo-side close wiring exists); fix merged on framework `main` and ships with the next publish, see framework-side findings above (F3) |
+| 16 | `pluginDemoWitness` stuck at status starting (311-2, EXPV handoff) | plugin marks the witness service ready via the registry owner hook; smoke G asserts `status=ready` against the live server |
+| 17 | roadmap claimed `apps/web/dist` is a committed artifact (311-3, EXPV handoff) | roadmap sentence corrected: `apps/web/dist` is gitignored and was never tracked; only `preview/` is committed |
 
 ## Framework-side findings (noted, not fixed here)
 
-- SIGTERM shutdown logged `ERR_SERVER_NOT_RUNNING` because the HTTP server
-  was closed twice (framework shutdown path vs engine.io close). The demo
-  bootstrap now closes the HTTP server before the WebSocket manager, so the
-  demo is clean; the underlying ordering question stays with the framework
-  (F1 neighbourhood) if it bites other consumers.
+- SIGTERM shutdown logs `ERR_SERVER_NOT_RUNNING` because the HTTP server is
+  closed twice (framework shutdown path vs engine.io close of the shared
+  server). This demo has no SIGTERM/close wiring of its own, so there is no
+  demo-side close ordering; an earlier revision of this document claimed one
+  and that claim was wrong. The error therefore remains whenever the
+  published `expresto-server@1.4.0-beta` dependency shuts down. The
+  framework fix is merged on framework `main` (`f3ff49a`, regression test
+  `ad9d86e`, documented in `startup-sequence.md`; tracked as F3) and reaches
+  this app with the next framework publish.
 
 ## Full gate
 
@@ -241,8 +274,16 @@ Snippet honesty check passed (40 snippets, 31 aligned against sources, 16 refere
 Preview parity looks good (10 mocks, 12 pages, registry lifecycle consistent).
 
 $ npm run smoke
-TOTAL: 32/32 checks passed   (exit code 0)
+TOTAL: 32/32 checks passed
+
+$ echo $?
+0
 ```
+
+The smoke suite was additionally re-run twice back-to-back against a server
+that had been up for more than five minutes (saturation state that fails a
+growth-based board assertion); both runs passed with identical results, see
+the verbatim run above.
 
 Honesty note: `npm ci` ran with `--ignore-scripts` on this machine because
 the freshly downloaded esbuild binary hangs at exec behind the local macOS
