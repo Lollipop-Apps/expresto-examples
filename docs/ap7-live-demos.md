@@ -25,13 +25,20 @@ This branch starts the advanced runtime demo work with a first concrete slice:
 
 ## Why WebSocket Is Not Fully Live Yet
 
-The current `createServer()` integration returns the Express app, config,
-logger, EventBus, hook manager, and services, but it does not expose a public
-Socket.IO accessor for this custom bootstrap.
+The public Socket.IO accessor is already available: since `1.0.0-beta.1` the
+runtime exposes `runtime.getSocketServer()`, which returns the shared
+Socket.IO server after `runtime.app.listen(...)` when `websocket.enabled` is
+`true` (and `undefined` before startup or with WebSockets disabled). This is
+documented public API in the framework's `public-api.md`, and the current
+`1.4.0-beta` dependency ships it.
 
-Because of that, this first AP7 slice keeps the transport feed honest:
+So the remaining gap is not a missing framework hook but our own bridge
+implementation:
 
 - the backend feed already exists and is visible
 - JWT transport expectations and socket path are visible
-- the dedicated live socket bridge is still the remaining step on top of that
-  shared backend feed
+- the demo still has to attach listeners to `runtime.getSocketServer()` and
+  forward scheduler ticks and EventBus messages to connected clients
+
+That bridge is the dedicated next step on top of the shared backend feed and
+is scheduled as its own follow-up work package (EX2).
