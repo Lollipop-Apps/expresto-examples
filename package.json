@@ -19,5 +19,8 @@
     "dev:server": "npm run dev --workspace @expresto-examples/server",
     "dev:web": "npm run dev --workspace @expresto-examples/web",
     "start": "npm run start --workspace @expresto-examples/server"
+  },
+  "devDependencies": {
+    "socket.io-client": "4.8.3"
   }
 }

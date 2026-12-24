@@ -361,21 +361,22 @@ export const featurePageContent: Record<string, AuthoredFeaturePageContent> = {
     eyebrow: "Event system docs",
     intro: "Framework events and EventBus-triggered UI updates.",
     description:
-      "The Event System page triggers predefined backend presets that emit EventBus messages and update the visible text field through the runtime listener.",
+      "The Event System page triggers predefined backend presets that emit EventBus messages and deliver them into the visible text field over the live Socket.IO bridge.",
     highlights: [
       "Buttons in the UI call a JWT-protected controller endpoint.",
       "The backend emits a typed EventBus message and the runtime listener updates the message-board service.",
+      "The Socket.IO bridge relays each message into this page without a page reload.",
       "Preview mode mirrors the same interaction model with committed local data."
     ],
     demo: {
       status: "implemented",
       title: "Protected EventBus interaction",
       summary:
-        "The page uses a real backend flow: protected preset trigger, EventBus emission, visible message update, and recent event history.",
+        "The page uses a real backend flow: protected preset trigger, EventBus emission, Socket.IO relay, visible message update, and recent event history.",
       bullets: [
         "Buttons for Greeting, Warning, and Info",
         "Backend event emission via the demo EventBus flow",
-        "UI text field updated from the resulting message"
+        "UI text field updated from the Socket.IO-relayed message"
       ]
     },
     codeExamples: [
@@ -405,21 +406,23 @@ export const featurePageContent: Record<string, AuthoredFeaturePageContent> = {
     eyebrow: "Scheduler docs",
     intro: "Recurring jobs and the scheduled clock message.",
     description:
-      "The scheduler page now shows the live clock job that emits the current time every ten seconds and adds it to the shared backend feed.",
+      "The scheduler page shows the live clock job that emits the current time every ten seconds and delivers each tick into this feed over the JWT-protected Socket.IO bridge.",
     highlights: [
       "The server-side scheduler owns the recurring time production.",
       "Every ten seconds the demo emits one clock event.",
-      "The workspace shows the latest received timestamp plus a recent activity feed."
+      "The workspace shows the latest received timestamp plus a recent activity feed.",
+      "Every feed entry carries its transport label: websocket for live socket delivery, polling for the snapshot fallback."
     ],
     demo: {
       status: "implemented",
       title: "Live scheduled time feed",
       summary:
-        "The scheduler page reads the current tick state from the backend so the clock demo is no longer only a preview surface.",
+        "Clock ticks arrive in real time through the Socket.IO bridge, and the polling snapshot keeps running as a labelled fallback.",
       bullets: [
         "One job runs every ten seconds",
         "The current time becomes a demo message payload",
-        "The transport feed collects those ticks for later real-time delivery"
+        "The bridge relays each tick over the shared Socket.IO server",
+        "The feed labels every tick with websocket or polling"
       ]
     },
     codeExamples: [
@@ -489,27 +492,33 @@ export const featurePageContent: Record<string, AuthoredFeaturePageContent> = {
     eyebrow: "WebSocket docs",
     intro: "Protected real-time delivery for clock ticks and EventBus messages.",
     description:
-      "The WebSocket page now shows the backend feed and socket readiness state while the dedicated client-side socket bridge is still being layered on top.",
+      "The WebSocket page shows the live Socket.IO bridge: the server relays scheduler ticks and EventBus messages to authenticated clients through runtime.getSocketServer(), and this page tracks the connection state.",
     highlights: [
-      "JWT state from the current security flow becomes the transport credential.",
-      "Clock ticks and EventBus messages already share one visible backend feed.",
-      "The page keeps the socket path and runtime readiness visible while the live bridge is still being completed."
+      "The JWT from the security flow is the socket handshake credential.",
+      "The bridge uses only the public runtime.getSocketServer() accessor after listen.",
+      "Clock ticks and EventBus messages share one live feed with a per-entry transport label.",
+      "The connection state (connecting, open, closed, error) stays visible, including handshake rejections."
     ],
     demo: {
-      status: "planned",
-      title: "Socket transport groundwork",
+      status: "implemented",
+      title: "Live socket transport",
       summary:
-        "The backend feed and socket readiness data are already available. The dedicated live socket client is the next step on top of that shared transport model.",
+        "Scheduler ticks and EventBus presets reach this feed in real time over the JWT-protected shared Socket.IO server, with the polling snapshot as a labelled fallback.",
       bullets: [
-        "Connection state indicator",
+        "Connection state indicator with reconnect on token refresh",
         "Shared feed for EventBus and scheduler messages",
-        "Configured socket path and JWT transport expectation"
+        "Missing or invalid tokens fail the handshake (missing_token / invalid_token)",
+        "Configured socket path on the shared HTTP server"
       ]
     },
     codeExamples: [
       {
         type: "shared-snippet",
-        snippetId: "live-demo.runtime-loader"
+        snippetId: "live-demo.socket-bridge"
+      },
+      {
+        type: "shared-snippet",
+        snippetId: "live-demo.socket-client"
       },
       {
         type: "shared-snippet",
@@ -519,12 +528,12 @@ export const featurePageContent: Record<string, AuthoredFeaturePageContent> = {
     documentation: [
       {
         title: "Socket runtime",
-        body: "The websocket guide documents the shared HTTP server integration, Socket.IO path, and protected transport behavior that this page is incrementally preparing.",
+        body: "The websocket guide documents the shared HTTP server integration, Socket.IO path, and protected transport behavior that this page implements with its bridge.",
         ...docsReference("WebSocket docs", "websocket.md")
       },
       {
         title: "Protected transport",
-        body: "The security guide matters here because the current JWT flow is the credential model that later protects the socket connection.",
+        body: "The security guide matters here because the current JWT flow is the credential model that protects the socket handshake end to end.",
         ...docsReference("Security docs", "security.md")
       }
     ]

@@ -6,6 +6,7 @@ import { createServer, type AppConfig } from "expresto-server";
 
 import { bindCoreFeatureRuntime, registerCoreFeatureHooks } from "./lib/core-feature-demo.js";
 import { bindLiveDemoRuntime, registerLiveDemoHooks } from "./lib/live-demo-runtime.js";
+import { attachLiveDemoSocketBridge } from "./lib/live-demo-socket-bridge.js";
 import { attachStaticWebApp } from "./lib/static-web.js";
 
 const currentDirectory = dirname(fileURLToPath(import.meta.url));
@@ -62,7 +63,7 @@ async function main(): Promise<void> {
   const host = config.host ?? "0.0.0.0";
 
   bindCoreFeatureRuntime(runtime.config, runtime.services, runtime.eventBus);
-  bindLiveDemoRuntime(runtime.config, runtime.services, runtime.eventBus);
+  bindLiveDemoRuntime(runtime.config, runtime.eventBus);
 
   attachStaticWebApp({
     app: runtime.app,
@@ -78,6 +79,10 @@ async function main(): Promise<void> {
       port: config.port,
       webDistPath
     });
+
+    // Documented timing rule: runtime.getSocketServer() only returns the
+    // shared Socket.IO server once runtime.app.listen(...) has succeeded.
+    attachLiveDemoSocketBridge(runtime, runtime.eventBus);
   });
 }
 

@@ -10,7 +10,9 @@ import coreFeatureServicesSnippet from "./server/core-feature-services.ts?raw";
 import demoControllerCoreFeaturesSnippet from "./server/demo-controller-core-features.ts?raw";
 import eventDemoEmitterSnippet from "./server/event-demo-emitter.ts?raw";
 import jwtResponseSnippet from "./server/jwt-response.ts?raw";
+import liveDemoSocketBridgeSnippet from "./server/live-demo-socket-bridge.ts?raw";
 import systemHealthControllerSnippet from "./server/system-health-controller.ts?raw";
+import liveDemoSocketClientSnippet from "./web/live-demo-socket-client.ts?raw";
 import loadLiveDemoRuntimeSnippet from "./web/load-live-demo-runtime.ts?raw";
 import verifySessionSnippet from "./web/verify-session.ts?raw";
 
@@ -142,6 +144,26 @@ const snippetRegistry = {
     language: "ts",
     sourceLabel: "Current implementation",
     code: loadLiveDemoRuntimeSnippet.trim()
+  },
+  "live-demo.socket-bridge": {
+    title: "Live Socket.IO bridge",
+    description:
+      "The server bridge relays scheduler ticks and EventBus messages onto the shared Socket.IO server obtained from runtime.getSocketServer() after listen.",
+    emphasis: "current",
+    filePath: "apps/server/src/lib/live-demo-socket-bridge.ts",
+    language: "ts",
+    sourceLabel: "Current implementation",
+    code: liveDemoSocketBridgeSnippet.trim()
+  },
+  "live-demo.socket-client": {
+    title: "Protected socket client",
+    description:
+      "The web client opens the JWT-protected Socket.IO session and turns every relayed message into typed live feed updates.",
+    emphasis: "current",
+    filePath: "apps/web/src/lib/live-demo-socket.ts",
+    language: "ts",
+    sourceLabel: "Current implementation",
+    code: liveDemoSocketClientSnippet.trim()
   },
   "contracts.event-bus-demo": {
     title: "Planned payload shape",

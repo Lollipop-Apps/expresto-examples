@@ -1,4 +1,9 @@
-import { LifecycleHook, hookManager, type AppConfig, type EventBus, type ServiceRegistry } from "expresto-server";
+import { LifecycleHook, hookManager, type AppConfig, type EventBus } from "expresto-server";
+
+import { EVENT_SYSTEM_DEMO_EVENT_NAME, SCHEDULER_TICK_EVENT } from "./live-demo-events.js";
+import { getLiveDemoSocketBridgeState } from "./live-demo-socket-bridge.js";
+
+export { EVENT_SYSTEM_DEMO_EVENT_NAME, SCHEDULER_TICK_EVENT } from "./live-demo-events.js";
 
 export type LiveDemoRuntimeResponse = {
   metrics: {
@@ -34,8 +39,11 @@ export type LiveDemoRuntimeResponse = {
   };
   websocket: {
     authMode: string;
+    bridgeAttached: boolean;
+    connectedClients: number;
     note: string;
     path: string;
+    rejectedHandshakes: number;
     status: string;
   };
 };
@@ -61,9 +69,6 @@ const LIVE_DEMO_SOURCE = "apps/server/src/lib/live-demo-runtime.ts";
 const DEFAULT_TICK_LABEL = "Waiting for the first tick";
 const MAX_RECENT_TICKS = 6;
 const MAX_TRANSPORT_MESSAGES = 8;
-
-export const EVENT_SYSTEM_DEMO_EVENT_NAME = "expresto-examples.demo.event-system.message";
-export const SCHEDULER_TICK_EVENT = "expresto-examples.demo.scheduler.clock-tick";
 
 class LiveDemoFeedService {
   private latestTick = DEFAULT_TICK_LABEL;
@@ -137,7 +142,6 @@ const liveDemoFeedService = new LiveDemoFeedService();
 
 let liveDemoHooksRegistered = false;
 let liveDemoRuntimeConfig: AppConfig | null = null;
-let liveDemoRuntimeServices: ServiceRegistry | null = null;
 let liveDemoRuntimeBound = false;
 
 function resolveMetricsHost(config: AppConfig): string {
@@ -215,13 +219,8 @@ export function registerLiveDemoHooks(): void {
   });
 }
 
-export function bindLiveDemoRuntime(
-  config: AppConfig,
-  services: ServiceRegistry,
-  eventBus: EventBus
-): void {
+export function bindLiveDemoRuntime(config: AppConfig, eventBus: EventBus): void {
   liveDemoRuntimeConfig = config;
-  liveDemoRuntimeServices = services;
 
   if (liveDemoRuntimeBound) {
     return;
@@ -239,6 +238,7 @@ export function bindLiveDemoRuntime(
 
 export async function getLiveDemoRuntime(): Promise<LiveDemoRuntimeResponse> {
   const snapshot = liveDemoFeedService.snapshot();
+  const bridge = getLiveDemoSocketBridgeState();
   const schedulerEnabled = Boolean(liveDemoRuntimeConfig?.scheduler?.enabled);
   const metrics = liveDemoRuntimeConfig
     ? await loadMetricsPreview(liveDemoRuntimeConfig)
@@ -263,7 +263,7 @@ export async function getLiveDemoRuntime(): Promise<LiveDemoRuntimeResponse> {
     transport: {
       messages: snapshot.transportMessages,
       note:
-        "This combined feed already shows the backend messages that the later live socket transport will forward to connected clients.",
+        "This combined feed is relayed to authenticated Socket.IO clients by the live bridge; the UI labels every entry with its transport.",
       source: LIVE_DEMO_SOURCE,
       status:
         snapshot.transportMessages.length > 0
@@ -272,13 +272,15 @@ export async function getLiveDemoRuntime(): Promise<LiveDemoRuntimeResponse> {
     },
     websocket: {
       authMode: liveDemoRuntimeConfig?.auth?.jwt?.enabled ? "jwt" : "not configured",
-      note:
-        liveDemoRuntimeServices?.has("websocketManager")
-          ? "A websocket manager is registered in the runtime."
-          : "The custom createServer() bootstrap is already producing the backend feed, while the dedicated socket bridge is the next step.",
+      bridgeAttached: bridge.attached,
+      connectedClients: bridge.connectedClients,
+      note: bridge.attached
+        ? "Scheduler ticks and EventBus messages are relayed over the JWT-protected shared Socket.IO server."
+        : "runtime.getSocketServer() returned undefined; enable websocket.enabled to activate the bridge and keep the UI on its polling fallback.",
       path: liveDemoRuntimeConfig?.websocket?.path ?? "/socket.io",
-      status: liveDemoRuntimeServices?.has("websocketManager")
-        ? "Configured on the shared HTTP server"
+      rejectedHandshakes: bridge.rejectedHandshakes,
+      status: bridge.attached
+        ? `Socket bridge active · ${bridge.connectedClients} live client(s)`
         : "Socket bridge not bound yet"
     }
   };

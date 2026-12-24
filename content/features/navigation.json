@@ -52,7 +52,7 @@
       "id": "event-system",
       "title": "Event System",
       "summary": "Framework events, application events, and EventBus flows.",
-      "detail": "The EventBus page emits protected demo presets through the backend and writes the latest server-side message into the visible text field.",
+      "detail": "The EventBus page emits protected demo presets through the backend and delivers the latest server-side message into the visible text field over the live Socket.IO bridge.",
       "package": "Events",
       "status": "implemented"
     },
@@ -60,7 +60,7 @@
       "id": "scheduler",
       "title": "Scheduler",
       "summary": "Cron-driven background jobs inside the runtime.",
-      "detail": "The scheduler page now shows the live clock job, the latest runtime tick, and the recent scheduler feed collected from the backend.",
+      "detail": "The scheduler page now shows the live clock job, the latest runtime tick, and the recent scheduler feed collected from the Socket.IO bridge with a per-entry transport label.",
       "package": "Live demos",
       "status": "implemented"
     },
@@ -68,9 +68,9 @@
       "id": "websocket",
       "title": "WebSocket",
       "summary": "JWT-protected real-time transport on the shared server.",
-      "detail": "The WebSocket page prepares the later transport layer that forwards scheduler ticks and EventBus messages into the authenticated UI.",
+      "detail": "The WebSocket page relays scheduler ticks and EventBus messages over the JWT-protected Socket.IO bridge into the authenticated UI, with a visible transport label per feed entry.",
       "package": "Live demos",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "id": "metrics",
