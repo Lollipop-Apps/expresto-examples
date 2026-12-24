@@ -13,6 +13,8 @@ import eventDemoEmitterSnippet from "./server/event-demo-emitter.ts?raw";
 import flakyDemoJobSnippet from "./server/flaky-demo-job.ts?raw";
 import jwtResponseSnippet from "./server/jwt-response.ts?raw";
 import liveDemoSocketBridgeSnippet from "./server/live-demo-socket-bridge.ts?raw";
+import opsHealthContributorsSnippet from "./server/ops-health-contributors.ts?raw";
+import opsTraceHandlerSnippet from "./server/ops-trace-handler.ts?raw";
 import registryLifecycleSnippet from "./server/registry-lifecycle.ts?raw";
 import schedulerReliabilityConfigSnippet from "./server/scheduler-reliability-config.ts?raw";
 import schedulerReliabilityLibSnippet from "./server/scheduler-reliability-lib.ts?raw";
@@ -25,7 +27,9 @@ import websocketRateLimitConfigSnippet from "./server/websocket-rate-limit-confi
 import websocketTokenSourceSnippet from "./server/websocket-token-source-detection.ts?raw";
 import liveDemoSocketClientSnippet from "./web/live-demo-socket-client.ts?raw";
 import loadLiveDemoRuntimeSnippet from "./web/load-live-demo-runtime.ts?raw";
+import opsHealthEnvelopeClientSnippet from "./web/ops-health-envelope-client.ts?raw";
 import opsServicesClientSnippet from "./web/ops-services-client.ts?raw";
+import requestTraceClientSnippet from "./web/request-trace-client.ts?raw";
 import verifySessionSnippet from "./web/verify-session.ts?raw";
 import websocketFloodClientSnippet from "./web/websocket-flood-client.ts?raw";
 
@@ -337,6 +341,46 @@ const snippetRegistry = {
     language: "ts",
     sourceLabel: "Supporting contract",
     code: liveDemoMessageSnippet.trim()
+  },
+  "metrics.health-contributors": {
+    title: "Explicit HealthContributors",
+    description:
+      "Two named probes registered via addHealthContributor make /__health operable from the UI: fail flips readiness to 503, hang proves the per-contributor timeout (ADR-017) while liveness stays green.",
+    emphasis: "current",
+    filePath: "apps/server/src/lib/ops-console-demo.ts",
+    language: "ts",
+    sourceLabel: "Current implementation",
+    code: opsHealthContributorsSnippet.trim()
+  },
+  "metrics.trace-handler": {
+    title: "Request-Trace handler with DEBUG line",
+    description:
+      "The JWT-protected trace route reads the framework-resolved requestId and logs one DEBUG line - the exact line the /__loglevel roundtrip makes visible in the application log.",
+    emphasis: "current",
+    filePath: "apps/server/src/lib/ops-console-demo.ts",
+    language: "ts",
+    sourceLabel: "Current implementation",
+    code: opsTraceHandlerSnippet.trim()
+  },
+  "metrics.ops-envelope-client": {
+    title: "Ops reads as HTTP envelopes",
+    description:
+      "The cockpit returns status code plus body instead of throwing, so the readiness 503 and the fail-closed 401 (no Authorization header) are shown as first-class evidence.",
+    emphasis: "current",
+    filePath: "apps/web/src/lib/ops-console-runtime.ts",
+    language: "ts",
+    sourceLabel: "Current implementation",
+    code: opsHealthEnvelopeClientSnippet.trim()
+  },
+  "metrics.request-trace-client": {
+    title: "Request-id probe client",
+    description:
+      "The widget sends custom, unsafe, overlong or missing x-request-id variants and reads the sanitized echo back from the response header.",
+    emphasis: "current",
+    filePath: "apps/web/src/lib/ops-console-runtime.ts",
+    language: "ts",
+    sourceLabel: "Current implementation",
+    code: requestTraceClientSnippet.trim()
   }
 } satisfies Record<string, SharedSnippetDescriptor>;
 

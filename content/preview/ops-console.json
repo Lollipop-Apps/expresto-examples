@@ -1,0 +1,101 @@
+{
+  "demoNote": "Both entries are explicit HealthContributors (addHealthContributor), visible in /__health with source: contributor. fail flips readiness to 503; hang proves the per-contributor timeout (ADR-017). Liveness never fails with them.",
+  "health": {
+    "dependencies": {
+      "demoCache": { "checked": true, "detail": "9 entries", "ok": true, "source": "service", "status": "ready" },
+      "demoConfigStore": { "checked": true, "detail": "4 entries", "ok": true, "source": "service", "status": "ready" },
+      "demoPaymentGateway": { "detail": "simulated probe \u00b7 gateway reachable", "ok": true, "source": "contributor" },
+      "demoSearchIndex": { "checked": true, "detail": "9 entries", "ok": true, "source": "service", "status": "ready" },
+      "demoSlowProbe": { "detail": "simulated probe answered within budget", "ok": true, "source": "contributor" }
+    },
+    "liveness": { "alive": true },
+    "pid": 4242,
+    "readiness": { "failedDependencies": [], "ready": true },
+    "services": [
+      "featureCatalog",
+      "demoMessageBoard",
+      "liveDemoFeed",
+      "demoConfigStore",
+      "demoCache",
+      "demoSearchIndex",
+      "scheduler",
+      "routes",
+      "websocketManager"
+    ],
+    "status": "ok",
+    "uptime": 128.4
+  },
+  "unauthorized": {
+    "error": { "code": "UNAUTHORIZED", "message": "Missing or invalid token" },
+    "note": "Preview twin of the fail-closed ops policy: with ops.secure=jwt every ops route except /__metrics answers 401 without a bearer token."
+  },
+  "services": {
+    "services": [
+      { "kind": "plain", "name": "featureCatalog" },
+      { "kind": "plain", "name": "demoMessageBoard" },
+      { "kind": "plain", "name": "liveDemoFeed" },
+      {
+        "dependsOn": [],
+        "health": { "checked": true, "detail": "4 entries", "ok": true, "status": "ready" },
+        "kind": "lifecycle",
+        "name": "demoConfigStore",
+        "status": "ready"
+      },
+      {
+        "dependsOn": ["demoConfigStore"],
+        "health": { "checked": true, "detail": "9 entries", "ok": true, "status": "ready" },
+        "kind": "lifecycle",
+        "name": "demoCache",
+        "status": "ready"
+      },
+      {
+        "dependsOn": ["demoCache"],
+        "health": { "checked": true, "detail": "9 entries", "ok": true, "status": "ready" },
+        "kind": "lifecycle",
+        "name": "demoSearchIndex",
+        "status": "ready"
+      },
+      { "kind": "plain", "name": "scheduler" },
+      { "kind": "plain", "name": "routes" },
+      { "kind": "plain", "name": "websocketManager" }
+    ]
+  },
+  "routes": [
+    { "method": "post", "path": "/api/auth/login", "secure": "basic", "source": "auth.controller.ts" },
+    { "method": "get", "path": "/api/auth/session", "secure": "jwt", "source": "auth.controller.ts" },
+    { "method": "get", "path": "/api/demo/ops", "secure": "none", "source": "ops-demo.controller.ts" },
+    { "method": "post", "path": "/api/demo/ops/readiness", "secure": "jwt", "source": "ops-demo.controller.ts" },
+    { "method": "get", "path": "/api/demo/ops/trace", "secure": "jwt", "source": "ops-demo.controller.ts" },
+    { "method": "get", "path": "/api/__health", "secure": "jwt", "source": "ops-controller" },
+    { "method": "get", "path": "/api/__services", "secure": "jwt", "source": "ops-controller" },
+    { "method": "get", "path": "/api/__config", "secure": "jwt", "source": "ops-controller" },
+    { "method": "get", "path": "/api/__loglevel", "secure": "jwt", "source": "ops-controller" },
+    { "method": "put", "path": "/api/__loglevel", "secure": "jwt", "source": "ops-controller" },
+    { "method": "get", "path": "/api/__logs/:type", "secure": "jwt", "source": "ops-controller" }
+  ],
+  "config": {
+    "auth": {
+      "basic": { "enabled": true, "users": { "demo": "***" } },
+      "jwt": { "algorithm": "HS256", "enabled": true, "expiresIn": "1h", "secret": "***" }
+    },
+    "contextRoot": "/api",
+    "host": "127.0.0.1",
+    "log": { "access": "./logs/access.log", "application": "./logs/application.log", "level": "info" },
+    "metrics": { "enabled": true, "endpoint": "/__metrics" },
+    "ops": { "enabled": true, "secure": "jwt" },
+    "port": 3100
+  },
+  "loglevel": { "access": "INFO", "application": "INFO" },
+  "metrics": [
+    { "labels": "method=\"GET\",route=\"/api/demo/ops\",status=\"200\"", "name": "http_requests_total", "type": "counter", "value": "12" },
+    { "labels": "method=\"POST\",route=\"/api/demo/ops/readiness\",status=\"200\"", "name": "http_requests_total", "type": "counter", "value": "4" },
+    { "labels": "le=\"0.1\",method=\"GET\",route=\"/api/__health\"", "name": "http_request_duration_seconds_bucket", "type": "histogram", "value": "16" },
+    { "labels": "", "name": "http_errors_total", "type": "counter", "value": "2" },
+    { "labels": "", "name": "http_requests_in_flight", "type": "gauge", "value": "1" },
+    { "labels": "", "name": "process_cpu_seconds_total", "type": "counter", "value": "0.84" },
+    { "labels": "", "name": "process_resident_memory_bytes", "type": "gauge", "value": "78643200" },
+    { "labels": "", "name": "nodejs_eventloop_lag_seconds", "type": "gauge", "value": "0.0011" },
+    { "labels": "", "name": "services_registered_total", "type": "gauge", "value": "9" },
+    { "labels": "", "name": "routes_registered_total", "type": "gauge", "value": "23" }
+  ]
+}

@@ -140,3 +140,6 @@ vite.config.ts.timestamp-*
 
 # macOS
 .DS_Store
+
+# Runtime-generated startup artifacts (resolved config snapshot, EX5)
+.runtime/
