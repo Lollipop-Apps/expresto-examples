@@ -134,6 +134,15 @@ export function PluginSystemPage({ live, runtimeSnapshot, session }: FeaturePage
             label: "Lifecycle state",
             note: "trace below is recorded by the plugin itself at load, activation, and shutdown",
             value: lifecycle.activated === true ? "active" : "loading"
+          },
+          {
+            label: "Boot order",
+            note: `first-occurrence ledger captured at plugin boot (setup ${
+              lifecycle.boot.recordedAt.setup ?? "?"
+            }, INITIALIZE ${lifecycle.boot.recordedAt.initialize ?? "?"}, STARTUP ${
+              lifecycle.boot.recordedAt.startup ?? "?"
+            }); unlike the trace ring it never rotates out with witness traffic`,
+            value: lifecycle.boot.order.join(" → ")
           }
         ]}
         source={source}

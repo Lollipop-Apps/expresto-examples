@@ -9,7 +9,7 @@
       "ok": true,
       "checked": true,
       "status": "ready",
-      "detail": "witnessed 9 authorize decisions"
+      "detail": "witnessed 7 authorize decisions"
     },
     "demoConfigStore": {
       "ok": true,
@@ -31,7 +31,7 @@
     }
   },
   "lastRun": {
-    "at": "2026-12-24T17:01:54.777Z",
+    "at": "2026-12-24T17:25:43.316Z",
     "blockedServices": [],
     "mode": "healthy",
     "orderUsed": [

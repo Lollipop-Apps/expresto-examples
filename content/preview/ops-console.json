@@ -1,9 +1,9 @@
 {
   "config": {
-    "port": 3111,
+    "port": 3177,
     "host": "127.0.0.1",
     "contextRoot": "/api",
-    "controllersPath": "/Users/thomas.matzke.360/Projekte/privat/expresto-examples/apps/server/dist/controllers",
+    "controllersPath": "/Users/thomas.matzke.360/Projekte/privat/expresto-examples/.worktrees/t_a86509f2/apps/server/dist/controllers",
     "log": {
       "level": "info",
       "application": "./logs/application.log",
@@ -64,7 +64,7 @@
     "plugins": [
       {
         "name": "plugin-demo",
-        "module": "/Users/thomas.matzke.360/Projekte/privat/expresto-examples/apps/server/dist/plugins/plugin-demo.plugin.js",
+        "module": "/Users/thomas.matzke.360/Projekte/privat/expresto-examples/.worktrees/t_a86509f2/apps/server/dist/plugins/plugin-demo.plugin.js",
         "enabled": true,
         "options": {
           "relayEvent": "expresto-examples.plugin.authorize-witness",
@@ -79,12 +79,12 @@
         "clockDemo": {
           "enabled": true,
           "cron": "*/10 * * * * *",
-          "module": "/Users/thomas.matzke.360/Projekte/privat/expresto-examples/apps/server/dist/jobs/clockDemo.job.js"
+          "module": "/Users/thomas.matzke.360/Projekte/privat/expresto-examples/.worktrees/t_a86509f2/apps/server/dist/jobs/clockDemo.job.js"
         },
         "flakyDemo": {
           "enabled": true,
           "cron": "*/15 * * * * *",
-          "module": "/Users/thomas.matzke.360/Projekte/privat/expresto-examples/apps/server/dist/jobs/flakyDemo.job.js",
+          "module": "/Users/thomas.matzke.360/Projekte/privat/expresto-examples/.worktrees/t_a86509f2/apps/server/dist/jobs/flakyDemo.job.js",
           "timeout": 2000,
           "retry": 2,
           "backoff": {
@@ -96,12 +96,12 @@
         "slowDemo": {
           "enabled": true,
           "cron": "*/2 * * * * *",
-          "module": "/Users/thomas.matzke.360/Projekte/privat/expresto-examples/apps/server/dist/jobs/slowDemo.job.js"
+          "module": "/Users/thomas.matzke.360/Projekte/privat/expresto-examples/.worktrees/t_a86509f2/apps/server/dist/jobs/slowDemo.job.js"
         },
         "contextDemo": {
           "enabled": true,
           "cron": "*/10 * * * * *",
-          "module": "/Users/thomas.matzke.360/Projekte/privat/expresto-examples/apps/server/dist/jobs/contextDemo.job.js"
+          "module": "/Users/thomas.matzke.360/Projekte/privat/expresto-examples/.worktrees/t_a86509f2/apps/server/dist/jobs/contextDemo.job.js"
         }
       }
     }
@@ -109,8 +109,8 @@
   "demoNote": "Both entries are explicit HealthContributors (addHealthContributor), visible in /__health with source: contributor. fail flips readiness to 503; hang proves the per-contributor timeout (ADR-017). Liveness never fails with them.",
   "health": {
     "status": "ok",
-    "uptime": 1.766780833,
-    "pid": 20859,
+    "uptime": 35.877068958,
+    "pid": 30927,
     "services": [
       "pluginDemoWitness",
       "featureCatalog",
@@ -127,8 +127,8 @@
       "configured": false,
       "active": false,
       "role": "single",
-      "pid": 20859,
-      "primaryPid": 20859,
+      "pid": 30927,
+      "primaryPid": 30927,
       "workerCount": 30,
       "schedulerLeader": false
     },
@@ -145,7 +145,7 @@
         "source": "service",
         "status": "ready",
         "checked": true,
-        "detail": "witnessed 12 authorize decisions"
+        "detail": "witnessed 10 authorize decisions"
       },
       "demoConfigStore": {
         "ok": true,
@@ -189,37 +189,37 @@
       "labels": "",
       "name": "process_cpu_user_seconds_total",
       "type": "counter",
-      "value": "0.068407"
+      "value": "0.25935600000000003"
     },
     {
       "labels": "",
       "name": "process_cpu_system_seconds_total",
       "type": "counter",
-      "value": "0.007850000000000001"
+      "value": "0.052448999999999996"
     },
     {
       "labels": "",
       "name": "process_cpu_seconds_total",
       "type": "counter",
-      "value": "0.076257"
+      "value": "0.311805"
     },
     {
       "labels": "",
       "name": "process_start_time_seconds",
       "type": "gauge",
-      "value": "1798131715"
+      "value": "1798133143"
     },
     {
       "labels": "",
       "name": "process_resident_memory_bytes",
       "type": "gauge",
-      "value": "114016256"
+      "value": "133070848"
     },
     {
       "labels": "",
       "name": "nodejs_eventloop_lag_seconds",
       "type": "gauge",
-      "value": "0.00087625"
+      "value": "0.00102475"
     },
     {
       "labels": "",
@@ -270,12 +270,6 @@
       "value": "2"
     },
     {
-      "labels": "type=\"PipeWrap\"",
-      "name": "nodejs_active_resources",
-      "type": "gauge",
-      "value": "2"
-    },
-    {
       "labels": "type=\"TCPServerWrap\"",
       "name": "nodejs_active_resources",
       "type": "gauge",
@@ -303,13 +297,7 @@
       "labels": "",
       "name": "nodejs_active_resources_total",
       "type": "gauge",
-      "value": "20"
-    },
-    {
-      "labels": "type=\"Socket\"",
-      "name": "nodejs_active_handles",
-      "type": "gauge",
-      "value": "12"
+      "value": "18"
     },
     {
       "labels": "type=\"Server\"",
@@ -318,10 +306,16 @@
       "value": "1"
     },
     {
+      "labels": "type=\"Socket\"",
+      "name": "nodejs_active_handles",
+      "type": "gauge",
+      "value": "10"
+    },
+    {
       "labels": "",
       "name": "nodejs_active_handles_total",
       "type": "gauge",
-      "value": "13"
+      "value": "11"
     },
     {
       "labels": "type=\"FSReqCallback\"",
@@ -339,19 +333,19 @@
       "labels": "",
       "name": "nodejs_heap_size_total_bytes",
       "type": "gauge",
-      "value": "29245440"
+      "value": "23740416"
     },
     {
       "labels": "",
       "name": "nodejs_heap_size_used_bytes",
       "type": "gauge",
-      "value": "23735920"
+      "value": "20277944"
     },
     {
       "labels": "",
       "name": "nodejs_external_memory_bytes",
       "type": "gauge",
-      "value": "4960888"
+      "value": "5007359"
     },
     {
       "labels": "space=\"read_only\"",
@@ -363,13 +357,13 @@
       "labels": "space=\"new\"",
       "name": "nodejs_heap_space_size_total_bytes",
       "type": "gauge",
-      "value": "9437184"
+      "value": "3145728"
     },
     {
       "labels": "space=\"old\"",
       "name": "nodejs_heap_space_size_total_bytes",
       "type": "gauge",
-      "value": "14942208"
+      "value": "15728640"
     },
     {
       "labels": "space=\"code\"",
@@ -441,19 +435,19 @@
       "labels": "space=\"new\"",
       "name": "nodejs_heap_space_size_used_bytes",
       "type": "gauge",
-      "value": "5174752"
+      "value": "640616"
     },
     {
       "labels": "space=\"old\"",
       "name": "nodejs_heap_space_size_used_bytes",
       "type": "gauge",
-      "value": "14185928"
+      "value": "14981160"
     },
     {
       "labels": "space=\"code\"",
       "name": "nodejs_heap_space_size_used_bytes",
       "type": "gauge",
-      "value": "1454528"
+      "value": "1562656"
     },
     {
       "labels": "space=\"shared\"",
@@ -465,7 +459,7 @@
       "labels": "space=\"trusted\"",
       "name": "nodejs_heap_space_size_used_bytes",
       "type": "gauge",
-      "value": "2793616"
+      "value": "2966416"
     },
     {
       "labels": "space=\"shared_trusted\"",
@@ -519,19 +513,19 @@
       "labels": "space=\"new\"",
       "name": "nodejs_heap_space_size_available_bytes",
       "type": "gauge",
-      "value": "3213344"
+      "value": "1456408"
     },
     {
       "labels": "space=\"old\"",
       "name": "nodejs_heap_space_size_available_bytes",
       "type": "gauge",
-      "value": "737056"
+      "value": "725624"
     },
     {
       "labels": "space=\"code\"",
       "name": "nodejs_heap_space_size_available_bytes",
       "type": "gauge",
-      "value": "118144"
+      "value": "10016"
     },
     {
       "labels": "space=\"shared\"",
@@ -543,7 +537,7 @@
       "labels": "space=\"trusted\"",
       "name": "nodejs_heap_space_size_available_bytes",
       "type": "gauge",
-      "value": "351320"
+      "value": "178824"
     },
     {
       "labels": "space=\"shared_trusted\"",
@@ -555,7 +549,7 @@
       "labels": "space=\"new_large_object\"",
       "name": "nodejs_heap_space_size_available_bytes",
       "type": "gauge",
-      "value": "8388608"
+      "value": "2097152"
     },
     {
       "labels": "space=\"large_object\"",
@@ -597,55 +591,55 @@
       "labels": "le=\"0.001\",kind=\"incremental\"",
       "name": "nodejs_gc_duration_seconds_bucket",
       "type": "",
-      "value": "1"
+      "value": "3"
     },
     {
       "labels": "le=\"0.01\",kind=\"incremental\"",
       "name": "nodejs_gc_duration_seconds_bucket",
       "type": "",
-      "value": "1"
+      "value": "3"
     },
     {
       "labels": "le=\"0.1\",kind=\"incremental\"",
       "name": "nodejs_gc_duration_seconds_bucket",
       "type": "",
-      "value": "1"
+      "value": "3"
     },
     {
       "labels": "le=\"1\",kind=\"incremental\"",
       "name": "nodejs_gc_duration_seconds_bucket",
       "type": "",
-      "value": "1"
+      "value": "3"
     },
     {
       "labels": "le=\"2\",kind=\"incremental\"",
       "name": "nodejs_gc_duration_seconds_bucket",
       "type": "",
-      "value": "1"
+      "value": "3"
     },
     {
       "labels": "le=\"5\",kind=\"incremental\"",
       "name": "nodejs_gc_duration_seconds_bucket",
       "type": "",
-      "value": "1"
+      "value": "3"
     },
     {
       "labels": "le=\"+Inf\",kind=\"incremental\"",
       "name": "nodejs_gc_duration_seconds_bucket",
       "type": "",
-      "value": "1"
+      "value": "3"
     },
     {
       "labels": "kind=\"incremental\"",
       "name": "nodejs_gc_duration_seconds_sum",
       "type": "",
-      "value": "0.00009687501192092895"
+      "value": "0.000566707968711853"
     },
     {
       "labels": "kind=\"incremental\"",
       "name": "nodejs_gc_duration_seconds_count",
       "type": "",
-      "value": "1"
+      "value": "3"
     },
     {
       "labels": "le=\"0.001\",kind=\"major\"",
@@ -657,58 +651,112 @@
       "labels": "le=\"0.01\",kind=\"major\"",
       "name": "nodejs_gc_duration_seconds_bucket",
       "type": "",
-      "value": "1"
+      "value": "3"
     },
     {
       "labels": "le=\"0.1\",kind=\"major\"",
       "name": "nodejs_gc_duration_seconds_bucket",
       "type": "",
-      "value": "1"
+      "value": "3"
     },
     {
       "labels": "le=\"1\",kind=\"major\"",
       "name": "nodejs_gc_duration_seconds_bucket",
       "type": "",
-      "value": "1"
+      "value": "3"
     },
     {
       "labels": "le=\"2\",kind=\"major\"",
       "name": "nodejs_gc_duration_seconds_bucket",
       "type": "",
-      "value": "1"
+      "value": "3"
     },
     {
       "labels": "le=\"5\",kind=\"major\"",
       "name": "nodejs_gc_duration_seconds_bucket",
       "type": "",
-      "value": "1"
+      "value": "3"
     },
     {
       "labels": "le=\"+Inf\",kind=\"major\"",
       "name": "nodejs_gc_duration_seconds_bucket",
       "type": "",
-      "value": "1"
+      "value": "3"
     },
     {
       "labels": "kind=\"major\"",
       "name": "nodejs_gc_duration_seconds_sum",
       "type": "",
-      "value": "0.0012781250178813934"
+      "value": "0.006566458016633987"
     },
     {
       "labels": "kind=\"major\"",
       "name": "nodejs_gc_duration_seconds_count",
       "type": "",
-      "value": "1"
+      "value": "3"
     },
     {
-      "labels": "method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
-      "name": "http_requests_total",
-      "type": "counter",
+      "labels": "le=\"0.001\",kind=\"minor\"",
+      "name": "nodejs_gc_duration_seconds_bucket",
+      "type": "",
+      "value": "3"
+    },
+    {
+      "labels": "le=\"0.01\",kind=\"minor\"",
+      "name": "nodejs_gc_duration_seconds_bucket",
+      "type": "",
+      "value": "3"
+    },
+    {
+      "labels": "le=\"0.1\",kind=\"minor\"",
+      "name": "nodejs_gc_duration_seconds_bucket",
+      "type": "",
+      "value": "3"
+    },
+    {
+      "labels": "le=\"1\",kind=\"minor\"",
+      "name": "nodejs_gc_duration_seconds_bucket",
+      "type": "",
+      "value": "3"
+    },
+    {
+      "labels": "le=\"2\",kind=\"minor\"",
+      "name": "nodejs_gc_duration_seconds_bucket",
+      "type": "",
+      "value": "3"
+    },
+    {
+      "labels": "le=\"5\",kind=\"minor\"",
+      "name": "nodejs_gc_duration_seconds_bucket",
+      "type": "",
+      "value": "3"
+    },
+    {
+      "labels": "le=\"+Inf\",kind=\"minor\"",
+      "name": "nodejs_gc_duration_seconds_bucket",
+      "type": "",
+      "value": "3"
+    },
+    {
+      "labels": "kind=\"minor\"",
+      "name": "nodejs_gc_duration_seconds_sum",
+      "type": "",
+      "value": "0.0008603340089321137"
+    },
+    {
+      "labels": "kind=\"minor\"",
+      "name": "nodejs_gc_duration_seconds_count",
+      "type": "",
       "value": "3"
     },
     {
       "labels": "method=\"POST\",route=\"/api/auth/login\",status_code=\"200\"",
+      "name": "http_requests_total",
+      "type": "counter",
+      "value": "1"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
       "name": "http_requests_total",
       "type": "counter",
       "value": "1"
@@ -780,94 +828,10 @@
       "value": "1"
     },
     {
-      "labels": "le=\"0.005\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
-      "name": "http_request_duration_seconds_bucket",
-      "type": "",
-      "value": "3"
-    },
-    {
-      "labels": "le=\"0.01\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
-      "name": "http_request_duration_seconds_bucket",
-      "type": "",
-      "value": "3"
-    },
-    {
-      "labels": "le=\"0.025\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
-      "name": "http_request_duration_seconds_bucket",
-      "type": "",
-      "value": "3"
-    },
-    {
-      "labels": "le=\"0.05\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
-      "name": "http_request_duration_seconds_bucket",
-      "type": "",
-      "value": "3"
-    },
-    {
-      "labels": "le=\"0.1\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
-      "name": "http_request_duration_seconds_bucket",
-      "type": "",
-      "value": "3"
-    },
-    {
-      "labels": "le=\"0.25\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
-      "name": "http_request_duration_seconds_bucket",
-      "type": "",
-      "value": "3"
-    },
-    {
-      "labels": "le=\"0.5\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
-      "name": "http_request_duration_seconds_bucket",
-      "type": "",
-      "value": "3"
-    },
-    {
-      "labels": "le=\"1\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
-      "name": "http_request_duration_seconds_bucket",
-      "type": "",
-      "value": "3"
-    },
-    {
-      "labels": "le=\"2.5\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
-      "name": "http_request_duration_seconds_bucket",
-      "type": "",
-      "value": "3"
-    },
-    {
-      "labels": "le=\"5\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
-      "name": "http_request_duration_seconds_bucket",
-      "type": "",
-      "value": "3"
-    },
-    {
-      "labels": "le=\"10\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
-      "name": "http_request_duration_seconds_bucket",
-      "type": "",
-      "value": "3"
-    },
-    {
-      "labels": "le=\"+Inf\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
-      "name": "http_request_duration_seconds_bucket",
-      "type": "",
-      "value": "3"
-    },
-    {
-      "labels": "method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
-      "name": "http_request_duration_seconds_sum",
-      "type": "",
-      "value": "0.002723875"
-    },
-    {
-      "labels": "method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
-      "name": "http_request_duration_seconds_count",
-      "type": "",
-      "value": "3"
-    },
-    {
       "labels": "le=\"0.005\",method=\"POST\",route=\"/api/auth/login\",status_code=\"200\"",
       "name": "http_request_duration_seconds_bucket",
       "type": "",
-      "value": "1"
+      "value": "0"
     },
     {
       "labels": "le=\"0.01\",method=\"POST\",route=\"/api/auth/login\",status_code=\"200\"",
@@ -939,10 +903,94 @@
       "labels": "method=\"POST\",route=\"/api/auth/login\",status_code=\"200\"",
       "name": "http_request_duration_seconds_sum",
       "type": "",
-      "value": "0.002543542"
+      "value": "0.005673625"
     },
     {
       "labels": "method=\"POST\",route=\"/api/auth/login\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_count",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.005\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.01\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.025\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.05\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.1\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.25\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"0.5\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"1\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"2.5\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"5\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"10\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "le=\"+Inf\",method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_bucket",
+      "type": "",
+      "value": "1"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
+      "name": "http_request_duration_seconds_sum",
+      "type": "",
+      "value": "0.000836583"
+    },
+    {
+      "labels": "method=\"GET\",route=\"/api/system/health\",status_code=\"200\"",
       "name": "http_request_duration_seconds_count",
       "type": "",
       "value": "1"
@@ -1023,7 +1071,7 @@
       "labels": "method=\"GET\",route=\"/api/demo/core-features\",status_code=\"200\"",
       "name": "http_request_duration_seconds_sum",
       "type": "",
-      "value": "0.000300917"
+      "value": "0.000478416"
     },
     {
       "labels": "method=\"GET\",route=\"/api/demo/core-features\",status_code=\"200\"",
@@ -1107,7 +1155,7 @@
       "labels": "method=\"GET\",route=\"/__metrics\",status_code=\"200\"",
       "name": "http_request_duration_seconds_sum",
       "type": "",
-      "value": "0.001443875"
+      "value": "0.001709584"
     },
     {
       "labels": "method=\"GET\",route=\"/__metrics\",status_code=\"200\"",
@@ -1191,7 +1239,7 @@
       "labels": "method=\"GET\",route=\"/api/demo/live-demo\",status_code=\"200\"",
       "name": "http_request_duration_seconds_sum",
       "type": "",
-      "value": "0.0128605"
+      "value": "0.01643625"
     },
     {
       "labels": "method=\"GET\",route=\"/api/demo/live-demo\",status_code=\"200\"",
@@ -1275,7 +1323,7 @@
       "labels": "method=\"GET\",route=\"/api/demo/security\",status_code=\"200\"",
       "name": "http_request_duration_seconds_sum",
       "type": "",
-      "value": "0.000285959"
+      "value": "0.000541667"
     },
     {
       "labels": "method=\"GET\",route=\"/api/demo/security\",status_code=\"200\"",
@@ -1359,7 +1407,7 @@
       "labels": "method=\"GET\",route=\"/api/demo/registry\",status_code=\"200\"",
       "name": "http_request_duration_seconds_sum",
       "type": "",
-      "value": "0.000393209"
+      "value": "0.000523458"
     },
     {
       "labels": "method=\"GET\",route=\"/api/demo/registry\",status_code=\"200\"",
@@ -1443,7 +1491,7 @@
       "labels": "method=\"GET\",route=\"/api/__services\",status_code=\"200\"",
       "name": "http_request_duration_seconds_sum",
       "type": "",
-      "value": "0.000523708"
+      "value": "0.000638833"
     },
     {
       "labels": "method=\"GET\",route=\"/api/__services\",status_code=\"200\"",
@@ -1527,7 +1575,7 @@
       "labels": "method=\"GET\",route=\"/api/__health\",status_code=\"401\"",
       "name": "http_request_duration_seconds_sum",
       "type": "",
-      "value": "0.000414333"
+      "value": "0.000601541"
     },
     {
       "labels": "method=\"GET\",route=\"/api/__health\",status_code=\"401\"",
@@ -1611,7 +1659,7 @@
       "labels": "method=\"GET\",route=\"/api/__health\",status_code=\"200\"",
       "name": "http_request_duration_seconds_sum",
       "type": "",
-      "value": "0.001224959"
+      "value": "0.001806791"
     },
     {
       "labels": "method=\"GET\",route=\"/api/__health\",status_code=\"200\"",
@@ -1695,7 +1743,7 @@
       "labels": "method=\"GET\",route=\"/api/__routes\",status_code=\"200\"",
       "name": "http_request_duration_seconds_sum",
       "type": "",
-      "value": "0.000733709"
+      "value": "0.001234792"
     },
     {
       "labels": "method=\"GET\",route=\"/api/__routes\",status_code=\"200\"",
@@ -1779,7 +1827,7 @@
       "labels": "method=\"GET\",route=\"/api/__config\",status_code=\"200\"",
       "name": "http_request_duration_seconds_sum",
       "type": "",
-      "value": "0.00045275"
+      "value": "0.000858625"
     },
     {
       "labels": "method=\"GET\",route=\"/api/__config\",status_code=\"200\"",
@@ -1863,7 +1911,7 @@
       "labels": "method=\"GET\",route=\"/api/__loglevel\",status_code=\"200\"",
       "name": "http_request_duration_seconds_sum",
       "type": "",
-      "value": "0.000260167"
+      "value": "0.000383083"
     },
     {
       "labels": "method=\"GET\",route=\"/api/__loglevel\",status_code=\"200\"",
@@ -1878,13 +1926,13 @@
       "value": "1"
     },
     {
-      "labels": "route=\"/api/system/health\"",
+      "labels": "route=\"/api/auth/login\"",
       "name": "http_requests_in_flight",
       "type": "gauge",
       "value": "0"
     },
     {
-      "labels": "route=\"/api/auth/login\"",
+      "labels": "route=\"/api/system/health\"",
       "name": "http_requests_in_flight",
       "type": "gauge",
       "value": "0"
@@ -2158,7 +2206,7 @@
           "ok": true,
           "checked": true,
           "status": "ready",
-          "detail": "witnessed 10 authorize decisions"
+          "detail": "witnessed 8 authorize decisions"
         }
       },
       {
@@ -2231,7 +2279,7 @@
     "error": {
       "message": "Unauthorized"
     },
-    "requestId": "81282e15-b60c-480d-b2a1-a14f30ed92dc",
+    "requestId": "1c69f074-c656-4764-bd1c-5380314ee0ca",
     "note": "Recorded from the live server: the ops surface is fail-closed and answers 401 without the workspace JWT."
   }
 }

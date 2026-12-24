@@ -89,21 +89,33 @@ async function main() {
     `HTTP ${snapshotResponse.status} name=${snapshot.config?.name}`
   );
 
-  const trace = snapshot.lifecycle?.trace ?? [];
-  const stages = new Set(trace.map(entry => entry.stage));
-  const setupEntry = trace.find(entry => entry.stage === "setup");
-  const initializeEntry = trace.find(entry => entry.stage === "initialize");
-  const startupEntry = trace.find(entry => entry.stage === "startup");
+  // The boot ledger is captured at record time (first entry per stage, never
+  // truncated), NOT reconstructed from the 40-entry trace ring: authorize
+  // witness traffic from other lab requests rotates setup/INITIALIZE/STARTUP
+  // out of the ring, so a shared-server suite run must not read the order
+  // from lifecycle.trace (t_a86509f2). Reordering the setup registrations or
+  // the INITIALIZE/STARTUP hooks flips boot.order and FAILs here.
+  const bootOrder = snapshot.lifecycle?.boot?.order ?? [];
+  const bootTimes = snapshot.lifecycle?.boot?.recordedAt ?? {};
+  const position = stage => bootOrder.indexOf(stage);
+
   record(
     "A lifecycle trace shows setup -> INITIALIZE -> STARTUP in documented order",
-    Boolean(setupEntry && initializeEntry && startupEntry) &&
-      setupEntry.recordedAt <= initializeEntry.recordedAt,
-    `setup=${setupEntry?.recordedAt} initialize=${initializeEntry?.recordedAt} startup=${startupEntry?.recordedAt}`
+    ["initialize", "setup", "startup"].every(stage => position(stage) !== -1) &&
+      position("setup") < position("initialize") &&
+      position("initialize") < position("startup"),
+    `bootOrder=${bootOrder.join(">")} setup=${bootTimes.setup} initialize=${bootTimes.initialize} startup=${bootTimes.startup}`
   );
   record(
     "A plugin registered service + controller + subscription during setup",
-    ["controller", "service", "witness"].every(stage => stages.has(stage)),
-    `stages=${[...stages].join(",")}`
+    ["controller", "service", "witness"].every(
+      stage =>
+        position("setup") !== -1 &&
+        position("initialize") !== -1 &&
+        position("setup") < position(stage) &&
+        position(stage) < position("initialize")
+    ),
+    `bootOrder=${bootOrder.join(">")}`
   );
 
   // B. registry entry via the authenticated ops endpoint.

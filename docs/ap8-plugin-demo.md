@@ -23,6 +23,15 @@ each other at startup.
   Security page trace: the plugin relays lab-path decisions as
   `expresto-examples.plugin.authorize-witness`, and `security-demo.ts`
   records the relay on the still-open trace.
+- The snapshot exposes `lifecycle.boot`: a first-occurrence ledger of the
+  boot stages (`setup`, `service`, `controller`, `witness`, `initialize`,
+  `startup`) with timestamps. `lifecycle.trace` is the live feed only - its
+  40-entry ring rotates the boot entries out under authorize-witness traffic
+  on any busy server, so the documented load order is proven at record time
+  instead of being reconstructed from the ring (t_a86509f2). The Plugin
+  System page renders the ledger as its "Boot order" card, and check A of
+  `scripts/smoke-plugin-demo.mjs` reads it, which makes the smoke reliable in
+  a suite run against one shared server.
 - `apps/server/src/main.ts` rewrites plugin module paths to absolute paths in
   the resolved config snapshot (same rule as `controllersPath` and scheduler
   job modules) because local plugin paths resolve from the config file

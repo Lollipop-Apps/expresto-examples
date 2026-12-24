@@ -35,6 +35,22 @@ export type PluginWitnessEvent = {
   status?: number;
 };
 
+// Boot stages captured once each at plugin boot (first occurrence wins).
+// The ledger is never truncated, unlike the trace ring, so the documented
+// load order stays visible on long-running servers (t_a86509f2).
+export type PluginBootStage =
+  | "controller"
+  | "initialize"
+  | "service"
+  | "setup"
+  | "startup"
+  | "witness";
+
+export type PluginBootLedger = {
+  order: PluginBootStage[];
+  recordedAt: Partial<Record<PluginBootStage, string>>;
+};
+
 export type PluginSnapshot = {
   config: {
     decisionEvent: string;
@@ -48,6 +64,7 @@ export type PluginSnapshot = {
   };
   lifecycle: {
     activated: boolean;
+    boot: PluginBootLedger;
     captured: boolean;
     trace: PluginTraceEntry[];
     witness: { lastEvent: PluginWitnessEvent | null; observed: number };
