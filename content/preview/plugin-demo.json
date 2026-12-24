@@ -19,252 +19,156 @@
       {
         "detail": "observed allowed decision for GET /api/plugins-demo/",
         "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:01:36.899Z",
-        "stage": "witness"
-      },
-      {
-        "detail": "observed allowed decision for GET /api/__health",
-        "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:01:36.899Z",
-        "stage": "witness"
-      },
-      {
-        "detail": "observed denied decision for GET /api/__health",
-        "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:01:36.898Z",
-        "stage": "witness"
-      },
-      {
-        "detail": "observed allowed decision for GET /api/__services",
-        "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:01:36.896Z",
-        "stage": "witness"
-      },
-      {
-        "detail": "observed allowed decision for GET /api/demo/registry",
-        "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:01:36.895Z",
-        "stage": "witness"
-      },
-      {
-        "detail": "observed allowed decision for GET /api/demo/security",
-        "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:01:36.895Z",
-        "stage": "witness"
-      },
-      {
-        "detail": "observed allowed decision for GET /__metrics",
-        "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:01:36.892Z",
-        "stage": "witness"
-      },
-      {
-        "detail": "observed allowed decision for GET /api/demo/live-demo",
-        "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:01:36.891Z",
-        "stage": "witness"
-      },
-      {
-        "detail": "observed allowed decision for GET /api/demo/core-features",
-        "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:01:36.890Z",
-        "stage": "witness"
-      },
-      {
-        "detail": "observed allowed decision for GET /api/system/health",
-        "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:01:36.890Z",
-        "stage": "witness"
-      },
-      {
-        "detail": "observed allowed decision for POST /api/auth/login",
-        "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:01:36.886Z",
+        "recordedAt": "2026-12-24T17:01:56.453Z",
         "stage": "witness"
       },
       {
         "detail": "observed allowed decision for GET /api/__logs/application?lines=300",
         "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:01:26.234Z",
-        "stage": "witness"
-      },
-      {
-        "detail": "observed allowed decision for POST /api/auth/login",
-        "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:01:26.212Z",
-        "stage": "witness"
-      },
-      {
-        "detail": "observed allowed decision for GET /api/plugins-demo/",
-        "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:00:57.770Z",
-        "stage": "witness"
-      },
-      {
-        "detail": "observed allowed decision for GET /api/__logs/application?lines=300",
-        "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:00:57.770Z",
+        "recordedAt": "2026-12-24T17:01:56.453Z",
         "stage": "witness"
       },
       {
         "detail": "observed allowed decision for GET /__metrics",
         "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:00:57.769Z",
+        "recordedAt": "2026-12-24T17:01:56.452Z",
         "stage": "witness"
       },
       {
         "detail": "observed allowed decision for GET /api/__loglevel",
         "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:00:57.769Z",
+        "recordedAt": "2026-12-24T17:01:56.452Z",
         "stage": "witness"
       },
       {
         "detail": "observed allowed decision for GET /api/__config",
         "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:00:57.769Z",
+        "recordedAt": "2026-12-24T17:01:56.452Z",
         "stage": "witness"
       },
       {
         "detail": "observed allowed decision for GET /api/__routes",
         "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:00:57.769Z",
+        "recordedAt": "2026-12-24T17:01:56.451Z",
         "stage": "witness"
       },
       {
         "detail": "observed allowed decision for GET /api/__health",
         "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:00:57.768Z",
+        "recordedAt": "2026-12-24T17:01:56.451Z",
         "stage": "witness"
       },
       {
         "detail": "observed denied decision for GET /api/__health",
         "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:00:57.768Z",
+        "recordedAt": "2026-12-24T17:01:56.450Z",
         "stage": "witness"
       },
       {
         "detail": "observed allowed decision for GET /api/__services",
         "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:00:57.766Z",
+        "recordedAt": "2026-12-24T17:01:56.448Z",
         "stage": "witness"
       },
       {
         "detail": "observed allowed decision for GET /api/demo/registry",
         "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:00:57.765Z",
+        "recordedAt": "2026-12-24T17:01:56.447Z",
         "stage": "witness"
       },
       {
         "detail": "observed allowed decision for GET /api/demo/security",
         "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:00:57.764Z",
+        "recordedAt": "2026-12-24T17:01:56.446Z",
         "stage": "witness"
       },
       {
         "detail": "observed allowed decision for GET /__metrics",
         "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:00:57.761Z",
+        "recordedAt": "2026-12-24T17:01:56.442Z",
         "stage": "witness"
       },
       {
         "detail": "observed allowed decision for GET /api/demo/live-demo",
         "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:00:57.752Z",
+        "recordedAt": "2026-12-24T17:01:56.433Z",
         "stage": "witness"
       },
       {
         "detail": "observed allowed decision for GET /api/demo/core-features",
         "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:00:57.751Z",
+        "recordedAt": "2026-12-24T17:01:56.432Z",
         "stage": "witness"
       },
       {
         "detail": "observed allowed decision for GET /api/system/health",
         "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:00:57.750Z",
+        "recordedAt": "2026-12-24T17:01:56.431Z",
         "stage": "witness"
       },
       {
         "detail": "observed allowed decision for POST /api/auth/login",
         "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:00:57.746Z",
+        "recordedAt": "2026-12-24T17:01:56.426Z",
         "stage": "witness"
       },
       {
-        "detail": "observed allowed decision for GET /__metrics",
+        "detail": "observed allowed decision for GET /api/system/health",
         "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:00:57.604Z",
+        "recordedAt": "2026-12-24T17:01:56.306Z",
         "stage": "witness"
       },
       {
-        "detail": "observed allowed decision for GET /api/__services",
+        "detail": "observed allowed decision for GET /api/system/health",
         "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:00:57.602Z",
+        "recordedAt": "2026-12-24T17:01:56.298Z",
         "stage": "witness"
       },
       {
-        "detail": "observed allowed decision for GET /api/__config",
+        "detail": "LifecycleHook.STARTUP fired: plugin is active",
         "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:00:57.601Z",
+        "recordedAt": "2026-12-24T17:01:54.777Z",
+        "stage": "startup"
+      },
+      {
+        "detail": "LifecycleHook.INITIALIZE fired after plugin setup completed",
+        "plugin": "plugin-demo",
+        "recordedAt": "2026-12-24T17:01:54.777Z",
+        "stage": "initialize"
+      },
+      {
+        "detail": "subscribed to expresto-server.security.authorize",
+        "plugin": "plugin-demo",
+        "recordedAt": "2026-12-24T17:01:54.777Z",
         "stage": "witness"
       },
       {
-        "detail": "observed allowed decision for GET /api/__logs/application?lines=120",
+        "detail": "mounted GET /api/plugins-demo/ via ctx.registerController",
         "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:00:57.599Z",
-        "stage": "witness"
+        "recordedAt": "2026-12-24T17:01:54.777Z",
+        "stage": "controller"
       },
       {
-        "detail": "observed allowed decision for GET /api/demo/ops/trace",
+        "detail": "registered service 'pluginDemoWitness' via ctx.registerService",
         "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:00:57.597Z",
-        "stage": "witness"
+        "recordedAt": "2026-12-24T17:01:54.777Z",
+        "stage": "service"
       },
       {
-        "detail": "observed allowed decision for GET /api/demo/ops/trace",
+        "detail": "plugin setup ran during createServer(), before LifecycleHook.INITIALIZE",
         "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:00:57.596Z",
-        "stage": "witness"
-      },
-      {
-        "detail": "observed allowed decision for GET /api/demo/ops/trace",
-        "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:00:57.594Z",
-        "stage": "witness"
-      },
-      {
-        "detail": "observed allowed decision for GET /api/demo/ops/trace",
-        "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:00:57.592Z",
-        "stage": "witness"
-      },
-      {
-        "detail": "observed allowed decision for GET /api/__logs/application?lines=120",
-        "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:00:57.589Z",
-        "stage": "witness"
-      },
-      {
-        "detail": "observed allowed decision for GET /api/demo/ops/trace",
-        "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:00:56.385Z",
-        "stage": "witness"
-      },
-      {
-        "detail": "observed allowed decision for PUT /api/__loglevel",
-        "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T16:00:56.384Z",
-        "stage": "witness"
+        "recordedAt": "2026-12-24T17:01:54.777Z",
+        "stage": "setup"
       }
     ],
     "witness": {
       "lastEvent": {
         "method": "GET",
-        "observedAt": "2026-12-24T16:01:36.899Z",
+        "observedAt": "2026-12-24T17:01:56.453Z",
         "path": "/api/plugins-demo/",
         "result": "allowed"
       },
-      "observed": 62
+      "observed": 18
     }
   },
   "snapshotSource": "apps/server/src/plugins/plugin-demo.plugin.ts"

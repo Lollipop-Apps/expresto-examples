@@ -708,12 +708,12 @@ export const featurePageContent: Record<string, AuthoredFeaturePageContent> = {
   },
   "public-api": {
     eyebrow: "Reference",
-    intro: "The supported expresto-server package surface, versioned as of 1.4.0-beta.",
+    intro: "The supported expresto-server package surface, versioned as of 1.4.0.",
     description:
-      "The reference page groups every documented package-root export the way public-api.md does (bootstrap, hooks, events, services, plugins, errors, JWT, logging/request-context, config and authoring types), marks each name stable, runtime contract, artifact-only, or pending publish, and grounds every authoring pattern in a snippet from this repository's real implementation.",
+      "The reference page groups every documented package-root export the way public-api.md does (bootstrap, hooks, events, services, plugins, errors, JWT, logging/request-context, config and authoring types), marks each name stable, runtime contract, or artifact-only, and grounds every authoring pattern in a snippet from this repository's real implementation.",
     highlights: [
       "Every entry was cross-checked against the installed npm artifact's export list, not against memory: the doc rule is that anything not in the stable list is internal.",
-      "initConfig is shown honestly: public on framework main since the F2 fix, but not exported by the installed 1.4.0-beta artifact and not yet in the doc's stable list.",
+      "initConfig is shown honestly: exported by the installed 1.4.0 artifact since the F2 fix, but not yet named in the doc's stable list, so it carries no v1.x stability promise yet.",
       "What changed since 1.0.0-beta reads as release notes: WebSocket accessor (1.0.0-beta.1), plugins and clustering (1.1.0-beta line), scheduler reliability, registry lifecycle, security hooks, WebSocket rate limiting, and structured logging (1.4.0-beta).",
       "The ops endpoints and the plugin witness are documented by reference to the Metrics & Observability and Plugin System pages instead of being duplicated here.",
       "The page is fully static, so live and preview mode render the identical reference surface."
@@ -725,7 +725,7 @@ export const featurePageContent: Record<string, AuthoredFeaturePageContent> = {
         "Grouped export tables with per-entry status badges, a release-delta table since 1.0.0-beta, and three honest boundary cards (ops by reference, plugin surface by reference, the websocket-plus-cluster startup rejection).",
       bullets: [
         "Nine groups mirroring the public-api.md section order, each entry carrying its doc anchor",
-        "Stable versus runtime-contract versus artifact-only versus pending-publish marking per name",
+        "Stable versus runtime-contract versus artifact-only marking per name",
         "Authoring snippets for controller, scheduler job, lifecycle hook, registered service, and plugin - every file path resolves to a real file in apps/server/src/",
         "No fetches: the page renders identically in live and preview mode"
       ]
@@ -760,7 +760,7 @@ export const featurePageContent: Record<string, AuthoredFeaturePageContent> = {
       },
       {
         title: "Release history",
-        body: "releases.md carries the per-version feature sets behind the What-changed-since-1.0.0-beta table, including the 1.4.0-beta publish on 2026-12-24 that made Packages 5 and 6 installable.",
+        body: "releases.md carries the per-version feature sets behind the What-changed-since-1.0.0-beta table, including the 1.4.0-beta publish on 2026-12-23 that first made Packages 5 and 6 installable and its promotion to stable 1.4.0 on 2026-12-24.",
         ...docsReference("Release notes docs", "releases.md")
       },
       {

@@ -92,7 +92,7 @@
       "id": "public-api",
       "title": "Public API & Contracts",
       "summary": "Stable exports, types, and supported v1 contracts.",
-      "detail": "The reference page lists the documented expresto-server@1.4.0-beta export surface group by group with stable-versus-internal marking, shows what changed since 1.0.0-beta, and anchors each authoring pattern (controller, scheduler job, lifecycle hook, service, plugin) in a snippet from the real implementation.",
+      "detail": "The reference page lists the documented expresto-server@1.4.0 export surface group by group with stable-versus-internal marking, shows what changed since 1.0.0-beta, and anchors each authoring pattern (controller, scheduler job, lifecycle hook, service, plugin) in a snippet from the real implementation.",
       "package": "Reference",
       "status": "implemented"
     }

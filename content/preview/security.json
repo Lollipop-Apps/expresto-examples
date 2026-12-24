@@ -20,139 +20,13 @@
     "source": "apps/server/src/lib/security-demo.ts"
   },
   "counters": {
-    "allowed": 4,
+    "allowed": 1,
     "denied": 0,
-    "tracedRequests": 4
+    "tracedRequests": 1
   },
   "recentTraces": [
     {
-      "finishedAt": "2026-12-24T16:01:36.886Z",
-      "id": 4,
-      "method": "POST",
-      "mode": "basic",
-      "path": "/api/auth/login",
-      "result": "allowed",
-      "stages": [
-        {
-          "detail": "secured route, credentials not validated yet",
-          "recordedAt": "2026-12-24T16:01:36.886Z",
-          "stage": "beforeAuth"
-        },
-        {
-          "detail": "framework credential check passed",
-          "recordedAt": "2026-12-24T16:01:36.886Z",
-          "stage": "authenticate"
-        },
-        {
-          "detail": "identity demo",
-          "recordedAt": "2026-12-24T16:01:36.886Z",
-          "stage": "afterAuth"
-        },
-        {
-          "detail": "resource policy: allow",
-          "recordedAt": "2026-12-24T16:01:36.886Z",
-          "stage": "beforeAuthorize"
-        },
-        {
-          "detail": "pipeline passed, handing over to the controller",
-          "recordedAt": "2026-12-24T16:01:36.886Z",
-          "stage": "afterAuthorize"
-        },
-        {
-          "detail": "plugin 'plugin-demo' observed the allowed decision on expresto-server.security.authorize",
-          "recordedAt": "2026-12-24T16:01:36.886Z",
-          "stage": "pluginWitness"
-        }
-      ],
-      "startedAt": "2026-12-24T16:01:36.886Z",
-      "status": 200
-    },
-    {
-      "finishedAt": "2026-12-24T16:01:26.212Z",
-      "id": 3,
-      "method": "POST",
-      "mode": "basic",
-      "path": "/api/auth/login",
-      "result": "allowed",
-      "stages": [
-        {
-          "detail": "secured route, credentials not validated yet",
-          "recordedAt": "2026-12-24T16:01:26.212Z",
-          "stage": "beforeAuth"
-        },
-        {
-          "detail": "framework credential check passed",
-          "recordedAt": "2026-12-24T16:01:26.212Z",
-          "stage": "authenticate"
-        },
-        {
-          "detail": "identity demo",
-          "recordedAt": "2026-12-24T16:01:26.212Z",
-          "stage": "afterAuth"
-        },
-        {
-          "detail": "resource policy: allow",
-          "recordedAt": "2026-12-24T16:01:26.212Z",
-          "stage": "beforeAuthorize"
-        },
-        {
-          "detail": "pipeline passed, handing over to the controller",
-          "recordedAt": "2026-12-24T16:01:26.212Z",
-          "stage": "afterAuthorize"
-        },
-        {
-          "detail": "plugin 'plugin-demo' observed the allowed decision on expresto-server.security.authorize",
-          "recordedAt": "2026-12-24T16:01:26.212Z",
-          "stage": "pluginWitness"
-        }
-      ],
-      "startedAt": "2026-12-24T16:01:26.212Z",
-      "status": 200
-    },
-    {
-      "finishedAt": "2026-12-24T16:00:57.747Z",
-      "id": 2,
-      "method": "POST",
-      "mode": "basic",
-      "path": "/api/auth/login",
-      "result": "allowed",
-      "stages": [
-        {
-          "detail": "secured route, credentials not validated yet",
-          "recordedAt": "2026-12-24T16:00:57.746Z",
-          "stage": "beforeAuth"
-        },
-        {
-          "detail": "framework credential check passed",
-          "recordedAt": "2026-12-24T16:00:57.746Z",
-          "stage": "authenticate"
-        },
-        {
-          "detail": "identity demo",
-          "recordedAt": "2026-12-24T16:00:57.746Z",
-          "stage": "afterAuth"
-        },
-        {
-          "detail": "resource policy: allow",
-          "recordedAt": "2026-12-24T16:00:57.746Z",
-          "stage": "beforeAuthorize"
-        },
-        {
-          "detail": "pipeline passed, handing over to the controller",
-          "recordedAt": "2026-12-24T16:00:57.746Z",
-          "stage": "afterAuthorize"
-        },
-        {
-          "detail": "plugin 'plugin-demo' observed the allowed decision on expresto-server.security.authorize",
-          "recordedAt": "2026-12-24T16:00:57.747Z",
-          "stage": "pluginWitness"
-        }
-      ],
-      "startedAt": "2026-12-24T16:00:57.746Z",
-      "status": 200
-    },
-    {
-      "finishedAt": "2026-12-24T16:00:56.048Z",
+      "finishedAt": "2026-12-24T17:01:56.428Z",
       "id": 1,
       "method": "POST",
       "mode": "basic",
@@ -161,36 +35,36 @@
       "stages": [
         {
           "detail": "secured route, credentials not validated yet",
-          "recordedAt": "2026-12-24T16:00:56.046Z",
+          "recordedAt": "2026-12-24T17:01:56.426Z",
           "stage": "beforeAuth"
         },
         {
           "detail": "framework credential check passed",
-          "recordedAt": "2026-12-24T16:00:56.046Z",
+          "recordedAt": "2026-12-24T17:01:56.426Z",
           "stage": "authenticate"
         },
         {
           "detail": "identity demo",
-          "recordedAt": "2026-12-24T16:00:56.046Z",
+          "recordedAt": "2026-12-24T17:01:56.426Z",
           "stage": "afterAuth"
         },
         {
           "detail": "resource policy: allow",
-          "recordedAt": "2026-12-24T16:00:56.046Z",
+          "recordedAt": "2026-12-24T17:01:56.426Z",
           "stage": "beforeAuthorize"
         },
         {
           "detail": "pipeline passed, handing over to the controller",
-          "recordedAt": "2026-12-24T16:00:56.046Z",
+          "recordedAt": "2026-12-24T17:01:56.426Z",
           "stage": "afterAuthorize"
         },
         {
           "detail": "plugin 'plugin-demo' observed the allowed decision on expresto-server.security.authorize",
-          "recordedAt": "2026-12-24T16:00:56.047Z",
+          "recordedAt": "2026-12-24T17:01:56.426Z",
           "stage": "pluginWitness"
         }
       ],
-      "startedAt": "2026-12-24T16:00:56.046Z",
+      "startedAt": "2026-12-24T17:01:56.426Z",
       "status": 200
     }
   ]

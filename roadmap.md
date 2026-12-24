@@ -50,9 +50,10 @@ Not part of the first stable demo scope:
   covered by the documentation card with the real config snippet on the
   Plugin System page instead of an interactive multi-process demo)
 
-### Framework feature inventory (1.4.0-beta)
+### Framework feature inventory (1.4.0)
 
-The framework moved from `1.0.0-beta` to `1.4.0-beta`. The following supported
+The framework moved from `1.0.0-beta` to the first stable `1.4.0` (via the
+`1.4.0-beta` prerelease). The following supported
 features were added after `1.0.0-beta` and are now available to this example
 application:
 
@@ -154,7 +155,7 @@ Preview mode:
 | AP5 | implemented | shared content system for page copy, local snippets, copy actions, curated references, and preview demo data | `docs/ap5-content-system.md` |
 | AP6 | implemented | core pages for routing, security, hooks, services, and EventBus flows | `docs/ap6-core-pages.md` |
 | AP7 | implemented | live demos for scheduler, WebSocket, and observability: scheduler clock job, live-demo snapshot endpoint, backend feed, metrics preview, and the JWT-protected Socket.IO bridge relaying ticks and EventBus messages into the UI | `docs/ap7-live-demos.md` |
-| AP8 | implemented | public API and stable contracts as a reference page: grounded export surface as of 1.4.0-beta with stable-vs-internal marking, release deltas since 1.0.0-beta, and authoring snippets for controller, job, hook, service, and plugin | `docs/ap8-public-api.md` |
+| AP8 | implemented | public API and stable contracts as a reference page: grounded export surface as of 1.4.0 with stable-vs-internal marking, release deltas since 1.0.0-beta, and authoring snippets for controller, job, hook, service, and plugin | `docs/ap8-public-api.md` |
 | AP9 | implemented | smoke suite (32 checks, nine groups) against the live server, preview validation over `file://` and a static server, 375px mobile sweep, dark mode with WCAG-AA tokens, snippet-honesty gate, and final README/roadmap closeout | `docs/ap9-qa.md` |
 
 ### Next Focus
@@ -302,8 +303,9 @@ Working rules:
 
 Special case:
 
-- `expresto-server` is currently used as `1.4.0-beta` because that is the npm
-  `latest` tag for the target framework and no stable release exists yet
+- `expresto-server` is currently used as `1.4.0`, the first stable release and
+  the npm `latest` tag since 2026-12-24 (the `1.4.0-beta` prerelease preceded
+  it on 2026-12-23 and was superseded by the stable publish)
 
 ### Build Rule After Every Run
 
