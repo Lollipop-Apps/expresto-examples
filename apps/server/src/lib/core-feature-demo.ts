@@ -169,6 +169,30 @@ const routeCatalog: RouteEntry[] = [
     summary: "Demo resource the beforeAuthorize hook denies with 403 before the controller runs."
   },
   {
+    method: "GET",
+    path: "/api/plugins-demo/",
+    security: "public",
+    controller: "plugin:plugin-demo",
+    source: "apps/server/src/plugins/plugin-demo.plugin.ts",
+    summary: "Plugin-owned snapshot route mounted through ctx.registerController during plugin load."
+  },
+  {
+    method: "POST",
+    path: "/api/plugins-demo/scenarios/rollback",
+    security: "jwt",
+    controller: "plugin:plugin-demo",
+    source: "apps/server/src/plugins/plugin-demo.plugin.ts",
+    summary: "Runs the broken-plugin rollback scenario and returns its startup-rollback evidence."
+  },
+  {
+    method: "POST",
+    path: "/api/plugins-demo/scenarios/graceful",
+    security: "jwt",
+    controller: "plugin:plugin-demo",
+    source: "apps/server/src/plugins/plugin-demo.plugin.ts",
+    summary: "Runs the graceful-shutdown worker scenario proving live plugin deactivation."
+  },
+  {
     method: "POST",
     path: "/api/demo/events/:presetId",
     security: "jwt",

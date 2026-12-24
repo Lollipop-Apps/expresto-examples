@@ -83,8 +83,8 @@ The original shell rendered every feature demo inside one `renderFeatureDemo` if
 twelve positional arguments. That chain is gone. The workspace is now structured as follows.
 
 - `apps/web/src/features/pages/<page-id>/<Page>Page.tsx`: one component per feature page
-  (overview, bootstrap, controllers, security, lifecycle-hooks, service-registry, event-system,
-  scheduler, websocket, metrics, public-api, plus a generic fallback).
+  (overview, bootstrap, controllers, security, lifecycle-hooks, plugin-system, service-registry,
+  event-system, scheduler, websocket, metrics, public-api, plus a generic fallback).
 - `apps/web/src/features/pages/page-registry.ts`: maps `feature.id` to the page component and
   falls back to `GenericFeaturePage` for unknown ids.
 - `apps/web/src/features/shell/ProtectedShell.tsx`: only application chrome, navigation, the

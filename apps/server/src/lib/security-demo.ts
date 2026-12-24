@@ -29,7 +29,11 @@ export type SecurityPipelineStage =
   | "afterAuth"
   | "beforeAuthorize"
   | "security"
-  | "afterAuthorize";
+  | "afterAuthorize"
+  // Observer stage (EXPSTO-EXP): not part of the framework pipeline itself,
+  // but the visible reaction of the demo plugin's EventBus subscription to
+  // the closing expresto-server.security.authorize decision event.
+  | "pluginWitness";
 
 export type SecurityTraceStageEntry = {
   detail: string;
@@ -92,10 +96,14 @@ const PIPELINE_STAGES: SecurityPipelineStage[] = [
   "afterAuth",
   "beforeAuthorize",
   "security",
-  "afterAuthorize"
+  "afterAuthorize",
+  "pluginWitness"
 ];
 
 const DECISION_EVENT = "expresto-server.security.authorize";
+// Emitted by the demo plugin (apps/server/src/plugins/plugin-demo.plugin.ts)
+// for every lab-path decision it witnesses on the decision event.
+const PLUGIN_WITNESS_EVENT = "expresto-examples.plugin.authorize-witness";
 const FORBIDDEN_DEMO_PATH = "/api/demo/security/forbidden";
 const FORBIDDEN_DENY_MESSAGE = "security demo policy denies this resource";
 const MAX_TRACED_REQUESTS = 8;
@@ -297,6 +305,35 @@ export function bindSecurityDemoRuntime(config: AppConfig, eventBus: EventBus): 
   }
 
   eventBusBound = true;
+
+  // Plugin witness (EXPSTO-EXP): the demo plugin subscribed to the decision
+  // event during createServer() and relays every lab-path decision as a
+  // plugin event. Because its subscription predates this module's binding,
+  // the relay lands while the traced pipeline is still open, so the witness
+  // shows up as an extra stage on the very trace the decision closes.
+  eventBus.on<{
+    method?: string;
+    path?: string;
+    plugin?: string;
+    result?: string;
+  }>(PLUGIN_WITNESS_EVENT, payload => {
+    const path = payload.path ?? "";
+
+    if (!isLabPath(path)) {
+      return;
+    }
+
+    const key = `${(payload.method ?? "UNKNOWN").toUpperCase()} ${path}`;
+    const trace = openTraces.get(key)?.[0];
+
+    if (trace) {
+      trace.stages.push({
+        detail: `plugin '${payload.plugin ?? "plugin-demo"}' observed the ${payload.result ?? "allowed"} decision on ${DECISION_EVENT}`,
+        recordedAt: nowIso(),
+        stage: "pluginWitness"
+      });
+    }
+  });
 
   // The framework emits this event once per matched request as the final
   // authorization decision of the pipeline (see event-catalog.md).

@@ -1,0 +1,72 @@
+{
+  "config": {
+    "decisionEvent": "expresto-server.security.authorize",
+    "loadOrder": "plugins load in config order, before LifecycleHook.INITIALIZE",
+    "name": "plugin-demo",
+    "options": {
+      "relayEvent": "expresto-examples.plugin.authorize-witness",
+      "witnessScope": "every matched route; lab paths are relayed to the Security page"
+    },
+    "relayEvent": "expresto-examples.plugin.authorize-witness",
+    "route": "GET /api/plugins-demo/",
+    "serviceName": "pluginDemoWitness",
+    "source": "apps/server/src/plugins/plugin-demo.plugin.ts"
+  },
+  "lifecycle": {
+    "captured": true,
+    "trace": [
+      {
+        "detail": "observed allowed decision for GET /api/demo/security/permitted",
+        "plugin": "plugin-demo",
+        "recordedAt": "2026-12-24T00:04:00.000Z",
+        "stage": "witness"
+      },
+      {
+        "detail": "LifecycleHook.STARTUP fired: plugin is active",
+        "plugin": "plugin-demo",
+        "recordedAt": "2026-12-24T00:00:00.100Z",
+        "stage": "startup"
+      },
+      {
+        "detail": "LifecycleHook.INITIALIZE fired after plugin setup completed",
+        "plugin": "plugin-demo",
+        "recordedAt": "2026-12-24T00:00:00.090Z",
+        "stage": "initialize"
+      },
+      {
+        "detail": "subscribed to expresto-server.security.authorize",
+        "plugin": "plugin-demo",
+        "recordedAt": "2026-12-24T00:00:00.080Z",
+        "stage": "witness"
+      },
+      {
+        "detail": "mounted GET /api/plugins-demo/ via ctx.registerController",
+        "plugin": "plugin-demo",
+        "recordedAt": "2026-12-24T00:00:00.070Z",
+        "stage": "controller"
+      },
+      {
+        "detail": "registered service 'pluginDemoWitness' via ctx.registerService",
+        "plugin": "plugin-demo",
+        "recordedAt": "2026-12-24T00:00:00.060Z",
+        "stage": "service"
+      },
+      {
+        "detail": "plugin setup ran during createServer(), before LifecycleHook.INITIALIZE",
+        "plugin": "plugin-demo",
+        "recordedAt": "2026-12-24T00:00:00.050Z",
+        "stage": "setup"
+      }
+    ],
+    "witness": {
+      "lastEvent": {
+        "method": "GET",
+        "observedAt": "2026-12-24T00:04:00.000Z",
+        "path": "/api/demo/security/permitted",
+        "result": "allowed"
+      },
+      "observed": 4
+    }
+  },
+  "snapshotSource": "apps/server/src/plugins/plugin-demo.plugin.ts"
+}

@@ -5,6 +5,7 @@ import schedulerClockTickSnippet from "./contracts/scheduler-clock-tick.ts?raw";
 import authControllerLoginSnippet from "./server/auth-controller-login.ts?raw";
 import bootstrapMainSnippet from "./server/bootstrap-main.ts?raw";
 import clockDemoJobSnippet from "./server/clock-demo-job.ts?raw";
+import clusteringConfigSnippet from "./contracts/clustering-config.json?raw";
 import contextDemoJobSnippet from "./server/context-demo-job.ts?raw";
 import coreFeatureHooksSnippet from "./server/core-feature-hooks.ts?raw";
 import coreFeatureServicesSnippet from "./server/core-feature-services.ts?raw";
@@ -15,6 +16,9 @@ import jwtResponseSnippet from "./server/jwt-response.ts?raw";
 import liveDemoSocketBridgeSnippet from "./server/live-demo-socket-bridge.ts?raw";
 import opsHealthContributorsSnippet from "./server/ops-health-contributors.ts?raw";
 import opsTraceHandlerSnippet from "./server/ops-trace-handler.ts?raw";
+import pluginConfigBlockSnippet from "./server/plugin-config-block.ts?raw";
+import pluginDemoPluginSnippet from "./server/plugin-demo-plugin.ts?raw";
+import pluginRollbackScenarioSnippet from "./server/plugin-rollback-scenario.ts?raw";
 import registryLifecycleSnippet from "./server/registry-lifecycle.ts?raw";
 import schedulerReliabilityConfigSnippet from "./server/scheduler-reliability-config.ts?raw";
 import schedulerReliabilityLibSnippet from "./server/scheduler-reliability-lib.ts?raw";
@@ -29,6 +33,7 @@ import liveDemoSocketClientSnippet from "./web/live-demo-socket-client.ts?raw";
 import loadLiveDemoRuntimeSnippet from "./web/load-live-demo-runtime.ts?raw";
 import opsHealthEnvelopeClientSnippet from "./web/ops-health-envelope-client.ts?raw";
 import opsServicesClientSnippet from "./web/ops-services-client.ts?raw";
+import pluginScenarioClientSnippet from "./web/plugin-scenario-client.ts?raw";
 import requestTraceClientSnippet from "./web/request-trace-client.ts?raw";
 import verifySessionSnippet from "./web/verify-session.ts?raw";
 import websocketFloodClientSnippet from "./web/websocket-flood-client.ts?raw";
@@ -381,6 +386,56 @@ const snippetRegistry = {
     language: "ts",
     sourceLabel: "Current implementation",
     code: requestTraceClientSnippet.trim()
+  },
+  "plugins.config-block": {
+    title: "Plugin configuration in the live runtime",
+    description:
+      "The demo runtime's middleware.config.json plugins array: an ordered list of { name, module, enabled, options } entries; local module paths resolve from the config directory, and the loader finishes before LifecycleHook.INITIALIZE.",
+    emphasis: "current",
+    filePath: "apps/server/config/middleware.config.json",
+    language: "json",
+    sourceLabel: "Live runtime configuration",
+    code: pluginConfigBlockSnippet.trim()
+  },
+  "plugins.demo-plugin": {
+    title: "The real demo plugin",
+    description:
+      "Excerpt of the plugin the runtime actually loads: registerService, registerController, the expresto-server.security.authorize subscription, lifecycle hooks, and the returned rollback cleanup - the full documented plugin context surface.",
+    emphasis: "current",
+    filePath: "apps/server/src/plugins/plugin-demo.plugin.ts",
+    language: "ts",
+    sourceLabel: "Current implementation",
+    code: pluginDemoPluginSnippet.trim()
+  },
+  "plugins.rollback-scenario": {
+    title: "Rollback contract assertions",
+    description:
+      "The scenario runner boots a real createServer() with a deliberately broken second plugin and asserts the documented rollback contract against the live process: reverse-order cleanup, removed services and subscriptions, no activation, port never bound.",
+    emphasis: "current",
+    filePath: "apps/server/src/plugins/plugin-scenario-runner.ts",
+    language: "ts",
+    sourceLabel: "Current implementation",
+    code: pluginRollbackScenarioSnippet.trim()
+  },
+  "plugins.scenario-client": {
+    title: "Scenario trigger client",
+    description:
+      "The page buttons call the plugin's own JWT-protected scenario routes and render the child process evidence; preview mode returns a deterministic twin of the same evidence shape.",
+    emphasis: "current",
+    filePath: "apps/web/src/lib/plugin-demo-runtime.ts",
+    language: "ts",
+    sourceLabel: "Current implementation",
+    code: pluginScenarioClientSnippet.trim()
+  },
+  "contracts.clustering-config": {
+    title: "Documented cluster configuration",
+    description:
+      "The cluster block from the framework's clustering.md: enabled, workers, respawn, maxRestarts, workerShutdownTimeoutMs - activated through the packaged CLI bootstrap, never through createServer() itself. Kept out of this demo's runtime config on purpose (see the clustering boundary card).",
+    emphasis: "variant",
+    filePath: "content/snippets/contracts/clustering-config.json",
+    language: "json",
+    sourceLabel: "Documented variant (framework docs)",
+    code: clusteringConfigSnippet.trim()
   }
 } satisfies Record<string, SharedSnippetDescriptor>;
 

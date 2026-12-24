@@ -41,6 +41,14 @@
       "status": "implemented"
     },
     {
+      "id": "plugin-system",
+      "title": "Plugin System",
+      "summary": "A real in-process plugin, its live lifecycle, and the rollback contract.",
+      "detail": "The demo runtime loads a genuine plugin through the plugins config before LifecycleHook.INITIALIZE; this page shows its service, route, and authorize witness live, runs the broken-plugin rollback and graceful-shutdown scenarios against real child processes, and documents the clustering boundary as a config card.",
+      "package": "Runtime",
+      "status": "implemented"
+    },
+    {
       "id": "service-registry",
       "title": "Service Registry",
       "summary": "Shared infrastructure services and lifecycle management.",

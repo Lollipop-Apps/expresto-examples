@@ -410,11 +410,25 @@ async function runLiveChecks() {
     fail("Trace proof missing: no denied trace for /api/demo/security/forbidden.");
   }
 
-  const forbiddenLastStage = forbiddenTrace.stages[forbiddenTrace.stages.length - 1]?.stage;
+  // The blocking rule is that the pipeline stops AT beforeAuthorize: no
+  // afterAuthorize stage may exist. pluginWitness is a trailing observer
+  // stage recorded by the demo plugin's decision-event subscription (it
+  // fires after the decision closes the pipeline), so it is excluded from
+  // the "denied at which stage" assertion.
+  const forbiddenPipelineStages = forbiddenTrace.stages
+    .map(entry => entry.stage)
+    .filter(stage => stage !== "pluginWitness");
+  const forbiddenLastStage = forbiddenPipelineStages[forbiddenPipelineStages.length - 1];
 
   if (forbiddenTrace.status !== 403 || forbiddenLastStage !== "beforeAuthorize") {
     fail(
       `Forbidden trace expected status 403 ending at beforeAuthorize, got status=${forbiddenTrace.status} lastStage=${forbiddenLastStage}.`
+    );
+  }
+
+  if (!forbiddenTrace.stages.some(entry => entry.stage === "pluginWitness")) {
+    fail(
+      `Forbidden trace is missing the pluginWitness observer stage recorded by the demo plugin subscription. Stages: ${forbiddenTrace.stages.map(entry => entry.stage).join(",")}`
     );
   }
 

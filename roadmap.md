@@ -34,6 +34,7 @@ Confirmed v1 topics from `expresto-server`:
 - routing and route security
 - HTTP Basic Auth and JWT
 - lifecycle hooks
+- plugin system (real in-process plugin loaded through `plugins` config, live lifecycle, rollback and graceful-shutdown scenarios)
 - service registry
 - EventBus / event system
 - scheduler
@@ -43,8 +44,11 @@ Confirmed v1 topics from `expresto-server`:
 
 Not part of the first stable demo scope:
 
-- clustering
-- plugin system
+- clustering (stays excluded by design: `websocket.enabled` and `cluster.enabled`
+  exclude each other at startup, and `createServer()` never forks workers on its
+  own; the demo runtime is single-process with WebSockets, so clustering is
+  covered by the documentation card with the real config snippet on the
+  Plugin System page instead of an interactive multi-process demo)
 
 ### Framework feature inventory (1.4.0-beta)
 
