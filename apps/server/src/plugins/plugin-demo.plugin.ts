@@ -17,6 +17,7 @@ import {
   nowIso,
   recordPluginDemoTrace,
   recordPluginDemoWitness,
+  setPluginDemoActivated,
   type PluginDemoWitnessEvent
 } from "./plugin-demo-internals.js";
 
@@ -168,7 +169,11 @@ const pluginDemo: ExprestoPlugin = async (ctx: ExprestoPluginContext) => {
   capturePluginDemoContext({ eventBus: ctx.eventBus, servicesAccess: ctx.services });
 
   // 1. Service: registered through the plugin context so startup rollback can
-  //    shut it down and remove it deterministically.
+  //    shut it down and remove it deterministically. The plugin context
+  //    exposes services read-only by design (PluginServiceAccess: get/has/
+  //    list), so a plugin never transitions its own service status; the demo
+  //    app marks this service 'ready' through a LifecycleHook.STARTUP hook
+  //    in apps/server/src/main.ts (registry-owner rule, see AP9 QA notes).
   ctx.registerService(SERVICE_NAME, {
     health: async () => ({
       detail: `witnessed ${getPluginDemoInternals().witness.observed} authorize decisions`,
@@ -209,6 +214,7 @@ const pluginDemo: ExprestoPlugin = async (ctx: ExprestoPluginContext) => {
               source: SOURCE_FILE
             },
             lifecycle: {
+              activated: internals.activated,
               captured: internals.captured,
               trace: internals.trace,
               witness: internals.witness
@@ -286,10 +292,12 @@ const pluginDemo: ExprestoPlugin = async (ctx: ExprestoPluginContext) => {
     recordPluginDemoTrace(ctx.name, "initialize", "LifecycleHook.INITIALIZE fired after plugin setup completed");
   });
   ctx.hooks.on(LifecycleHook.STARTUP, async () => {
+    setPluginDemoActivated(true);
     recordPluginDemoTrace(ctx.name, "startup", "LifecycleHook.STARTUP fired: plugin is active");
     ctx.logger.app.info(`plugin '${ctx.name}' is active`);
   });
   ctx.hooks.on(LifecycleHook.SHUTDOWN, async () => {
+    setPluginDemoActivated(false);
     recordPluginDemoTrace(ctx.name, "shutdown", "LifecycleHook.SHUTDOWN fired: plugin is deactivating");
   });
 

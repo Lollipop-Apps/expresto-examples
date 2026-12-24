@@ -1,3 +1,4 @@
+import { isPreviewMode } from "./preview-mode";
 import previewSnapshot from "../../../../content/preview/bootstrap.json";
 
 export type RuntimeSnapshot = {
@@ -40,10 +41,6 @@ export const runtimeFeatureCards = [
     title: "Static Preview Build"
   }
 ] as const;
-
-function isPreviewMode(): boolean {
-  return window.location.protocol === "file:";
-}
 
 export async function loadRuntimeSnapshot(): Promise<RuntimeSnapshot> {
   if (isPreviewMode()) {

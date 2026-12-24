@@ -3,13 +3,13 @@
     {
       "name": "pluginDemoWitness",
       "kind": "lifecycle",
-      "status": "starting",
+      "status": "ready",
       "dependsOn": [],
       "health": {
         "ok": true,
         "checked": true,
-        "status": "starting",
-        "detail": "witnessed 9 authorize decisions"
+        "status": "ready",
+        "detail": "witnessed 26 authorize decisions"
       }
     },
     {

@@ -656,7 +656,7 @@ export const featurePageContent: Record<string, AuthoredFeaturePageContent> = {
       summary:
         "Scheduler ticks and EventBus presets reach this feed in real time over the JWT-protected shared Socket.IO server; the flood button demonstrates the message-scope limit with the configured disconnect action.",
       bullets: [
-        "Connection state indicator with reconnect on token refresh",
+        "Connection state indicator with reconnect after a new login or token change",
         "Flood button crosses maxMessagesPerSocket and shows the ratelimited event plus the server-side disconnect",
         "Handshake token source reported from the real last connection",
         "Missing or invalid tokens fail the handshake (missing_token / invalid_token), counted per stage"

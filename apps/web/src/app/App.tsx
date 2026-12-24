@@ -3,6 +3,7 @@ import { type FormEvent, useEffect, useState } from "react";
 import { LoginScreen } from "../features/auth/LoginScreen";
 import { ProtectedShell } from "../features/shell/ProtectedShell";
 import { APP_TITLE, resolveFeatureFromHash, updateFeatureHash } from "../lib/app-config";
+import { isPreviewMode } from "../lib/preview-mode";
 import { type RuntimeSnapshot, loadRuntimeSnapshot } from "../lib/runtime-snapshot";
 import {
   clearStoredToken,
@@ -35,6 +36,20 @@ export function App() {
   useEffect(() => {
     document.title = APP_TITLE;
   }, []);
+
+  // Anchor links (for example the overview cards) navigate through the hash.
+  useEffect(() => {
+    const onHashChange = () => {
+      const featureId = resolveFeatureFromHash(session?.features ?? []);
+
+      if (featureId) {
+        setSelectedFeatureId(featureId);
+      }
+    };
+
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, [session]);
 
   useEffect(() => {
     let cancelled = false;
@@ -113,7 +128,9 @@ export function App() {
   }, [authState, selectedFeatureId, session]);
 
   const modeLabel =
-    runtimeSnapshot?.mode === "preview" ? "Repository Preview" : "Live expresto-server Runtime";
+    runtimeSnapshot?.mode === "preview" || isPreviewMode()
+      ? "Repository Preview"
+      : "Live expresto-server Runtime";
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

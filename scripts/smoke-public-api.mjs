@@ -68,7 +68,7 @@ await build({
   target: "node20"
 });
 
-const { renderPublicApiSurface } = await import(pathToFileURL(outfile).href);
+const { renderPublicApiSurface, publicApiGroups } = await import(pathToFileURL(outfile).href);
 const rendered = renderPublicApiSurface();
 
 const surfaceMarkers = [
@@ -76,11 +76,7 @@ const surfaceMarkers = [
   // SSR splits adjacent JSX text with comment separators, so check the parts.
   "expresto-server@",
   "1.4.0-beta",
-  "createServer",
-  "runtime.getSocketServer()",
-  "initConfig",
-  "pending publish",
-  "artifact-only",
+  "names stable",
   "What changed since 1.0.0-beta",
   "provider_error leader-lock handling",
   "websocket.enabled is not supported with cluster.enabled"
@@ -89,6 +85,44 @@ const surfaceMarkers = [
 for (const marker of surfaceMarkers) {
   check(`page renders: ${marker}`, rendered.demo.includes(marker));
 }
+
+// EX6R N2: per-entry markup assertions instead of representative-line
+// substrings. Renaming an export (initConfig -> initConfigTAMPERED) or
+// flipping a badge class without a data change must fail the gate, so every
+// entry is pinned as `<code>name</code> <badge> <kind>` in the rendered HTML.
+const STATUS_BADGE = {
+  contract: { className: "feature-badge feature-badge--muted", label: "runtime contract" },
+  pending: { className: "feature-badge feature-badge--danger", label: "pending publish" },
+  stable: { className: "feature-badge", label: "stable" },
+  undocumented: { className: "feature-badge feature-badge--muted", label: "artifact-only" }
+};
+
+const escapeRe = value => value.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
+const markupDrift = [];
+let pinnedEntries = 0;
+
+for (const group of publicApiGroups) {
+  for (const entry of group.entries) {
+    const badge = STATUS_BADGE[entry.status];
+    const expected = new RegExp(
+      `<code>${escapeRe(entry.name)}</code>(?:<!-- -->|\\s)*` +
+        `<span class="${escapeRe(badge.className)}">${escapeRe(badge.label)}</span>(?:<!-- -->|\\s)*` +
+        `<span class="feature-badge feature-badge--muted">${escapeRe(entry.kind)}</span>`
+    );
+
+    pinnedEntries += 1;
+
+    if (!expected.test(rendered.demo)) {
+      markupDrift.push(`${group.title}/${entry.name} (${entry.status})`);
+    }
+  }
+}
+
+check(
+  "every surface entry pinned in markup (name+badge+kind, EX6R N2)",
+  markupDrift.length === 0 && pinnedEntries > 60,
+  `${pinnedEntries - markupDrift.length}/${pinnedEntries} pinned${markupDrift.length ? `; drift: ${markupDrift.slice(0, 4).join(", ")}` : ""}`
+);
 
 check(
   "page renders every export group",

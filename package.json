@@ -18,6 +18,7 @@
     "capture:preview": "node ./scripts/capture-preview.mjs",
     "check:preview-parity": "node ./scripts/check-preview-parity.mjs",
     "check:structure": "node ./scripts/check-structure.mjs && node ./scripts/check-preview-parity.mjs",
+    "smoke": "node ./scripts/smoke.mjs",
     "dev:server": "npm run dev --workspace @expresto-examples/server",
     "dev:web": "npm run dev --workspace @expresto-examples/web",
     "start": "npm run start --workspace @expresto-examples/server"

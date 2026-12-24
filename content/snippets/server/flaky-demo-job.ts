@@ -1,6 +1,3 @@
-// apps/server/src/jobs/flakyDemo.job.ts - reliability demo job.
-// The UI arms the next run through the protected demo endpoint; the
-// scheduler then drives timeout, retry, and exponential backoff on its own.
 const flakyDemoJob: SchedulerModule = {
   id: "flakyDemo",
   async run(ctx, options) {

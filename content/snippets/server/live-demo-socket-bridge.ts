@@ -1,9 +1,3 @@
-// Excerpt of apps/server/src/lib/live-demo-socket-bridge.ts (EX4 state):
-// handshake-error counting is restricted to stage "handshake", rate-limit
-// policy events are relayed into the UI feed, the reliability feed rides as
-// a pre-shaped payload, and every EventBus listener is detached again on the
-// SHUTDOWN lifecycle hook. All handler bodies are the real inline forms from
-// the implementation (no invented helper names).
 export function attachLiveDemoSocketBridge(runtime: ExprestoRuntime, eventBus: EventBus): void {
   if (bridgeState.attached) {
     return;
@@ -31,6 +25,12 @@ export function attachLiveDemoSocketBridge(runtime: ExprestoRuntime, eventBus: E
       socket.handshake as BridgeSocketHandshake
     );
 
+    runtime.logger.app.info("Live demo socket client connected", {
+      socketId: socket.id,
+      source: BRIDGE_SOURCE,
+      tokenSource: bridgeState.lastTokenSource
+    });
+
     socket.on("disconnecting", () => {
       bridgeState.connectedClients = Math.max(0, bridgeState.connectedClients - 1);
     });
@@ -41,28 +41,46 @@ export function attachLiveDemoSocketBridge(runtime: ExprestoRuntime, eventBus: E
     io.off("connection", onConnection);
   });
 
-  // Rejected-handshake counting is restricted to stage "handshake";
-  // runtime-stage errors are real faults but never rejected handshakes.
+  // Surface documented handshake rejections (missing_token, invalid_token)
+  // with their reason so operators and the smoke test can verify them.
+  // Rejected-handshake counting is deliberately restricted to stage
+  // "handshake": runtime-stage errors (rate_limit_error, jwt_not_configured)
+  // are real faults but never a rejected client handshake.
   const onWebsocketError = (payload: WebsocketErrorPayload) => {
     const stage = payload.stage ?? "handshake";
 
     if (stage === "handshake") {
       bridgeState.rejectedHandshakes += 1;
+
+      runtime.logger.app.warn("Live demo socket handshake rejected", {
+        reason: payload.reason ?? "unknown",
+        requestId: payload.requestId,
+        source: BRIDGE_SOURCE,
+        stage
+      });
+
+      return;
     }
+
+    runtime.logger.app.warn("Live demo socket runtime error (not a rejected handshake)", {
+      reason: payload.reason ?? "unknown",
+      requestId: payload.requestId,
+      source: BRIDGE_SOURCE,
+      stage
+    });
   };
 
-  unsubscribers.push(
-    eventBus.on<WebsocketErrorPayload>("expresto-server.websocket.error", onWebsocketError)
-  );
+  unsubscribers.push(eventBus.on<WebsocketErrorPayload>("expresto-server.websocket.error", onWebsocketError));
 
-  // Rate-limit policy rejections emit only expresto-server.websocket.ratelimited,
-  // so the bridge builds the feed entry inline and relays it into the UI feed.
+  // Rate-limit policy rejections only emit this event (no websocket.error),
+  // so relay it to the UI feed and keep the last entries in bridge state.
   const onRateLimited = (payload: RateLimitedPayload) => {
+    const recordedAt = payload.ts ?? nowIso();
     const entry: RateLimitedFeedEntry = {
       action: payload.action ?? "unknown",
       count: payload.count ?? 0,
       limit: payload.limit ?? 0,
-      recordedAt: payload.ts ?? nowIso(),
+      recordedAt,
       scope: payload.scope ?? "message",
       summary: `rate-limit · scope=${payload.scope ?? "message"} · action=${payload.action ?? "unknown"} · ${payload.count ?? 0}/${payload.limit ?? 0} messages per ${payload.windowMs ?? 0}ms`,
       windowMs: payload.windowMs ?? 0
@@ -71,6 +89,15 @@ export function attachLiveDemoSocketBridge(runtime: ExprestoRuntime, eventBus: E
     bridgeState.rateLimitedEvents += 1;
     bridgeState.recentRateLimits.unshift(entry);
     bridgeState.recentRateLimits.splice(MAX_RATE_LIMIT_ENTRIES);
+
+    runtime.logger.app.warn("Live demo socket rate limited", {
+      action: entry.action,
+      count: entry.count,
+      limit: entry.limit,
+      requestId: payload.requestId,
+      scope: entry.scope,
+      source: BRIDGE_SOURCE
+    });
 
     io.emit(
       LIVE_SOCKET_RATE_LIMITED_EVENT,
@@ -124,8 +151,9 @@ export function attachLiveDemoSocketBridge(runtime: ExprestoRuntime, eventBus: E
     })
   );
 
-  // Scheduler reliability feed (EX4): the scheduler-demo lib already shaped
-  // the payload; the bridge only transports it to every connected client.
+  // Scheduler reliability feed (EX4): every recorded scheduler.job.* and
+  // services.status.changed entry is pushed as-is. The scheduler-demo lib
+  // already shaped the payload; the bridge only transports it.
   unsubscribers.push(
     eventBus.on<StandardEventPayload<Record<string, unknown>>>(RELIABILITY_RELAY_EVENT, payload => {
       io.emit(LIVE_SOCKET_RELIABILITY_EVENT, payload);
@@ -137,22 +165,3 @@ export function attachLiveDemoSocketBridge(runtime: ExprestoRuntime, eventBus: E
     for (const unsubscribe of unsubscribers.splice(0)) {
       unsubscribe();
     }
-
-    detachBridge = null;
-    bridgeState.attached = false;
-  };
-
-  // The EventBus listeners must not stay attached across a graceful
-  // shutdown: cleanup runs on the documented SHUTDOWN lifecycle hook.
-  if (!shutdownCleanupRegistered) {
-    shutdownCleanupRegistered = true;
-
-    hookManager.on(LifecycleHook.SHUTDOWN, async () => {
-      if (!detachBridge) {
-        return;
-      }
-
-      detachBridge();
-    });
-  }
-}

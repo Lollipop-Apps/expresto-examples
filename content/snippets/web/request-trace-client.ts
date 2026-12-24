@@ -1,20 +1,15 @@
-// apps/web/src/lib/ops-console-runtime.ts - request-id probe.
-// Sends GET /api/demo/ops/trace with the chosen x-request-id variant
-// (custom / unsafe characters / overlong / missing) and reads the echoed
-// response header back. The echo is the framework's sanitized value:
-// allowlist A-Za-z0-9._~:@/+=-, 200-character cap, UUID fallback when
-// nothing usable remains - so the widget can show raw versus effective id.
 export async function probeRequestId(token: string, mode: OpsTraceMode, customValue: string): Promise<OpsTraceProbe> {
   const sentId = resolvePreviewTraceId(mode, customValue);
   const ts = new Date().toISOString();
 
   if (isPreviewMode()) {
-    const echoedId = sentId ?? "preview-generated-uuid";
+    const echoedId = sentId ?? generatePreviewUuid();
     const probe: OpsTraceProbe = {
       echoedId,
       mode,
       requestIdFromHandler: echoedId,
       sentId,
+      simulated: true,
       status: 200,
       ts
     };

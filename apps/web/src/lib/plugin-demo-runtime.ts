@@ -1,3 +1,4 @@
+import { isPreviewMode } from "./preview-mode";
 import previewPluginRuntime from "../../../../content/preview/plugin-demo.json";
 
 // Plugin System page data flow (EXPSTO-EXP).
@@ -46,6 +47,7 @@ export type PluginSnapshot = {
     source: string;
   };
   lifecycle: {
+    activated: boolean;
     captured: boolean;
     trace: PluginTraceEntry[];
     witness: { lastEvent: PluginWitnessEvent | null; observed: number };
@@ -82,10 +84,6 @@ export type PluginScenarioResult = {
 };
 
 let previewState = structuredClone(previewPluginRuntime) as PluginSnapshot;
-
-function isPreviewMode(): boolean {
-  return window.location.protocol === "file:";
-}
 
 async function parseApiError(response: Response): Promise<string> {
   try {

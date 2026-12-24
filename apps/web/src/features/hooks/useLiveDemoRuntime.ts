@@ -137,7 +137,7 @@ export function useLiveDemoRuntime(token: string): LiveDemoRuntimeState {
 
   // Socket bridge seam (F10): the live Socket.IO connection is opened here
   // and nowhere else. It starts once the server advertises an attached
-  // bridge and it reconnects automatically whenever the JWT token refreshes.
+  // bridge and it reconnects automatically after a new login or token change.
   const bridgeRequested = !isPreviewMode() && runtime?.websocket.bridgeAttached === true;
 
   useEffect(() => {

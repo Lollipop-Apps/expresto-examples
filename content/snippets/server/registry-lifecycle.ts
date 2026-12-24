@@ -1,10 +1,3 @@
-// apps/server/src/lib/registry-demo.ts - fail-closed lifecycle walk.
-// The demo services register with dependsOn; the simulation drives the real
-// status machine via setStatus (each call emits
-// expresto-server.services.status.changed). A dependency that cannot reach
-// ready blocks every dependent service before it is ever started - the
-// documented fail-closed rule, visible as status "failed" plus a blockedBy
-// marker and a failing health detail.
 export function runRegistryStartupSimulation(
   services: ServiceRegistry,
   breakDependency: boolean

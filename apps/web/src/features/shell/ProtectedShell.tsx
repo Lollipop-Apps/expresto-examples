@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { formatStatusLabel, getFeatureShortCode, getUserInitials } from "../../lib/display";
 import type { RuntimeSnapshot } from "../../lib/runtime-snapshot";
 import type { FeatureMenuItem, SessionState } from "../../lib/session";
+import { cycleTheme, readStoredTheme, themeButtonLabel, type ThemeMode } from "../../lib/theme";
 import { useCoreFeatureRuntime } from "../hooks/useCoreFeatureRuntime";
 import { useLiveDemoRuntime } from "../hooks/useLiveDemoRuntime";
 import { FeaturePageTemplate } from "../pages/FeaturePageTemplate";
@@ -30,6 +31,7 @@ export function ProtectedShell({
   session
 }: ProtectedShellProps) {
   const [isNavigationOpen, setIsNavigationOpen] = useState(false);
+  const [themeMode, setThemeMode] = useState<ThemeMode>(readStoredTheme);
   const page = selectedFeature ? getFeaturePageDescriptor(selectedFeature) : null;
   const userInitials = getUserInitials(session.user.displayName);
 
@@ -86,6 +88,16 @@ export function ProtectedShell({
         </div>
 
         <div className="app-chrome__actions">
+          <button
+            aria-label="Switch colour theme (system, light, dark)"
+            className="secondary-button theme-toggle"
+            onClick={() => setThemeMode(current => cycleTheme(current))}
+            title={themeButtonLabel(themeMode)}
+            type="button"
+          >
+            {themeMode === "dark" ? "Dark" : themeMode === "light" ? "Light" : "Auto"}
+          </button>
+
           <span
             aria-label={`Current data mode: ${modeLabel}`}
             className={`hero__eyebrow hero__eyebrow--chrome mode-badge mode-badge--${

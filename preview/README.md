@@ -52,8 +52,10 @@ npm run check:structure                # includes the preview parity gate
 
 Re-run the capture whenever the demo runtime, the framework version, or any
 ops/websocket/scheduler configuration changed - and at least once per
-release cycle - then commit `content/preview/`, `apps/web/dist/`, and
-`preview/` together with the code change.
+release cycle - then commit `content/preview/` and `preview/` together with
+the code change. `apps/web/dist/` and `apps/server/dist/` are gitignored
+build outputs and are never committed; `preview/` is the only committed
+build artifact in this repository.
 
 The parity gate (`scripts/check-preview-parity.mjs`, chained into
 `npm run check:structure`) verifies that every page is mirrored, every mock

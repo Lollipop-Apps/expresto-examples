@@ -1,14 +1,17 @@
-// Excerpt of apps/web/src/lib/live-demo-socket.ts (EX4 state): the N1
-// recovery path. socket.io suppresses its automatic reconnect when the
-// server force-closes a socket ("io server disconnect", exactly what the
-// rate-limit action "disconnect" does), so the client schedules exactly one
-// guarded manual reconnect after the damped window (windowMs + 2000ms).
 export function connectLiveDemoSocket(token: string, reconnectDampingMs?: number): void {
   if (typeof reconnectDampingMs === "number" && reconnectDampingMs > 0) {
     dampingMs = reconnectDampingMs;
   }
 
   disconnectLiveDemoSocket();
+
+  if (isPreviewMode()) {
+    publishStatus("closed", "Preview mode never opens a live socket.");
+
+    return;
+  }
+
+  publishStatus("connecting", "Opening the JWT-protected Socket.IO handshake (auth.token source).");
 
   const nextSocket = io({
     auth: { token },
@@ -24,6 +27,10 @@ export function connectLiveDemoSocket(token: string, reconnectDampingMs?: number
     // refilled, so a later flood can recover once again.
     autoReconnectBudget = AUTO_RECONNECT_BUDGET;
     publishStatus("open", "Socket open. The framework verified the JWT during the handshake.");
+  });
+
+  nextSocket.on("connect_error", error => {
+    publishStatus("error", `Handshake failed: ${error.message}`);
   });
 
   nextSocket.on("disconnect", reason => {
@@ -62,10 +69,12 @@ export function connectLiveDemoSocket(token: string, reconnectDampingMs?: number
       return;
     }
 
-    publishStatus(
-      "closed",
-      `Socket closed (${reason}). The client will retry automatically unless the server forced the close.`
-    );
+    const explanation =
+      reason === "io client disconnect"
+        ? "Socket closed (client-side disconnect)."
+        : `Socket closed (${reason}). The client will retry automatically unless the server forced the close.`;
+
+    publishStatus("closed", explanation);
   });
 
   nextSocket.on(LIVE_SOCKET_CLOCK_TICK_EVENT, message => {
@@ -80,9 +89,10 @@ export function connectLiveDemoSocket(token: string, reconnectDampingMs?: number
     notifyMessage(message as LiveSocketRateLimitedMessage);
   });
 
-  // Reliability feed entries arrive pre-shaped from the scheduler-demo lib;
-  // the entry's server-assigned id deduplicates polling and socket transport.
   nextSocket.on(LIVE_SOCKET_RELIABILITY_EVENT, raw => {
+    // The bridge relays the scheduler-demo entry as-is: the entry's own
+    // fields (id, event, summary, detail, ts) are flattened next to the
+    // standard envelope fields (ts, source) by createEventPayload.
     const payload = raw as {
       detail?: string;
       event?: string;
@@ -94,14 +104,3 @@ export function connectLiveDemoSocket(token: string, reconnectDampingMs?: number
     if (typeof payload.id !== "number" || typeof payload.event !== "string") {
       return;
     }
-
-    notifyMessage({
-      detail: payload.detail,
-      entryId: payload.id,
-      event: payload.event,
-      kind: "reliability",
-      summary: payload.summary ?? payload.event,
-      ts: payload.ts ?? new Date().toISOString()
-    });
-  });
-}

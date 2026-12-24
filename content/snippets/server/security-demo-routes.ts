@@ -1,9 +1,14 @@
-// Excerpt of apps/server/src/controllers/security-demo.controller.ts: the
-// two demo resources with opposite beforeAuthorize outcomes. The forbidden
-// handler is unreachable by design; the hook denies with 403 first.
 export default {
   route: "/demo/security",
   handlers: [
+    {
+      method: "get",
+      path: "/",
+      secure: false,
+      handler: (_req: ExtRequest, res: ExtResponse) => {
+        res.json(getSecurityDemoRuntime());
+      }
+    },
     {
       method: "get",
       path: "/permitted",
@@ -24,6 +29,8 @@ export default {
       secure: "jwt",
       handler: (_req: ExtRequest, res: ExtResponse) => {
         // Unreachable by design: the beforeAuthorize hook throws HttpError(403).
+        // If this body ever answers, the deny rule is broken and the UI shows
+        // the inconsistency instead of hiding it.
         res.status(500).json({
           ok: false,
           problem: "the beforeAuthorize deny rule did not block this request",

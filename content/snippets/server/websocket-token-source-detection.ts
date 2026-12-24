@@ -1,7 +1,3 @@
-// Excerpt of apps/server/src/lib/live-demo-socket-bridge.ts: the documented
-// handshake token precedence (websocket.md) evaluated against the real
-// handshake of each connected socket, so the UI can show which source the
-// shared server actually saw.
 export function resolveHandshakeTokenSource(
   handshake: BridgeSocketHandshake | undefined
 ): WebSocketTokenSource {
@@ -22,6 +18,3 @@ export function resolveHandshakeTokenSource(
   if (typeof header === "string" && /^Bearer\s+\S/i.test(header)) {
     return "authorization-header";
   }
-
-  return "unknown";
-}

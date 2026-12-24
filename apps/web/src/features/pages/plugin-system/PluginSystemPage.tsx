@@ -53,7 +53,7 @@ function ScenarioEvidencePanel({ result }: { result: PluginScenarioResult }) {
       <div className="inline-message">
         {result.simulated === true ? <SimulatedChip /> : null}{" "}
         {result.simulated === true
-          ? `${result.scenario} scenario replayed by the offline twin: all ${evidence?.checks.length ?? 0} recorded checks passed (no child process is spawned under file://).`
+          ? `${result.scenario} scenario replayed by the offline twin: all ${evidence?.checks.length ?? 0} recorded checks passed (the preview twin spawns no child process).`
           : result.ok
             ? `${result.scenario} scenario completed: all ${evidence?.checks.length ?? 0} checks passed (child process exit code ${result.exitCode}).`
             : `${result.scenario} scenario reported a problem: ${result.failure ?? "one or more checks failed"} (child process exit code ${result.exitCode}).`}
@@ -133,7 +133,7 @@ export function PluginSystemPage({ live, runtimeSnapshot, session }: FeaturePage
           {
             label: "Lifecycle state",
             note: "trace below is recorded by the plugin itself at load, activation, and shutdown",
-            value: lifecycle.trace.some(entry => entry.stage === "startup") ? "active" : "loading"
+            value: lifecycle.activated === true ? "active" : "loading"
           }
         ]}
         source={source}
@@ -181,7 +181,7 @@ export function PluginSystemPage({ live, runtimeSnapshot, session }: FeaturePage
 
       <EventFeed
         cap={10}
-        emptyBody="The plugin has not recorded a lifecycle event yet."
+        emptyBody="The plugin has not recorded a lifecycle event yet. Trigger any demo request (for example a login) and the authorize decisions stream in here."
         emptyTitle="No plugin lifecycle events"
         entries={lifecycle.trace.map((entry, index) => ({
           detail: entry.detail,

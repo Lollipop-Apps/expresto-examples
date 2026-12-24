@@ -58,6 +58,16 @@ const witness = {
   observed: 0
 };
 
+// EXPR N1: the lifecycle state card must not depend on the 40-entry trace
+// ring buffer surviving witness traffic. The plugin sets this flag when its
+// STARTUP hook fires (and clears it on SHUTDOWN); the snapshot exposes it so
+// the page can show the real activation state regardless of trace churn.
+let activated = false;
+
+export function setPluginDemoActivated(active: boolean): void {
+  activated = active;
+}
+
 let capturedContext: CapturedContext | null = null;
 
 export function nowIso(): string {
@@ -95,12 +105,14 @@ export function recordPluginDemoWitness(event: PluginDemoWitnessEvent): void {
 // The live snapshot route and the scenario runner read the same state; the
 // rollback scenario asserts against it after the failed createServer().
 export function getPluginDemoInternals(): {
+  activated: boolean;
   captured: boolean;
   context: CapturedContext | null;
   trace: PluginDemoTraceEntry[];
   witness: { lastEvent: PluginDemoWitnessEvent | null; observed: number };
 } {
   return {
+    activated,
     captured: capturedContext !== null,
     context: capturedContext,
     trace: [...trace],
