@@ -46,6 +46,29 @@ Not part of the first stable demo scope:
 - clustering
 - plugin system
 
+### Framework feature inventory (1.4.0-beta)
+
+The framework moved from `1.0.0-beta` to `1.4.0-beta`. The following supported
+features were added after `1.0.0-beta` and are now available to this example
+application:
+
+| Feature | Available since | What it adds |
+| ------- | --------------- | ------------ |
+| WebSocket extension API | `1.0.0-beta.1` | public `runtime.getSocketServer()` access to the shared Socket.IO server after `app.listen(...)` |
+| Plugin system | `1.1.0-beta` | `plugins` configuration, ordered loading before `LifecycleHook.INITIALIZE`, stable plugin context, rollback on failure |
+| Clustering | `1.1.0-beta` | clustered primary/worker runtime through the bundled CLI bootstrap, leader-only attached scheduler, supervised worker restarts |
+| WebSocket auth parity | `1.1.0-beta.1` | JWT algorithm resolution parity between HTTP and WebSocket paths |
+| Scheduler reliability | `1.4.0-beta` | per-job `timeout`, `retry`, and `backoff` (fixed or exponential), `job.start/success/timeout/retry/error/skipped` events, fail-safe `provider_error` leader-lock handling |
+| Service registry lifecycle | `1.4.0-beta` | `dependsOn` with fail-closed startup resolution, `getStatus/setStatus/listStatuses` with the `expresto-server.services.status.changed` event, `health()`/`healthAll()` over optional health contributors |
+| Ops and health maturity | `1.4.0-beta` | `/__health` liveness and readiness (503 on unhealthy dependencies), `/__services` detail endpoint, runtime `GET`/`PUT /__loglevel`, fail-closed ops auth |
+| Security hook pipeline | `1.4.0-beta` | `beforeAuth`/`afterAuth`/`beforeAuthorize`/`afterAuthorize` hooks with fail-closed semantics and the `expresto-server.security.authorize` event |
+| WebSocket rate limiting | `1.4.0-beta` | configurable `websocket.rateLimit` enforced after socket auth, with the `expresto-server.websocket.ratelimited` event |
+| Structured logging | `1.4.0-beta` | sanitised and echoed `x-request-id`, `requestId`/`service`/`module`/`duration` log fields, per-request completion lines |
+
+The final demo scope for these features will be decided after the
+consultation with Francesco: follow-up work packages (EX3 and onward) may add
+demo pages for any subset of this inventory.
+
 ## Delivery Modes
 
 1. Full demo runtime with `expresto-server`
@@ -124,20 +147,28 @@ Preview mode:
 | AP3 | implemented | Basic Auth login, JWT session restoration, preview session, and protected shell access | `docs/ap3-auth-flow.md` |
 | AP4 | implemented | responsive application shell, feature navigation, and one shared page template for all feature pages | `docs/ap4-frontend-navigation.md` |
 | AP5 | implemented | shared content system for page copy, local snippets, copy actions, curated references, and preview demo data | `docs/ap5-content-system.md` |
-| AP6 | open | core pages for routing, security, hooks, services, and EventBus flows | roadmap section below |
-| AP7 | open | live demos for scheduler, WebSocket, and observability | roadmap section below |
+| AP6 | implemented | core pages for routing, security, hooks, services, and EventBus flows | `docs/ap6-core-pages.md` |
+| AP7 | partial | live demos for scheduler, WebSocket, and observability: scheduler clock job, live-demo snapshot endpoint, backend feed, and metrics preview are live; the Socket.IO bridge is still missing | `docs/ap7-live-demos.md` |
 | AP8 | open | public API and stable contracts as reference pages | roadmap section below |
 | AP9 | open | QA, tests, preview validation, and final documentation | roadmap section below |
 
+AP7 remaining work:
+
+- implement the Socket.IO live bridge that forwards scheduler ticks and
+  EventBus messages to connected clients through `runtime.getSocketServer()`
+- render the live feed in the WebSocket page over the real socket connection
+
 ### Next Focus
 
-AP6 is now the next delivery target.
+AP7 is now the next delivery target.
 
-Current AP6 focus:
+Current AP7 focus:
 
-- turn the existing placeholder pages into concrete runtime pages
-- add real examples for controllers, routing, hooks, services, and EventBus flows
-- keep using the AP5 content system instead of embedding new content in UI code
+- close the remaining AP7 gap: the Socket.IO live bridge on top of the already
+  visible backend feed
+- keep the scheduler, EventBus, and metrics surfaces on real runtime data
+- finalize which additional framework features (see the feature inventory in
+  the scope section) become demo pages after the consultation with Francesco
 
 ## Work Packages
 
@@ -269,7 +300,8 @@ Working rules:
 
 Special case:
 
-- `expresto-server` is currently used as `1.0.0-beta` because that is still the npm `latest` tag for the target framework
+- `expresto-server` is currently used as `1.4.0-beta` because that is the npm
+  `latest` tag for the target framework and no stable release exists yet
 
 ### Build Rule After Every Run
 
