@@ -85,9 +85,17 @@ The committed preview can be opened directly without setup:
 
 Notes:
 
-- in `file://` mode there is no real backend runtime
-- login, session state, and live-demo pages use preview data or prepared placeholders
-- run `npm run build` whenever the committed preview should be refreshed
+- the preview mirrors every feature page 1:1, including all live demo sections
+- in `file://` mode there is no real backend runtime: every page replays data
+  captured from a live server run (`scripts/capture-preview.mjs`), trigger
+  buttons play the recorded sequences against local mock state, and simulated
+  server mutations are marked with a **Simulated** chip
+- the current data mode is always visible: topbar badge, `LIVE`/`PREVIEW`
+  source chips on every live widget, and a hint on the login page
+- Firefox opens the file directly; Chrome needs `--allow-file-access-from-files`
+- run `npm run build` whenever UI code or the recorded data changed, and
+  re-run the capture script after demo/framework/config changes
+  (see [preview/README.md](./preview/README.md))
 
 ## Important Commands
 
@@ -100,6 +108,8 @@ npm run start
 npm run dev:web
 npm run dev:server
 npm run check:structure
+npm run check:preview-parity
+npm run capture:preview
 ```
 
 ## Additional Documentation

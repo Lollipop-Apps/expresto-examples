@@ -49,6 +49,9 @@ export type OpsEnvelope = {
   fetchedAt: string;
   httpStatus: number;
   label: string;
+  // True only in the offline preview twin: the envelope was produced by the
+  // local simulation instead of a live HTTP round trip.
+  simulated?: boolean;
   withAuth: boolean;
 };
 
@@ -80,6 +83,9 @@ export type OpsDemoSnapshot = {
   contributors: string[];
   mode: OpsReadinessMode;
   note: string;
+  // True only in the offline preview twin (the readiness toggle is a
+  // simulated server mutation there).
+  simulated?: boolean;
   slowProbeTimeoutMs: number;
   source: string;
 };
@@ -89,6 +95,9 @@ export type OpsTraceProbe = {
   mode: OpsTraceMode;
   requestIdFromHandler: string | null;
   sentId: string | null;
+  // True only in the offline preview twin: the probe was answered by the
+  // local sanitizer twin, not by a live request.
+  simulated?: boolean;
   status: number;
   ts: string;
 };
@@ -126,6 +135,32 @@ export function resolvePreviewTraceId(mode: OpsTraceMode, customValue: string): 
   }
 
   return sanitizeRequestIdPreview(customValue);
+}
+
+// The live server answers a missing x-request-id with a generated UUID. The
+// preview twin must be format-identical (Giovanni EX5R N3), so it generates a
+// real UUIDv4 instead of a literal placeholder string.
+function generatePreviewUuid(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+
+  const bytes = new Uint8Array(16);
+
+  if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+    crypto.getRandomValues(bytes);
+  } else {
+    for (let index = 0; index < bytes.length; index += 1) {
+      bytes[index] = Math.floor(Math.random() * 256);
+    }
+  }
+
+  bytes[6] = (bytes[6]! & 0x0f) | 0x40;
+  bytes[8] = (bytes[8]! & 0x3f) | 0x80;
+
+  const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
 async function parseEnvelope(response: Response, label: string, withAuth: boolean): Promise<OpsEnvelope> {
@@ -247,6 +282,7 @@ export async function loadOpsDemoSnapshot(): Promise<OpsDemoSnapshot> {
       contributors: ["demoPaymentGateway", "demoSlowProbe"],
       mode: previewState.mode,
       note: previewOpsConsole.demoNote as string,
+      simulated: true,
       slowProbeTimeoutMs: 300,
       source: OPS_CONSOLE_SOURCE
     };
@@ -370,6 +406,7 @@ export async function putLogLevel(token: string, level: string): Promise<OpsEnve
         fetchedAt: new Date().toISOString(),
         httpStatus: 400,
         label: `PUT /__loglevel (${level})`,
+        simulated: true,
         withAuth: true
       };
     }
@@ -384,6 +421,7 @@ export async function putLogLevel(token: string, level: string): Promise<OpsEnve
       fetchedAt: new Date().toISOString(),
       httpStatus: 200,
       label: `PUT /__loglevel (${level})`,
+      simulated: true,
       withAuth: true
     };
   }
@@ -428,12 +466,13 @@ export async function probeRequestId(token: string, mode: OpsTraceMode, customVa
   const ts = new Date().toISOString();
 
   if (isPreviewMode()) {
-    const echoedId = sentId ?? "preview-generated-uuid";
+    const echoedId = sentId ?? generatePreviewUuid();
     const probe: OpsTraceProbe = {
       echoedId,
       mode,
       requestIdFromHandler: echoedId,
       sentId,
+      simulated: true,
       status: 200,
       ts
     };

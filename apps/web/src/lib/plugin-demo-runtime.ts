@@ -76,6 +76,8 @@ export type PluginScenarioResult = {
   failure: string | null;
   ok: boolean;
   scenario: PluginScenarioKind;
+  // True only in the offline preview twin: no child process was spawned.
+  simulated?: boolean;
   signal: string | null;
 };
 
@@ -123,7 +125,7 @@ export async function loadPluginSnapshot(): Promise<PluginSnapshot> {
 export async function triggerPluginLabDecision(
   kind: "allowed" | "denied",
   token: string
-): Promise<{ httpStatus: number; kind: "allowed" | "denied"; ok: boolean }> {
+): Promise<{ httpStatus: number; kind: "allowed" | "denied"; ok: boolean; simulated?: boolean }> {
   const url =
     kind === "allowed" ? "/api/demo/security/permitted" : "/api/demo/security/forbidden";
 
@@ -156,7 +158,7 @@ export async function triggerPluginLabDecision(
       }
     };
 
-    return { httpStatus: kind === "allowed" ? 200 : 403, kind, ok: kind === "allowed" };
+    return { httpStatus: kind === "allowed" ? 200 : 403, kind, ok: kind === "allowed", simulated: true };
   }
 
   const response = await fetch(url, {
@@ -309,6 +311,7 @@ export async function runPluginScenario(
       failure: null,
       ok: true,
       scenario: kind,
+      simulated: true,
       signal: null
     };
   }

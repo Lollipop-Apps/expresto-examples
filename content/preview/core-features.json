@@ -5,154 +5,245 @@
       "jwt"
     ],
     "configPath": "apps/server/config/middleware.config.json",
-    "controllersPath": "apps/server/dist/controllers",
+    "controllersPath": "/Users/thomas.matzke.360/Projekte/privat/expresto-examples/apps/server/dist/controllers",
     "metricsEndpoint": "/__metrics",
-    "schedulerMode": "disabled",
+    "schedulerMode": "attached",
     "telemetryEnabled": false
   },
   "controllers": [
     {
-      "controller": "system.controller.ts",
       "method": "GET",
       "path": "/api/system/health",
       "security": "public",
-      "source": "content/preview/core-features.json",
-      "summary": "Preview mirror of the bootstrap snapshot endpoint."
+      "controller": "system.controller.ts",
+      "source": "apps/server/src/controllers/system.controller.ts",
+      "summary": "Bootstrap snapshot for the shared runtime and static app delivery."
     },
     {
-      "controller": "auth.controller.ts",
       "method": "POST",
       "path": "/api/auth/login",
       "security": "basic",
-      "source": "content/preview/core-features.json",
-      "summary": "Preview mirror of the Basic-authenticated login route."
+      "controller": "auth.controller.ts",
+      "source": "apps/server/src/controllers/auth.controller.ts",
+      "summary": "Basic-authenticated login that issues the JWT used by the workspace."
     },
     {
-      "controller": "auth.controller.ts",
       "method": "GET",
       "path": "/api/auth/session",
       "security": "jwt",
-      "source": "content/preview/core-features.json",
-      "summary": "Preview mirror of the protected session restore route."
+      "controller": "auth.controller.ts",
+      "source": "apps/server/src/controllers/auth.controller.ts",
+      "summary": "Protected session restore endpoint for the stored bearer token."
     },
     {
-      "controller": "demo.controller.ts",
       "method": "GET",
       "path": "/api/demo/core-features",
       "security": "public",
-      "source": "content/preview/core-features.json",
-      "summary": "Prepared runtime data for routes, hooks, services, and the EventBus demo."
+      "controller": "demo.controller.ts",
+      "source": "apps/server/src/controllers/demo.controller.ts",
+      "summary": "Runtime-backed data for routes, hooks, services, and EventBus state."
     },
     {
+      "method": "GET",
+      "path": "/api/demo/live-demo",
+      "security": "public",
       "controller": "demo.controller.ts",
+      "source": "apps/server/src/controllers/demo.controller.ts",
+      "summary": "Live demo snapshot for scheduler state, transport feed, metrics preview, and websocket readiness."
+    },
+    {
+      "method": "GET",
+      "path": "/api/demo/security",
+      "security": "public",
+      "controller": "security-demo.controller.ts",
+      "source": "apps/server/src/controllers/security-demo.controller.ts",
+      "summary": "Security lab snapshot: hook pipeline trace, decision counters, and pipeline configuration."
+    },
+    {
+      "method": "GET",
+      "path": "/api/demo/security/permitted",
+      "security": "jwt",
+      "controller": "security-demo.controller.ts",
+      "source": "apps/server/src/controllers/security-demo.controller.ts",
+      "summary": "Demo resource the beforeAuthorize hook allows through to the controller."
+    },
+    {
+      "method": "GET",
+      "path": "/api/demo/security/forbidden",
+      "security": "jwt",
+      "controller": "security-demo.controller.ts",
+      "source": "apps/server/src/controllers/security-demo.controller.ts",
+      "summary": "Demo resource the beforeAuthorize hook denies with 403 before the controller runs."
+    },
+    {
+      "method": "GET",
+      "path": "/api/plugins-demo/",
+      "security": "public",
+      "controller": "plugin:plugin-demo",
+      "source": "apps/server/src/plugins/plugin-demo.plugin.ts",
+      "summary": "Plugin-owned snapshot route mounted through ctx.registerController during plugin load."
+    },
+    {
+      "method": "POST",
+      "path": "/api/plugins-demo/scenarios/rollback",
+      "security": "jwt",
+      "controller": "plugin:plugin-demo",
+      "source": "apps/server/src/plugins/plugin-demo.plugin.ts",
+      "summary": "Runs the broken-plugin rollback scenario and returns its startup-rollback evidence."
+    },
+    {
+      "method": "POST",
+      "path": "/api/plugins-demo/scenarios/graceful",
+      "security": "jwt",
+      "controller": "plugin:plugin-demo",
+      "source": "apps/server/src/plugins/plugin-demo.plugin.ts",
+      "summary": "Runs the graceful-shutdown worker scenario proving live plugin deactivation."
+    },
+    {
       "method": "POST",
       "path": "/api/demo/events/:presetId",
       "security": "jwt",
-      "source": "content/preview/core-features.json",
-      "summary": "Protected preview mirror for the EventBus preset trigger."
+      "controller": "demo.controller.ts",
+      "source": "apps/server/src/controllers/demo.controller.ts",
+      "summary": "Protected EventBus demo trigger that updates the visible message board."
     }
   ],
   "lifecycleHooks": {
+    "entries": [
+      {
+        "hook": "security",
+        "detail": "Validated the secured request GET /api/demo/core-features.",
+        "source": "apps/server/src/main.ts",
+        "recordedAt": "2026-12-24T05:45:58.318Z"
+      },
+      {
+        "hook": "security",
+        "detail": "Validated the secured request GET /api/system/health.",
+        "source": "apps/server/src/main.ts",
+        "recordedAt": "2026-12-24T05:45:58.317Z"
+      },
+      {
+        "hook": "security",
+        "detail": "Validated the secured request POST /api/auth/login.",
+        "source": "apps/server/src/main.ts",
+        "recordedAt": "2026-12-24T05:45:58.311Z"
+      },
+      {
+        "hook": "security",
+        "detail": "Validated the secured request GET /api/system/health.",
+        "source": "apps/server/src/main.ts",
+        "recordedAt": "2026-12-24T05:45:58.268Z"
+      },
+      {
+        "hook": "security",
+        "detail": "Validated the secured request GET /api/system/health.",
+        "source": "apps/server/src/main.ts",
+        "recordedAt": "2026-12-24T05:45:58.258Z"
+      },
+      {
+        "hook": "postInit",
+        "detail": "Controllers are available and the API is reachable below /api.",
+        "source": "apps/server/src/main.ts",
+        "recordedAt": "2026-12-24T05:45:56.924Z"
+      },
+      {
+        "hook": "preInit",
+        "detail": "Prepared middleware before loading controllers from /Users/thomas.matzke.360/Projekte/privat/expresto-examples/apps/server/dist/controllers.",
+        "source": "apps/server/src/main.ts",
+        "recordedAt": "2026-12-24T05:45:56.920Z"
+      },
+      {
+        "hook": "startup",
+        "detail": "Registered the demo services in the ServiceRegistry for route, message-board, and live-feed inspection.",
+        "source": "apps/server/src/main.ts",
+        "recordedAt": "2026-12-24T05:45:56.894Z"
+      }
+    ],
     "registeredHooks": [
       "initialize",
       "startup",
       "preInit",
       "postInit",
       "security"
-    ],
-    "entries": [
-      {
-        "hook": "postInit",
-        "detail": "Preview mode mirrors the controller-ready runtime state after route registration.",
-        "recordedAt": "2026-03-22T00:00:00.000Z",
-        "source": "content/preview/core-features.json"
-      },
-      {
-        "hook": "preInit",
-        "detail": "Preview keeps the same middleware-first lifecycle ordering as the live runtime.",
-        "recordedAt": "2026-03-22T00:00:00.000Z",
-        "source": "content/preview/core-features.json"
-      },
-      {
-        "hook": "startup",
-        "detail": "Preview simulates the ServiceRegistry population for featureCatalog and demoMessageBoard.",
-        "recordedAt": "2026-03-22T00:00:00.000Z",
-        "source": "content/preview/core-features.json"
-      },
-      {
-        "hook": "initialize",
-        "detail": "Preview uses the committed config snapshot and keeps the same API root metadata visible.",
-        "recordedAt": "2026-03-22T00:00:00.000Z",
-        "source": "content/preview/core-features.json"
-      }
     ]
   },
   "services": {
-    "registeredNames": [
-      "featureCatalog",
-      "demoMessageBoard"
-    ],
     "entries": [
       {
+        "name": "featureCatalog",
+        "kind": "FeatureCatalogService",
+        "source": "apps/server/src/lib/core-feature-demo.ts",
+        "summary": "Keeps the documented route catalog aligned with the controller layer.",
         "capabilities": [
           "List documented controller routes",
           "Expose route paths for the UI and documentation snippets",
           "Participate in graceful shutdown"
         ],
-        "kind": "FeatureCatalogService",
-        "name": "featureCatalog",
-        "registered": true,
-        "source": "content/preview/core-features.json",
-        "summary": "Preview mirror of the service that keeps the route catalog aligned with the UI."
+        "registered": true
       },
       {
+        "name": "demoMessageBoard",
+        "kind": "DemoMessageBoardService",
+        "source": "apps/server/src/lib/core-feature-demo.ts",
+        "summary": "Stores the currently selected EventBus text that is rendered in the workspace textarea.",
         "capabilities": [
           "Persist the latest selected message in memory",
           "Update state from protected EventBus presets",
           "Reset state during shutdown"
         ],
-        "kind": "DemoMessageBoardService",
-        "name": "demoMessageBoard",
-        "registered": true,
-        "source": "content/preview/core-features.json",
-        "summary": "Preview mirror of the service behind the visible EventBus text field."
+        "registered": true
+      },
+      {
+        "name": "liveDemoFeed",
+        "kind": "LiveDemoFeedService",
+        "source": "apps/server/src/lib/live-demo-runtime.ts",
+        "summary": "Collects scheduler ticks, transport feed entries, and live-demo runtime state for the advanced pages.",
+        "capabilities": [
+          "Store recent scheduler ticks for the workspace",
+          "Build the shared backend feed for scheduler and EventBus messages",
+          "Support the metrics and websocket readiness pages with one runtime snapshot"
+        ],
+        "registered": true
       }
+    ],
+    "registeredNames": [
+      "pluginDemoWitness",
+      "featureCatalog",
+      "demoMessageBoard",
+      "liveDemoFeed",
+      "demoConfigStore",
+      "demoCache",
+      "demoSearchIndex",
+      "scheduler",
+      "routes",
+      "websocketManager"
     ]
   },
   "eventSystem": {
     "eventName": "expresto-examples.demo.event-system.message",
     "lastPresetId": "greeting",
-    "listenerSummary": "Preview listener mirrors the live EventBus flow locally",
+    "listenerSummary": "1 runtime listener bound to expresto-examples.demo.event-system.message",
     "presets": [
       {
         "id": "greeting",
         "label": "Greeting",
-        "text": "Hello from the preview EventBus. The live runtime uses the same protected button interaction.",
+        "text": "Hello from the live EventBus demo. This text reached the workspace through the backend listener.",
         "tone": "default"
       },
       {
         "id": "warning",
         "label": "Warning",
-        "text": "Preview warning message. In the live runtime this text is written after a JWT-protected EventBus emission.",
+        "text": "Warning preset emitted through the runtime EventBus. The text field reflects the latest protected event.",
         "tone": "warning"
       },
       {
         "id": "info",
         "label": "Info",
-        "text": "Informational preview payload mirroring the live EventBus message board.",
+        "text": "Informational EventBus preset delivered from the server-side demo controller into the workspace message board.",
         "tone": "info"
       }
     ],
-    "recentEvents": [
-      {
-        "eventName": "expresto-examples.demo.event-system.message",
-        "label": "Greeting",
-        "presetId": "greeting",
-        "recordedAt": "2026-03-22T00:00:00.000Z",
-        "source": "content/preview/core-features.json",
-        "text": "Hello from the preview EventBus. The live runtime uses the same protected button interaction."
-      }
-    ],
-    "selectedText": "Hello from the preview EventBus. The live runtime uses the same protected button interaction."
+    "recentEvents": [],
+    "selectedText": "Hello from the live EventBus demo. This text reached the workspace through the backend listener."
   }
 }

@@ -62,6 +62,11 @@ This file contains:
 
 The protected shell now reads these values for the current planned demo placeholders.
 
+> Historical note (EXPV): these planned demos were later implemented for real
+> (AP7/AP8). The live-demo.json placeholder file was superseded by the recorded
+> preview mocks (live-runtime.json and friends) that `scripts/capture-preview.mjs`
+> captures from a live server, and removed during the preview-parity work.
+
 ### 5. Primary-versus-variant snippet rules
 
 The content system now encodes whether a snippet is:

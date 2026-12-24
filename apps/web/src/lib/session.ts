@@ -40,7 +40,13 @@ const TOKEN_STORAGE_KEY = "expresto-examples.jwt";
 
 export const demoCredentials: DemoCredentials = previewAuthData.demoCredentials;
 export const featureMenuItems: FeatureMenuItem[] = featureNavigationData.items;
-export const previewSession = previewAuthData.session as SessionState;
+// The recorded session mirrors the live login response shape (no features
+// field, see scripts/capture-preview.mjs); enrichSession adds the feature
+// menu from navigation.json exactly like the live login path does.
+export const previewSession: SessionState = enrichSession(
+  previewAuthData.session as SessionResponse,
+  previewAuthData.session.token as string
+);
 
 function buildBasicAuthorizationHeader(username: string, password: string): string {
   return `Basic ${btoa(`${username}:${password}`)}`;

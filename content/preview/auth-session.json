@@ -2,13 +2,13 @@
   "demoCredentials": {
     "username": "demo",
     "password": "showcase-2026!",
-    "hint": "These credentials are used both for the live Basic Auth login and for the repository preview."
+    "hint": "These credentials are fixed for the documentation workspace."
   },
   "session": {
     "claims": {
       "auth": "jwt",
       "displayName": "Demo User",
-      "mode": "preview",
+      "mode": "server",
       "role": "demo-admin",
       "scope": [
         "examples:read",
@@ -19,11 +19,10 @@
       "username": "demo"
     },
     "expiresIn": "1h",
-    "features": [],
-    "issuedAt": "2026-03-22T00:00:00.000Z",
+    "issuedAt": "2026-12-24T05:45:58.313Z",
     "mode": "preview",
     "source": "content/preview/auth-session.json",
-    "token": "preview.demo.jwt.token",
+    "token": "eyJhbGciOiJIUzI1NiJ9.eyJhdXRoIjoiand0IiwiZGlzcGxheU5hbWUiOiJEZW1vIFVzZXIiLCJtb2RlIjoic2VydmVyIiwicm9sZSI6ImRlbW8tYWRtaW4iLCJzY29wZSI6WyJleGFtcGxlczpyZWFkIiwiZXhhbXBsZXM6cHJldmlldyIsImV4YW1wbGVzOm5hdmlnYXRlIl0sInN1YiI6ImRlbW8iLCJ1c2VybmFtZSI6ImRlbW8iLCJleHAiOjE3OTgwOTQ3NTh9.XceTzfak6-ZDkfco-c8ulESMvTTDcDCfWpfIspdVeGs",
     "tokenType": "Bearer",
     "user": {
       "displayName": "Demo User",

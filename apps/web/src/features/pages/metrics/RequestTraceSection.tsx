@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import type { OpsTraceMode } from "../../../lib/ops-console-runtime";
 import type { OpsConsoleState } from "../../hooks/useOpsConsoleRuntime";
+import { SimulatedChip, SourceChip, type DataSource } from "../../widgets/source-chip";
 
 // Request-Trace section (EXPSTO-EX5, Francesco F1): structured logging made
 // visible. The widget sends a custom x-request-id to the JWT-protected
@@ -34,7 +35,7 @@ const TRACE_MODES: Array<{ hint: string; id: OpsTraceMode; label: string }> = [
   }
 ];
 
-export function RequestTraceSection({ ops }: { ops: OpsConsoleState }) {
+export function RequestTraceSection({ ops, source }: { ops: OpsConsoleState; source: DataSource }) {
   const [customValue, setCustomValue] = useState("ex5-demo-trace-001");
   const [mode, setMode] = useState<OpsTraceMode>("custom");
 
@@ -48,6 +49,7 @@ export function RequestTraceSection({ ops }: { ops: OpsConsoleState }) {
     <>
       <div className="panel__header">
         <h3>Request trace · structured logging with requestId</h3>
+        <SourceChip source={source} />
         <p>
           The framework middleware resolves one requestId per HTTP request: a client-supplied{" "}
           <code>x-request-id</code> is sanitized (trim, strip everything outside the allowlist{" "}
@@ -104,12 +106,15 @@ export function RequestTraceSection({ ops }: { ops: OpsConsoleState }) {
             <th>Echoed response header</th>
             <th>Handler saw requestId</th>
             <th>Status</th>
+            <th>
+              {ops.probes.some(probe => probe.simulated === true) ? <SimulatedChip /> : null}
+            </th>
           </tr>
         </thead>
         <tbody>
           {ops.probes.length === 0 ? (
             <tr>
-              <td colSpan={6}>No probes yet - send one to see the echo and the log line.</td>
+              <td colSpan={7}>No probes yet - send one to see the echo and the log line.</td>
             </tr>
           ) : (
             ops.probes.map(probe => (
@@ -126,6 +131,7 @@ export function RequestTraceSection({ ops }: { ops: OpsConsoleState }) {
                     {probe.status}
                   </span>
                 </td>
+                <td>{probe.simulated === true ? "twin echo" : "live echo"}</td>
               </tr>
             ))
           )}

@@ -30,6 +30,9 @@ export type RegistryDemoLastRun = {
   blockedServices: string[];
   mode: "broken-dependency" | "healthy" | "shutdown";
   orderUsed: string[];
+  // Present only in the offline preview twin: marks the run as replayed
+  // against local mock state instead of the real registry.
+  simulated?: boolean;
 };
 
 export type ServiceHealthReport = {
@@ -91,6 +94,26 @@ function previewStatusEvent(name: string, from: string, to: string): SchedulerRe
   };
 }
 
+// Mirrors DemoLifecycleService.health() on the server
+// (apps/server/src/lib/registry-demo.ts): the framework healthAll() calls
+// health() on every lifecycle service, so the preview must derive ok/detail
+// from the same state machine, not just copy the status (Giovanni EX4R N2:
+// the healthAll table must never disagree with the status table under file://).
+function previewHealthForState(state: RegistryDemoView["state"]): RegistryDemoHealth {
+  if (state.broken) {
+    return { detail: "armed outage: simulated dependency failure", ok: false };
+  }
+
+  if (state.blockedBy) {
+    return {
+      detail: `not started: dependency ${state.blockedBy} is not ready (fail-closed)`,
+      ok: false
+    };
+  }
+
+  return { detail: `${state.entries} entries`, ok: true };
+}
+
 function previewSetStatus(runtime: RegistryDemoRuntime, name: string, to: ServiceStatus): void {
   const view = runtime.views.find(entry => entry.name === name);
 
@@ -103,10 +126,20 @@ function previewSetStatus(runtime: RegistryDemoRuntime, name: string, to: Servic
   view.status = to;
   runtime.statusEvents = [previewStatusEvent(name, from, to), ...runtime.statusEvents].slice(0, 12);
 
+  const health = previewHealthForState(view.state);
+
+  view.health = health;
+
   const report = runtime.healthAll[name];
 
   if (report) {
     report.status = to;
+    report.ok = health.ok;
+    report.checked = true;
+
+    if (health.detail !== undefined) {
+      report.detail = health.detail;
+    }
   }
 }
 
@@ -154,7 +187,8 @@ function simulatePreviewStartup(breakDependency: boolean): RegistryDemoLastRun {
     at: new Date().toISOString(),
     blockedServices,
     mode: breakDependency ? "broken-dependency" : "healthy",
-    orderUsed: order
+    orderUsed: order,
+    simulated: true
   };
 
   return previewState.lastRun;
@@ -175,7 +209,8 @@ function simulatePreviewShutdown(): RegistryDemoLastRun {
     at: new Date().toISOString(),
     blockedServices: [],
     mode: "shutdown",
-    orderUsed: order
+    orderUsed: order,
+    simulated: true
   };
 
   return previewState.lastRun;

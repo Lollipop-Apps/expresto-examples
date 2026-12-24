@@ -16,56 +16,140 @@
     "captured": true,
     "trace": [
       {
-        "detail": "observed allowed decision for GET /api/demo/security/permitted",
+        "detail": "observed allowed decision for GET /api/plugins-demo/",
         "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T00:04:00.000Z",
+        "recordedAt": "2026-12-24T05:45:58.339Z",
+        "stage": "witness"
+      },
+      {
+        "detail": "observed allowed decision for GET /api/__loglevel",
+        "plugin": "plugin-demo",
+        "recordedAt": "2026-12-24T05:45:58.338Z",
+        "stage": "witness"
+      },
+      {
+        "detail": "observed allowed decision for GET /api/__config",
+        "plugin": "plugin-demo",
+        "recordedAt": "2026-12-24T05:45:58.338Z",
+        "stage": "witness"
+      },
+      {
+        "detail": "observed allowed decision for GET /api/__routes",
+        "plugin": "plugin-demo",
+        "recordedAt": "2026-12-24T05:45:58.337Z",
+        "stage": "witness"
+      },
+      {
+        "detail": "observed allowed decision for GET /api/__health",
+        "plugin": "plugin-demo",
+        "recordedAt": "2026-12-24T05:45:58.337Z",
+        "stage": "witness"
+      },
+      {
+        "detail": "observed denied decision for GET /api/__health",
+        "plugin": "plugin-demo",
+        "recordedAt": "2026-12-24T05:45:58.336Z",
+        "stage": "witness"
+      },
+      {
+        "detail": "observed allowed decision for GET /api/__services",
+        "plugin": "plugin-demo",
+        "recordedAt": "2026-12-24T05:45:58.334Z",
+        "stage": "witness"
+      },
+      {
+        "detail": "observed allowed decision for GET /api/demo/registry",
+        "plugin": "plugin-demo",
+        "recordedAt": "2026-12-24T05:45:58.333Z",
+        "stage": "witness"
+      },
+      {
+        "detail": "observed allowed decision for GET /api/demo/security",
+        "plugin": "plugin-demo",
+        "recordedAt": "2026-12-24T05:45:58.332Z",
+        "stage": "witness"
+      },
+      {
+        "detail": "observed allowed decision for GET /api/demo/live-demo",
+        "plugin": "plugin-demo",
+        "recordedAt": "2026-12-24T05:45:58.318Z",
+        "stage": "witness"
+      },
+      {
+        "detail": "observed allowed decision for GET /api/demo/core-features",
+        "plugin": "plugin-demo",
+        "recordedAt": "2026-12-24T05:45:58.318Z",
+        "stage": "witness"
+      },
+      {
+        "detail": "observed allowed decision for GET /api/system/health",
+        "plugin": "plugin-demo",
+        "recordedAt": "2026-12-24T05:45:58.317Z",
+        "stage": "witness"
+      },
+      {
+        "detail": "observed allowed decision for POST /api/auth/login",
+        "plugin": "plugin-demo",
+        "recordedAt": "2026-12-24T05:45:58.311Z",
+        "stage": "witness"
+      },
+      {
+        "detail": "observed allowed decision for GET /api/system/health",
+        "plugin": "plugin-demo",
+        "recordedAt": "2026-12-24T05:45:58.268Z",
+        "stage": "witness"
+      },
+      {
+        "detail": "observed allowed decision for GET /api/system/health",
+        "plugin": "plugin-demo",
+        "recordedAt": "2026-12-24T05:45:58.258Z",
         "stage": "witness"
       },
       {
         "detail": "LifecycleHook.STARTUP fired: plugin is active",
         "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T00:00:00.100Z",
+        "recordedAt": "2026-12-24T05:45:56.894Z",
         "stage": "startup"
       },
       {
         "detail": "LifecycleHook.INITIALIZE fired after plugin setup completed",
         "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T00:00:00.090Z",
+        "recordedAt": "2026-12-24T05:45:56.894Z",
         "stage": "initialize"
       },
       {
         "detail": "subscribed to expresto-server.security.authorize",
         "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T00:00:00.080Z",
+        "recordedAt": "2026-12-24T05:45:56.894Z",
         "stage": "witness"
       },
       {
         "detail": "mounted GET /api/plugins-demo/ via ctx.registerController",
         "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T00:00:00.070Z",
+        "recordedAt": "2026-12-24T05:45:56.894Z",
         "stage": "controller"
       },
       {
         "detail": "registered service 'pluginDemoWitness' via ctx.registerService",
         "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T00:00:00.060Z",
+        "recordedAt": "2026-12-24T05:45:56.894Z",
         "stage": "service"
       },
       {
         "detail": "plugin setup ran during createServer(), before LifecycleHook.INITIALIZE",
         "plugin": "plugin-demo",
-        "recordedAt": "2026-12-24T00:00:00.050Z",
+        "recordedAt": "2026-12-24T05:45:56.894Z",
         "stage": "setup"
       }
     ],
     "witness": {
       "lastEvent": {
         "method": "GET",
-        "observedAt": "2026-12-24T00:04:00.000Z",
-        "path": "/api/demo/security/permitted",
+        "observedAt": "2026-12-24T05:45:58.339Z",
+        "path": "/api/plugins-demo/",
         "result": "allowed"
       },
-      "observed": 4
+      "observed": 15
     }
   },
   "snapshotSource": "apps/server/src/plugins/plugin-demo.plugin.ts"

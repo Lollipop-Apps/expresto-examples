@@ -216,3 +216,31 @@ serves `http_requests_total` and `process_*` metrics without auth.
 ```bash
 node scripts/smoke-ops-console.mjs   # terminal 2, ~25s
 ```
+
+## EXPV: Preview parity and mode display
+
+The committed static preview (`preview/index.html`) is the showcase window:
+it mirrors all twelve feature pages 1:1, including every live demo section
+built in AP7/AP8 (security pipeline with the pluginWitness observer stage,
+websocket rate-limit flood, scheduler reliability, registry lifecycle, ops
+surface, plugin scenarios). The degradation rule per interaction class and
+the capture workflow are documented in `preview/README.md`.
+
+Key implementation points:
+
+- every preview twin lives beside its live fetch path in
+  `apps/web/src/lib/*-runtime.ts`, guarded by `isPreviewMode()`
+- simulated server mutations carry a `simulated: true` flag and render a
+  **Simulated** chip (`source-chip.tsx`); the mode shows on three levels
+  (topbar badge, widget source chips, login hint)
+- the preview registry twin derives `healthAll` ok/detail from the same
+  state machine as the server's `health()` (Giovanni EX4R N2), and
+  `scripts/check-preview-parity.mjs` walks the startup simulation as an
+  oracle for exactly that invariant (chained into `check:structure`)
+- the preview request-id fallback generates a real UUIDv4, format-identical
+  to the live server (Giovanni EX5R N3)
+- the `/__config` panel states the config-singleton gap (Giovanni EX5R N2)
+  next to the redacted snapshot
+- `scripts/capture-preview.mjs` recorded all `content/preview/*.json`
+  mocks from a live run on 2026-12-24 (framework 1.4.0-beta); re-run it
+  after demo, framework, or config changes

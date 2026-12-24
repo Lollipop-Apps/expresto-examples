@@ -86,7 +86,14 @@ export function ProtectedShell({
         </div>
 
         <div className="app-chrome__actions">
-          <span className="hero__eyebrow hero__eyebrow--chrome">{modeLabel}</span>
+          <span
+            aria-label={`Current data mode: ${modeLabel}`}
+            className={`hero__eyebrow hero__eyebrow--chrome mode-badge mode-badge--${
+              runtimeSnapshot?.mode === "preview" ? "preview" : "live"
+            }`}
+          >
+            {modeLabel}
+          </span>
 
           <div className="workspace-user-pill">
             <span className="workspace-user-pill__avatar">{userInitials || "EX"}</span>

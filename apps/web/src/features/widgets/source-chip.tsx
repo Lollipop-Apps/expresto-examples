@@ -13,3 +13,14 @@ export function SourceChip({ source }: { source: DataSource }) {
     </span>
   );
 }
+
+// Marks a result that was produced by a simulated server mutation in the
+// offline preview (Francesco F13 degradation rule): the action visibly works
+// against local mock state and is labelled, never silently faked.
+export function SimulatedChip() {
+  return (
+    <span aria-label="Simulated server mutation" className="simulated-chip">
+      Simulated
+    </span>
+  );
+}

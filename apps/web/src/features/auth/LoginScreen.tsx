@@ -104,7 +104,14 @@ export function LoginScreen({
         </div>
 
         <div className="app-chrome__actions">
-          <span className="hero__eyebrow hero__eyebrow--chrome">{modeLabel}</span>
+          <span
+            aria-label={`Current data mode: ${modeLabel}`}
+            className={`hero__eyebrow hero__eyebrow--chrome mode-badge mode-badge--${
+              runtimeSnapshot?.mode === "preview" ? "preview" : "live"
+            }`}
+          >
+            {modeLabel}
+          </span>
         </div>
       </header>
 
@@ -183,6 +190,14 @@ export function LoginScreen({
               <strong>Documentation is locked before sign-in.</strong>
               <p>Use the demo account below to open the internal feature pages.</p>
             </div>
+
+            {runtimeSnapshot?.mode === "preview" ? (
+              <p className="preview-mode-note">
+                Preview mode: this static build signs you in against a recorded session and every
+                page shows data captured from a live expresto-server run, without any network
+                access.
+              </p>
+            ) : null}
 
             <form className="login-form" onSubmit={onSubmit}>
               <label className="field">

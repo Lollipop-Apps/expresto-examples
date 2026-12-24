@@ -13,4 +13,5 @@ This directory separates authored content from runtime code.
   services, and the EventBus page
 - `preview/live-runtime.json`: prepared scheduler, transport, websocket, and
   metrics data for the advanced runtime pages
-- `preview/live-demo.json`: prepared EventBus, scheduler, and socket preview values for planned demos
+- every file in `preview/` is recorded from a live server run by
+  `scripts/capture-preview.mjs` (see `preview/README.md` for the refresh rule)

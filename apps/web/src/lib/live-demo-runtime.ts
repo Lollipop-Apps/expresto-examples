@@ -138,6 +138,23 @@ export function isPreviewMode(): boolean {
   return window.location.protocol === "file:";
 }
 
+// The preview flood twin (live-demo-socket.ts) replays the rate-limit path
+// against the recorded websocket config instead of hardcoding limits, so the
+// simulated numbers always match the captured snapshot on the page.
+export function getPreviewRateLimit(): LiveDemoRuntime["websocket"]["rateLimit"] {
+  const recorded = (previewLiveDemoRuntime as LiveDemoRuntime).websocket?.rateLimit;
+
+  return (
+    recorded ?? {
+      action: "disconnect",
+      enabled: true,
+      maxConnectionsPerIp: null,
+      maxMessagesPerSocket: 20,
+      windowMs: 15000
+    }
+  );
+}
+
 async function parseApiError(response: Response): Promise<string> {
   try {
     const data = (await response.json()) as { message?: string };
