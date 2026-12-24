@@ -213,6 +213,8 @@ export const featurePageContent: Record<string, AuthoredFeaturePageContent> = {
         "GET /api/auth/session",
         "GET /api/demo/core-features",
         "GET /api/demo/handler-styles/:variant (inline, named, lambda, class)",
+        "GET /api/demo/handler-styles/await (async handler awaiting healthAll)",
+        "GET /api/demo/handler-styles/reject (async rejection, framework answers 500)",
         "GET /api/demo/security (lab snapshot)",
         "GET /api/demo/security/permitted (jwt, hook allows)",
         "GET /api/demo/security/forbidden (jwt, hook denies with 403)",

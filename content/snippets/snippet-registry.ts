@@ -104,7 +104,7 @@ const snippetRegistry = {
   "controllers.handler-styles": {
     title: "Handler authoring styles (live demo controller)",
     description:
-      "One real controller answering four routes with four documented handler styles: inline arrow, named function reference, arrow lambda const, and class method reference. Verbatim copy of the live file; each route reports the style that served it.",
+      "One real controller answering six routes with the documented handler styles (inline arrow, named function, lambda const, class method reference) plus sync/async semantics: /await really awaits the ServiceRegistry, /reject proves the Express 5 rejection-to-500 path. Verbatim copy of the live file; each route reports the style that served it.",
     emphasis: "current",
     filePath: "apps/server/src/controllers/handler-styles.controller.ts",
     language: "ts",

@@ -142,7 +142,7 @@ const routeCatalog: RouteEntry[] = [
     security: "public",
     controller: "handler-styles.controller.ts",
     source: "apps/server/src/controllers/handler-styles.controller.ts",
-    summary: "Four routes answered by four handler authoring styles: inline arrow, named function, lambda const, class method reference."
+    summary: "Six routes answered by the documented handler styles: inline arrow, named function, lambda const, class method reference, async await, and an async rejection answered 500."
   },
   {
     method: "GET",

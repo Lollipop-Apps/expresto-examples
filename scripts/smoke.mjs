@@ -181,13 +181,14 @@ async function main() {
     `HTTP ${health.status} status=${health.body?.status} contextRoot=${health.body?.contextRoot}`
   );
 
-  // A2. Handler-styles demo controller: one controller, four documented
-  // authoring styles, each route reporting the style that served it.
+  // A2. Handler-styles demo controller: one controller, the documented
+  // authoring styles plus sync/async semantics, each route reporting the
+  // style that served it.
   const stylesIndex = await api("/api/demo/handler-styles");
   record(
     "A",
-    "GET /api/demo/handler-styles -> 200 with four style entries (public route)",
-    stylesIndex.status === 200 && (stylesIndex.body?.styles ?? []).length === 4,
+    "GET /api/demo/handler-styles -> 200 with six style entries (public route)",
+    stylesIndex.status === 200 && (stylesIndex.body?.styles ?? []).length === 6,
     `HTTP ${stylesIndex.status} styles=${(stylesIndex.body?.styles ?? []).length}`
   );
 
@@ -197,6 +198,22 @@ async function main() {
     "GET /api/demo/handler-styles/class -> 200 served by class method reference",
     classStyle.status === 200 && classStyle.body?.style === "Class method reference",
     `HTTP ${classStyle.status} style=${classStyle.body?.style} handler=${classStyle.body?.handler}`
+  );
+
+  const awaitStyle = await api("/api/demo/handler-styles/await");
+  record(
+    "A",
+    "GET /api/demo/handler-styles/await -> 200 served by async handler that awaited healthAll",
+    awaitStyle.status === 200 && awaitStyle.body?.awaited === true && awaitStyle.body?.health !== undefined,
+    `HTTP ${awaitStyle.status} awaited=${awaitStyle.body?.awaited} healthServices=${Object.keys(awaitStyle.body?.health ?? {}).length}`
+  );
+
+  const rejectedStyle = await api("/api/demo/handler-styles/reject");
+  record(
+    "A",
+    "GET /api/demo/handler-styles/reject -> 500 structured envelope (Express 5 forwards the async rejection)",
+    rejectedStyle.status === 500 && typeof rejectedStyle.body?.error?.message === "string",
+    `HTTP ${rejectedStyle.status} code=${rejectedStyle.body?.error?.code} requestId=${rejectedStyle.body?.requestId ? "present" : "missing"}`
   );
 
   // B. Login Basic -> JWT; wrong credentials rejected.
