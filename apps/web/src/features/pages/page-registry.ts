@@ -8,6 +8,7 @@ import { LifecycleHooksPage } from "./lifecycle-hooks/LifecycleHooksPage";
 import { MetricsPage } from "./metrics/MetricsPage";
 import { OverviewPage } from "./overview/OverviewPage";
 import type { FeaturePageProps } from "./page-types";
+import { PluginSystemPage } from "./plugin-system/PluginSystemPage";
 import { PublicApiPage } from "./public-api/PublicApiPage";
 import { SchedulerPage } from "./scheduler/SchedulerPage";
 import { SecurityPage } from "./security/SecurityPage";
@@ -24,6 +25,7 @@ const featurePages: Record<string, FeaturePageComponent> = {
   metrics: MetricsPage,
   overview: OverviewPage,
   "public-api": PublicApiPage,
+  "plugin-system": PluginSystemPage,
   scheduler: SchedulerPage,
   security: SecurityPage,
   "service-registry": ServiceRegistryPage,

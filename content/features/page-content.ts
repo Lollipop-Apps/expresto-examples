@@ -95,6 +95,10 @@ export function getFeatureDocumentationReference(featureId: string): Documentati
     return docsReference("Metrics docs", "metrics.md");
   }
 
+  if (featureId === "plugin-system") {
+    return docsReference("Plugin System docs", "plugin-system.md");
+  }
+
   if (featureId === "public-api") {
     return docsReference("Public API docs", "public-api.md");
   }
@@ -567,6 +571,70 @@ export const featurePageContent: Record<string, AuthoredFeaturePageContent> = {
         title: "Configuration switch",
         body: "The configuration guide explains how metrics are enabled and how the endpoint path can be customized, which is reflected directly by the runtime snapshot on this page.",
         ...docsReference("Configuration docs", "configuration.md")
+      }
+    ]
+  },
+  "plugin-system": {
+    eyebrow: "Plugin system docs",
+    intro: "A genuine in-process plugin, its live lifecycle, and the documented rollback contract.",
+    description:
+      "The demo runtime loads a real plugin through the plugins array in middleware.config.json: its setup completes before LifecycleHook.INITIALIZE, it registers a service, mounts GET /api/plugins-demo/, subscribes to the expresto-server.security.authorize decision event, and returns a rollback cleanup. The page shows the live lifecycle trace, triggers lab decisions the plugin witnesses on the Security page, and runs two scenarios against real child processes: a broken-plugin startup with full rollback evidence, and a graceful shutdown that deactivates the plugin for real. Clustering stays a documentation card because websocket.enabled and cluster.enabled exclude each other at startup.",
+    highlights: [
+      "Load timing is observable, not asserted: the trace shows setup completing before INITIALIZE, then STARTUP firing - the documented plugin load order in one feed.",
+      "The plugin's three effects are visible on the existing pages: GET /api/plugins-demo/ in the route catalog (source plugin:plugin-demo), pluginDemoWitness in the Service Registry and GET /__services, and a pluginWitness stage on every Security lab trace closed by the decision event.",
+      "The rollback scenario boots a real createServer() with [plugin-demo, broken-demo] and proves the contract: startup aborts, cleanup runs in reverse plugin order, plugin services and EventBus subscriptions are removed, nothing activates, and the port is never bound.",
+      "The graceful scenario is the live deactivation proof: a worker runtime with the plugin answers HTTP, receives SIGTERM, and streams SHUTDOWN hook plus service shutdown before exiting 0 - the returned cleanup correctly does NOT run there (it is the rollback path only).",
+      "Clustering is documented, not faked: cluster.enabled with websocket.enabled is rejected at startup per clustering.md, and createServer() never forks workers on its own - a single-process demo runtime cannot honestly show multi-process behavior on one port."
+    ],
+    demo: {
+      status: "implemented",
+      title: "Live plugin lifecycle with scenario evidence",
+      summary:
+        "Trigger lab decisions to watch the plugin witness the decision event, then run the rollback or graceful-shutdown scenario - each spawns a real child process against the installed framework and returns its check-by-check evidence.",
+      bullets: [
+        "Lab decision buttons create real authorize events the plugin subscription witnesses",
+        "Rollback scenario: 8 evidence checks against the failed startup (logs, registry, subscriptions, port)",
+        "Graceful scenario: register -> activate -> deactivate trace streamed from a worker that SIGTERMs itself",
+        "The plugin service appears in the registry with its health() detail line updating from the witness counter"
+      ]
+    },
+    codeExamples: [
+      {
+        type: "shared-snippet",
+        snippetId: "plugins.config-block"
+      },
+      {
+        type: "shared-snippet",
+        snippetId: "plugins.demo-plugin"
+      },
+      {
+        type: "shared-snippet",
+        snippetId: "plugins.rollback-scenario"
+      },
+      {
+        type: "shared-snippet",
+        snippetId: "plugins.scenario-client"
+      },
+      {
+        type: "shared-snippet",
+        snippetId: "contracts.clustering-config"
+      }
+    ],
+    documentation: [
+      {
+        title: "Plugin system contract",
+        body: "The plugin guide documents the supported scope (config.plugins, ordered loading before INITIALIZE, the plugin context members, the simple controller contract, and the reverse-order rollback rules) that this page demonstrates with a real loaded plugin.",
+        ...docsReference("Plugin System docs", "plugin-system.md")
+      },
+      {
+        title: "Clustering boundary",
+        body: "The clustering guide's WebSocket Rule is the hard boundary this card documents: websocket.enabled together with cluster.enabled is rejected at startup; clustering is entered through the packaged CLI bootstrap, not through createServer(). The demo runtime keeps WebSockets, so clustering stays a documentation card.",
+        ...docsReference("Clustering docs", "clustering.md")
+      },
+      {
+        title: "Decision event source",
+        body: "The security guide defines the expresto-server.security.authorize decision event the plugin subscribes to; the Security page renders the plugin's witness reaction as an extra stage on the same trace.",
+        ...docsReference("Security docs", "security.md")
       }
     ]
   },

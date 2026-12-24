@@ -1,5 +1,5 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { createServer, type AppConfig } from "expresto-server";
@@ -18,11 +18,30 @@ const currentFilePath = fileURLToPath(import.meta.url);
 const repositoryRoot = resolve(currentDirectory, "../../..");
 const configFilePath = resolve(repositoryRoot, "apps/server/config/middleware.config.json");
 const controllersDistPath = resolve(repositoryRoot, "apps/server/dist/controllers");
+const pluginsDirectoryPath = resolve(currentDirectory, "plugins");
 const webDistPath = resolve(repositoryRoot, "apps/web/dist");
 const jobsDirectoryPath = resolve(currentDirectory, "jobs");
 
 function resolveSchedulerModuleExtension(): string {
   return currentFilePath.endsWith(".ts") ? ".ts" : ".js";
+}
+
+// Same path-injection rule as controllersPath and scheduler job modules: the
+// resolved config snapshot is snapshotted into apps/server/.runtime/, and
+// local plugin module paths resolve relative to the config file directory.
+// Rewriting them to absolute paths keeps the plugin loadable from src (tsx
+// dev mode) and dist (npm start) alike.
+function resolvePluginModules(config: AppConfig): AppConfig["plugins"] {
+  if (!config.plugins) {
+    return undefined;
+  }
+
+  const moduleExtension = resolveSchedulerModuleExtension();
+
+  return config.plugins.map(entry => ({
+    ...entry,
+    module: resolve(pluginsDirectoryPath, `${basename(entry.module).replace(/\.[^.]+$/, "")}${moduleExtension}`)
+  }));
 }
 
 function resolveSchedulerJobs(config: AppConfig): AppConfig["scheduler"] {
@@ -54,6 +73,7 @@ async function loadConfig(): Promise<AppConfig> {
   return {
     ...parsedConfig,
     controllersPath: controllersDistPath,
+    plugins: resolvePluginModules(parsedConfig),
     scheduler: resolveSchedulerJobs(parsedConfig)
   };
 }

@@ -1,0 +1,9 @@
+{
+  "cluster": {
+    "enabled": true,
+    "workers": 4,
+    "respawn": true,
+    "maxRestarts": 4,
+    "workerShutdownTimeoutMs": 10000
+  }
+}

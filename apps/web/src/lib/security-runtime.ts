@@ -6,7 +6,8 @@ export type SecurityTraceStage =
   | "afterAuth"
   | "beforeAuthorize"
   | "security"
-  | "afterAuthorize";
+  | "afterAuthorize"
+  | "pluginWitness";
 
 export type SecurityTraceStageEntry = {
   detail: string;
@@ -137,6 +138,14 @@ function simulatePreviewCall(kind: SecurityDemoCallKind): void {
       });
     }
   }
+
+  // The demo plugin witnesses every closing decision event (live behavior:
+  // apps/server/src/plugins/plugin-demo.plugin.ts relays lab-path decisions).
+  stages.push({
+    detail: `plugin 'plugin-demo' observed the ${denied ? "denied" : "allowed"} decision on expresto-server.security.authorize`,
+    recordedAt: now,
+    stage: "pluginWitness"
+  });
 
   const trace: SecurityTrace = {
     error:
