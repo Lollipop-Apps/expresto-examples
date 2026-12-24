@@ -587,6 +587,8 @@ a {
 .state-panel,
 .endpoint-card,
 .feature-card {
+  /* grid items: inner tables/code must never raise the track minimum (F18) */
+  min-width: 0;
   padding: 1rem;
   border: 1px solid var(--surface-border);
   border-radius: 12px;
@@ -650,7 +652,20 @@ a {
 .demo-stack,
 .snippet-stack {
   display: grid;
+  /* explicit 0-min track: long pre/code lines must not size the track */
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.85rem;
+}
+
+/* Inline code often carries unbreakable dotted identifiers (event names,
+   config paths). Let them wrap so 375px layouts never overflow (F18). */
+code {
+  overflow-wrap: anywhere;
+}
+
+/* Captured log lines carry dense JSON facets without spaces. */
+.bullet-list li {
+  overflow-wrap: anywhere;
 }
 
 .feature-card__tag,
@@ -716,6 +731,8 @@ a {
 .snippet-block,
 .token-viewer {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   margin-top: 1rem;
   padding: 1rem;
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -1280,6 +1297,11 @@ a {
   font-size: 0.85rem;
   margin-top: 0.6rem;
   width: 100%;
+  /* long metric names and Prometheus label sets must never widen the
+     layout at 375px (F18): scroll the table instead of the page */
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 .demo-table th,

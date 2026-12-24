@@ -1,3 +1,4 @@
+import { isPreviewMode } from "./preview-mode";
 import featureNavigationData from "../../../../content/features/navigation.json";
 import previewAuthData from "../../../../content/preview/auth-session.json";
 
@@ -50,10 +51,6 @@ export const previewSession: SessionState = enrichSession(
 
 function buildBasicAuthorizationHeader(username: string, password: string): string {
   return `Basic ${btoa(`${username}:${password}`)}`;
-}
-
-function isPreviewMode(): boolean {
-  return window.location.protocol === "file:";
 }
 
 function enrichSession(response: SessionResponse, token: string): SessionState {

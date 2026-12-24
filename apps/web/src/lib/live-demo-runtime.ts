@@ -134,9 +134,9 @@ export type LiveDemoRuntime = {
   };
 };
 
-export function isPreviewMode(): boolean {
-  return window.location.protocol === "file:";
-}
+import { isPreviewMode } from "./preview-mode";
+
+export { isPreviewMode };
 
 // The preview flood twin (live-demo-socket.ts) replays the rate-limit path
 // against the recorded websocket config instead of hardcoding limits, so the

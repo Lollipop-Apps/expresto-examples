@@ -1,3 +1,4 @@
+import { isPreviewMode } from "./preview-mode";
 import previewSecurityRuntime from "../../../../content/preview/security.json";
 
 export type SecurityTraceStage =
@@ -64,10 +65,6 @@ const CALL_LABELS: Record<SecurityDemoCallKind, string> = {
 
 let previewState = structuredClone(previewSecurityRuntime) as SecurityRuntime;
 let previewTraceId = 1000;
-
-function isPreviewMode(): boolean {
-  return window.location.protocol === "file:";
-}
 
 async function parseApiError(response: Response): Promise<string> {
   try {

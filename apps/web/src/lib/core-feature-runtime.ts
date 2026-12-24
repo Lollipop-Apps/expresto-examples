@@ -1,3 +1,4 @@
+import { isPreviewMode } from "./preview-mode";
 import previewCoreFeatureRuntime from "../../../../content/preview/core-features.json";
 
 type EventPresetTone = "default" | "info" | "warning";
@@ -73,10 +74,6 @@ export type CoreFeatureRuntime = {
 };
 
 let previewState = structuredClone(previewCoreFeatureRuntime) as CoreFeatureRuntime;
-
-function isPreviewMode(): boolean {
-  return window.location.protocol === "file:";
-}
 
 async function parseApiError(response: Response): Promise<string> {
   try {

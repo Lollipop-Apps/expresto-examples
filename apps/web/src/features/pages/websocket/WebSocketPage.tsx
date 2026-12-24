@@ -1,3 +1,4 @@
+import { isPreviewMode } from "../../../lib/preview-mode";
 import { useState } from "react";
 
 import { sendLiveDemoFlood } from "../../../lib/live-demo-socket";
@@ -40,7 +41,7 @@ export function WebSocketPage({ live, runtimeSnapshot }: FeaturePageProps) {
       setFloodMessage(
         rateLimit.enabled === false
           ? `Sent ${sent} messages, but websocket.rateLimit is disabled in this runtime, so nothing is limited.`
-          : `Sent ${sent} messages over the ${window.location.protocol === "file:" ? "preview simulation" : "open socket"} (limit ${rateLimit.maxMessagesPerSocket ?? "?"} per ${rateLimit.windowMs}ms). Watch the feed for the rate-limit event and the connection state for the "${rateLimit.action}" action.`
+          : `Sent ${sent} messages over the ${isPreviewMode() ? "preview simulation" : "open socket"} (limit ${rateLimit.maxMessagesPerSocket ?? "?"} per ${rateLimit.windowMs}ms). Watch the feed for the rate-limit event and the connection state for the "${rateLimit.action}" action.`
       );
     } catch (error) {
       const message = error instanceof Error ? error.message : "The flood burst failed.";
@@ -130,7 +131,7 @@ export function WebSocketPage({ live, runtimeSnapshot }: FeaturePageProps) {
 
       {floodMessage ? (
         <div className="inline-message">
-          {window.location.protocol === "file:" ? <SimulatedChip /> : null} {floodMessage}
+          {isPreviewMode() ? <SimulatedChip /> : null} {floodMessage}
         </div>
       ) : null}
 

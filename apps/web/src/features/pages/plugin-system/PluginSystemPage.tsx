@@ -53,7 +53,7 @@ function ScenarioEvidencePanel({ result }: { result: PluginScenarioResult }) {
       <div className="inline-message">
         {result.simulated === true ? <SimulatedChip /> : null}{" "}
         {result.simulated === true
-          ? `${result.scenario} scenario replayed by the offline twin: all ${evidence?.checks.length ?? 0} recorded checks passed (no child process is spawned under file://).`
+          ? `${result.scenario} scenario replayed by the offline twin: all ${evidence?.checks.length ?? 0} recorded checks passed (the preview twin spawns no child process).`
           : result.ok
             ? `${result.scenario} scenario completed: all ${evidence?.checks.length ?? 0} checks passed (child process exit code ${result.exitCode}).`
             : `${result.scenario} scenario reported a problem: ${result.failure ?? "one or more checks failed"} (child process exit code ${result.exitCode}).`}
