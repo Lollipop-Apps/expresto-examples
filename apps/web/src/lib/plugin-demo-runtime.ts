@@ -46,6 +46,7 @@ export type PluginSnapshot = {
     source: string;
   };
   lifecycle: {
+    activated: boolean;
     captured: boolean;
     trace: PluginTraceEntry[];
     witness: { lastEvent: PluginWitnessEvent | null; observed: number };

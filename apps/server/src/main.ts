@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { createServer, type AppConfig } from "expresto-server";
+import { LifecycleHook, createServer, hookManager, type AppConfig } from "expresto-server";
 
 import { bindCoreFeatureRuntime, registerCoreFeatureHooks } from "./lib/core-feature-demo.js";
 import { bindLiveDemoRuntime, registerLiveDemoHooks } from "./lib/live-demo-runtime.js";
@@ -99,6 +99,18 @@ async function main(): Promise<void> {
   registerOpsConsoleDemoHooks();
   registerRegistryDemoHooks();
   registerSecurityDemoHooks();
+
+  // The plugin context exposes services read-only (PluginServiceAccess:
+  // get/has/list) so plugin rollbacks stay deterministic; a plugin therefore
+  // never transitions its own service status. The registry owner - this app
+  // - marks the plugin demo service 'ready' once LifecycleHook.STARTUP
+  // fires, which the framework emits after all plugins loaded successfully
+  // (a failed startup never reaches this hook).
+  hookManager.on(LifecycleHook.STARTUP, async ctx => {
+    if (ctx.services.has("pluginDemoWitness")) {
+      ctx.services.setStatus("pluginDemoWitness", "ready");
+    }
+  });
 
   const config = await loadConfig();
   const resolvedConfigPath = await writeResolvedConfig(config);

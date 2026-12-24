@@ -133,7 +133,7 @@ export function PluginSystemPage({ live, runtimeSnapshot, session }: FeaturePage
           {
             label: "Lifecycle state",
             note: "trace below is recorded by the plugin itself at load, activation, and shutdown",
-            value: lifecycle.trace.some(entry => entry.stage === "startup") ? "active" : "loading"
+            value: lifecycle.activated === true ? "active" : "loading"
           }
         ]}
         source={source}

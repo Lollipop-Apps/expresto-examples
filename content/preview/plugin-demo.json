@@ -13,6 +13,7 @@
     "source": "apps/server/src/plugins/plugin-demo.plugin.ts"
   },
   "lifecycle": {
+    "activated": true,
     "captured": true,
     "trace": [
       {

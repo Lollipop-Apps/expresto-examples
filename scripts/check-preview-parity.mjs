@@ -185,6 +185,7 @@ if (mocks["ops-services.json"]) {
 if (mocks["plugin-demo.json"]) {
   requirePath("plugin-demo.json", mocks["plugin-demo.json"], ["config", "name"]);
   requirePath("plugin-demo.json", mocks["plugin-demo.json"], ["config", "decisionEvent"]);
+  requirePath("plugin-demo.json", mocks["plugin-demo.json"], ["lifecycle", "activated"]);
   requirePath("plugin-demo.json", mocks["plugin-demo.json"], ["lifecycle", "trace"]);
   requirePath("plugin-demo.json", mocks["plugin-demo.json"], ["lifecycle", "witness", "observed"]);
 }

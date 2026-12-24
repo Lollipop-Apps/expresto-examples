@@ -21,7 +21,7 @@
 //               register -> activate -> deactivate proof.
 
 import { spawn } from "node:child_process";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createConnection } from "node:net";
 import { dirname, resolve } from "node:path";
@@ -117,6 +117,13 @@ async function runRollbackScenario(): Promise<void> {
   mkdirSync(scenarioDirectory, { recursive: true });
 
   const logPath = resolve(scenarioDirectory, "application.log");
+
+  // Giovanni EXPR N2: the log4js appender appends, so a second scenario run
+  // would otherwise find the PREVIOUS run's rollback lines and the log-order
+  // check could pass on stale data (or read an empty file when the prior run
+  // exited before flushing). Truncating before createServer() pins every
+  // check to this run's evidence, so the scenario is repeatable back to back.
+  writeFileSync(logPath, "", "utf8");
 
   const config: AppConfig = {
     contextRoot: "/api",
