@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -7,6 +7,7 @@ import { createServer, type AppConfig } from "expresto-server";
 import { bindCoreFeatureRuntime, registerCoreFeatureHooks } from "./lib/core-feature-demo.js";
 import { bindLiveDemoRuntime, registerLiveDemoHooks } from "./lib/live-demo-runtime.js";
 import { attachLiveDemoSocketBridge } from "./lib/live-demo-socket-bridge.js";
+import { bindOpsConsoleDemoRuntime, registerOpsConsoleDemoHooks } from "./lib/ops-console-demo.js";
 import { bindRegistryDemoRuntime, registerRegistryDemoHooks } from "./lib/registry-demo.js";
 import { bindSchedulerDemoRuntime } from "./lib/scheduler-demo.js";
 import { bindSecurityDemoRuntime, registerSecurityDemoHooks } from "./lib/security-demo.js";
@@ -57,18 +58,36 @@ async function loadConfig(): Promise<AppConfig> {
   };
 }
 
+// createServer() only initializes the framework's config singleton when it
+// receives a config file PATH (documented in its JSDoc); the ops endpoint
+// GET /__config reads exactly that singleton. This app must inject absolute
+// controllersPath and job module paths, so the resolved config is snapshotted
+// to a gitignored runtime file and that path goes to createServer(). Without
+// this, /__config answers 500 "Configuration not initialized".
+async function writeResolvedConfig(config: AppConfig): Promise<string> {
+  const resolvedConfigPath = resolve(repositoryRoot, "apps/server/.runtime/middleware.resolved.json");
+
+  await mkdir(dirname(resolvedConfigPath), { recursive: true });
+  await writeFile(resolvedConfigPath, `${JSON.stringify(config, null, 2)}\n`, "utf8");
+
+  return resolvedConfigPath;
+}
+
 async function main(): Promise<void> {
   registerCoreFeatureHooks();
   registerLiveDemoHooks();
+  registerOpsConsoleDemoHooks();
   registerRegistryDemoHooks();
   registerSecurityDemoHooks();
 
   const config = await loadConfig();
-  const runtime = await createServer(config);
-  const host = config.host ?? "0.0.0.0";
+  const resolvedConfigPath = await writeResolvedConfig(config);
+  const runtime = await createServer(resolvedConfigPath);
+  const host = runtime.config.host ?? "0.0.0.0";
 
   bindCoreFeatureRuntime(runtime.config, runtime.services, runtime.eventBus);
   bindLiveDemoRuntime(runtime.config, runtime.eventBus);
+  bindOpsConsoleDemoRuntime(runtime.services);
   bindRegistryDemoRuntime(runtime.services);
   bindSchedulerDemoRuntime(runtime.config, runtime.eventBus);
   bindSecurityDemoRuntime(runtime.config, runtime.eventBus);

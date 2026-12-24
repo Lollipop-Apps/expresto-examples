@@ -133,3 +133,86 @@ reload involved.
 node scripts/smoke-scheduler-reliability.mjs   # terminal 2, ~90s
 node scripts/smoke-ws-reconnect.mjs            # terminal 2, ~50s
 ```
+
+## EX5: Ops console on the Metrics & Observability page
+
+The metrics page gained two live sections (no separate page, per the
+Francesco verdict). The **Ops surface** section drives the framework ops
+endpoints as one cockpit with the workspace JWT. The demo config ships
+`ops.enabled=true` with `ops.secure="jwt"`, so the hardened policy from the
+security chain is shown, not bypassed: every ops route (health, services,
+routes, config, loglevel GET+PUT, logs) answers 401 without a bearer token,
+and the page has a button that probes exactly that. Only `/__metrics` is an
+unauthenticated read - it is mounted outside the contextRoot and outside the
+ops policy, and the page copy says so.
+
+The readiness half of `/__health` is operable through two explicit
+`addHealthContributor` probes registered by
+`apps/server/src/lib/ops-console-demo.ts` (both visible in `dependencies`
+with `source: "contributor"`):
+
+- `demoPaymentGateway` armed as fail reports `ok: false`, which turns
+  `/__health` into HTTP 503 with the name listed in
+  `readiness.failedDependencies`, while `liveness.alive` stays true - a
+  restart would not fix a failing payment provider.
+- `demoSlowProbe` armed as hang never settles; its 300ms per-contributor
+  timeout rates it failed with the timeout as detail, so `/__health` keeps
+  answering instead of blocking on the probe (ADR-017).
+
+The widget shows the full HTTP envelope (status code plus body) of the last
+reads, so the 200 to 503 flip and back is directly visible before/after each
+toggle. The services, routes and config widgets render the same live reads:
+the config view proves the redaction rules (every `secret|password|token|key`
+value plus all `auth.basic.users` entries masked to `***`), and the services
+inventory proves instances are never serialized (metadata keys only).
+
+The `/__loglevel` controller demonstrates the runtime change honestly: it
+captures the configured level as a baseline, PUTs the selected level (the
+only mutating ops endpoint, same fail-closed policy), shows the DEBUG line
+of the trace handler appearing in the `GET /__logs/application` tail, and
+restores the baseline via the auto-restore button so the demo never
+destroys runtime state. The metrics table parses the Prometheus exposition
+into rows (metric, type, labels, value) and auto-refreshes every five
+seconds.
+
+The **Request trace** section demonstrates structured logging: the widget
+sends `x-request-id` in four variants (custom value, unsafe characters,
+270-character overlong, missing header) to the JWT-protected
+`GET /api/demo/ops/trace` and reads the echoed response header back. The
+framework sanitizes with an allowlist (`A-Za-z0-9._~:@/+=-`) capped at 200
+characters and falls back to a generated UUID when nothing usable remains
+(`expresto/src/lib/request-context.ts`). The completion line
+(`request completed`, module `http`) carries the `requestId` and the request
+`duration`, and the widget filters the live log tail by the echoed id so
+raw-versus-effective ids are traceable end to end. Note: control characters
+cannot be sent through a browser `fetch` at all (illegal header bytes), so
+the unsafe preset uses HTTP-legal characters that the allowlist still
+rejects (space, `!`, `<`, `>`, `#`).
+
+One bootstrap detail matters for `/__config`: `createServer()` initializes
+the framework config singleton only when it receives a config file path, and
+`/__config` reads exactly that singleton. Because this app injects absolute
+`controllersPath` and job module paths, `main.ts` snapshots the resolved
+config to `apps/server/.runtime/middleware.resolved.json` (gitignored) and
+passes that path - otherwise `/__config` answers 500 "Configuration not
+initialized". A framework-side follow-up (reading `app.locals.config`
+instead) would remove the need for the snapshot.
+
+## EX5 Verification
+
+`scripts/smoke-ops-console.mjs` runs against a started server (31 checks):
+all seven ops paths answer 401 without a token; both contributors are visible
+as `source: contributor`; the fail mode flips `/__health` to 503 with the
+name in `failedDependencies` and `liveness.alive: true`, healthy flips back
+to 200; the hang mode answers with the `timed out after 300ms` detail; the
+`/__loglevel` roundtrip proves DEBUG visible then suppressed again plus the
+400 `INVALID_LOG_LEVEL` branch; the request-id probes verify the verbatim
+echo, the stripped unsafe echo (`ex5!!<> trace #demo` to `ex5tracedemo`),
+the 200-character cap, the UUID fallback, and the structured completion line
+with `requestId` and `duration`; redaction asserts masked `auth.jwt.secret`
+and `auth.basic.users` plus metadata-only `/__services` entries; `/__metrics`
+serves `http_requests_total` and `process_*` metrics without auth.
+
+```bash
+node scripts/smoke-ops-console.mjs   # terminal 2, ~25s
+```

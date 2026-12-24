@@ -506,32 +506,58 @@ export const featurePageContent: Record<string, AuthoredFeaturePageContent> = {
   },
   metrics: {
     eyebrow: "Metrics docs",
-    intro: "Prometheus metrics and live runtime visibility.",
+    intro:
+      "Prometheus metrics plus a live mini ops console: the framework ops endpoints are operable from this page.",
     description:
-      "The metrics page now shows the configured metrics endpoint and a live preview of exported Prometheus samples from the running server.",
+      "The page pairs the Prometheus preview with an Ops surface over the untouched /api/__* endpoints (workspace JWT, fail-closed): /__health with a demo readiness toggle that flips 200 to 503 through explicit HealthContributors, /__services and /__routes inventories, the redacted /__config, an interactive /__loglevel GET+PUT roundtrip with auto-restore, and the parsed /__metrics table with auto-refresh. A Request trace section demonstrates structured logging: sanitized x-request-id echo plus the completion log line with requestId and duration.",
     highlights: [
-      "The runtime exposes a Prometheus endpoint through the shared server.",
-      "The workspace reads back a short sample of exported metrics lines for visibility.",
-      "The metrics preview stays aligned with the current runtime configuration and endpoint path."
+      "ops.enabled=true with ops.secure=\"jwt\": every ops route answers 401 without the workspace JWT; only /__metrics sits outside the policy (documented on the page).",
+      "Two demo HealthContributors (addHealthContributor) make readiness operable: fail turns /__health into 503 while liveness.alive stays true; hang proves the per-contributor timeout (ADR-017).",
+      "Redaction is visible, not promised: /__health and /__services never serialize service instances, /__config masks secret|password|token|key and all auth.basic.users values.",
+      "/__loglevel PUT switches the runtime to debug, the trace probe's DEBUG line lands in the application log tail, and the auto-restore button puts the baseline level back.",
+      "x-request-id is sanitized (allowlist + 200-char cap, UUID fallback) and echoed as a response header; the structured completion line carries requestId + duration."
     ],
     demo: {
       status: "implemented",
-      title: "Live metrics preview",
+      title: "Ops console cockpit",
       summary:
-        "The metrics page loads a short preview of the current Prometheus output so the observability surface is no longer only a future placeholder.",
+        "The ops surface section reads health, services, routes and config live with the workspace JWT, the readiness lab flips health from 200 to 503 and back, the loglevel controller proves runtime level changes against the real log tail, and the request trace widget shows raw versus sanitized request ids end to end.",
       bullets: [
-        "Configured metrics endpoint path",
-        "Sample metric names from the current runtime",
-        "Raw Prometheus lines rendered directly in the workspace"
+        "GET /__health envelope log with liveness vs readiness before/after each toggle",
+        "Authenticated /__services, /__routes, /__config (redacted) tables and JSON",
+        "Interactive /__loglevel GET+PUT with auto-restore baseline button",
+        "Parsed /__metrics table (http_requests_total, process_* and nodejs_* collectors) with 5s auto-refresh",
+        "Request-id probe: custom, unsafe, overlong and missing variants with echoed header and structured log lines"
       ]
     },
     codeExamples: [
       {
         type: "shared-snippet",
         snippetId: "live-demo.runtime-loader"
+      },
+      {
+        type: "shared-snippet",
+        snippetId: "metrics.health-contributors"
+      },
+      {
+        type: "shared-snippet",
+        snippetId: "metrics.ops-envelope-client"
+      },
+      {
+        type: "shared-snippet",
+        snippetId: "metrics.trace-handler"
+      },
+      {
+        type: "shared-snippet",
+        snippetId: "metrics.request-trace-client"
       }
     ],
     documentation: [
+      {
+        title: "Ops endpoints guide",
+        body: "The operations guide documents the whole ops surface this cockpit drives: the liveness/readiness split with 503 on failed dependencies, the fail-closed auth policy (enabled/secure=jwt), the runtime /__loglevel semantics, and the redaction rules that keep service instances and secrets out of the responses.",
+        ...docsReference("Ops endpoints docs", "operations.md")
+      },
       {
         title: "Prometheus endpoint",
         body: "The metrics guide documents the built-in Prometheus export endpoint and the runtime metrics that expresto-server keeps for requests, services, and route registration.",

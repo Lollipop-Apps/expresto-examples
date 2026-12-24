@@ -1,9 +1,21 @@
+import { useOpsConsoleRuntime } from "../../hooks/useOpsConsoleRuntime";
 import { RuntimeStatePanel } from "../../widgets/RuntimeStatePanel";
 import { StatusStrip } from "../../widgets/StatusStrip";
 import { resolveDataSource } from "../../widgets/source-chip";
 import type { FeaturePageProps } from "../page-types";
 
-export function MetricsPage({ live, runtimeSnapshot }: FeaturePageProps) {
+import { OpsSurfaceSection } from "./OpsSurfaceSection";
+import { RequestTraceSection } from "./RequestTraceSection";
+
+// Metrics & Observability page (EX5): the Prometheus preview plus a full
+// mini ops console. The Ops surface section drives the framework ops
+// endpoints live (health readiness 503, services, routes, redacted config,
+// runtime loglevel with auto-restore, parsed metrics table); the Request
+// trace section demonstrates the structured logging with requestId and
+// duration. All reads are the real endpoints with the workspace JWT.
+export function MetricsPage({ live, runtimeSnapshot, session }: FeaturePageProps) {
+  const ops = useOpsConsoleRuntime(session.token);
+
   if (!live.runtime) {
     return (
       <RuntimeStatePanel
@@ -42,6 +54,10 @@ export function MetricsPage({ live, runtimeSnapshot }: FeaturePageProps) {
       <pre className="token-viewer">
         {metrics.sampleLines.join("\n") || "No metrics sample available yet."}
       </pre>
+
+      <OpsSurfaceSection ops={ops} />
+
+      <RequestTraceSection ops={ops} />
     </div>
   );
 }
