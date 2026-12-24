@@ -20,8 +20,8 @@ This branch starts the advanced runtime demo work with a first concrete slice:
 ## Current Frontend Pieces
 
 - `apps/web/src/lib/live-demo-runtime.ts` loads the shared live-demo snapshot
-- `apps/web/src/features/shell/ProtectedShell.tsx` polls that endpoint and
-  renders the Scheduler, Metrics, and transport-readiness surfaces
+- `apps/web/src/features/hooks/useLiveDemoRuntime.ts` polls that endpoint and hands
+  typed slices to the Scheduler, Metrics, and WebSocket page components
 
 ## Why WebSocket Is Not Fully Live Yet
 

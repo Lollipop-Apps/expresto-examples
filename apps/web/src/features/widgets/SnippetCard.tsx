@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import type { FeaturePageCodeExample } from "./feature-page-content";
+import type { FeaturePageCodeExample } from "../pages/feature-page-content";
 
 type SnippetCardProps = {
   example: FeaturePageCodeExample;
