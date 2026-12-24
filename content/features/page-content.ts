@@ -515,7 +515,7 @@ export const featurePageContent: Record<string, AuthoredFeaturePageContent> = {
     description:
       "The page pairs the Prometheus preview with an Ops surface over the untouched /api/__* endpoints (workspace JWT, fail-closed): /__health with a demo readiness toggle that flips 200 to 503 through explicit HealthContributors, /__services and /__routes inventories, the redacted /__config, an interactive /__loglevel GET+PUT roundtrip with auto-restore, and the parsed /__metrics table with auto-refresh. A Request trace section demonstrates structured logging: sanitized x-request-id echo plus the completion log line with requestId and duration.",
     highlights: [
-      "ops.enabled=true with ops.secure=\"jwt\": every ops route answers 401 without the workspace JWT; only /__metrics sits outside the policy (documented on the page).",
+      "ops.enabled=true with ops.secure=\"jwt\": every ops route answers 401 without the workspace JWT; since framework 1.4.0 (E7, ADR-019) that includes the /__metrics exposition mounted outside the contextRoot.",
       "Two demo HealthContributors (addHealthContributor) make readiness operable: fail turns /__health into 503 while liveness.alive stays true; hang proves the per-contributor timeout (ADR-017).",
       "Redaction is visible, not promised: /__health and /__services never serialize service instances, /__config masks secret|password|token|key and all auth.basic.users values.",
       "/__loglevel PUT switches the runtime to debug, the trace probe's DEBUG line lands in the application log tail, and the auto-restore button puts the baseline level back.",

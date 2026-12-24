@@ -143,9 +143,11 @@ endpoints as one cockpit with the workspace JWT. The demo config ships
 `ops.enabled=true` with `ops.secure="jwt"`, so the hardened policy from the
 security chain is shown, not bypassed: every ops route (health, services,
 routes, config, loglevel GET+PUT, logs) answers 401 without a bearer token,
-and the page has a button that probes exactly that. Only `/__metrics` is an
-unauthenticated read - it is mounted outside the contextRoot and outside the
-ops policy, and the page copy says so.
+and the page has a button that probes exactly that. The `/__metrics`
+exposition is covered by the same policy: with the E7 hardening (framework
+1.4.0, ADR-019) the ops security chain wraps it even though it is mounted
+outside the contextRoot, so it answers 401 without a token and serves the
+Prometheus text with one.
 
 The readiness half of `/__health` is operable through two explicit
 `addHealthContributor` probes registered by
@@ -190,19 +192,22 @@ cannot be sent through a browser `fetch` at all (illegal header bytes), so
 the unsafe preset uses HTTP-legal characters that the allowlist still
 rejects (space, `!`, `<`, `>`, `#`).
 
-One bootstrap detail matters for `/__config`: `createServer()` initializes
-the framework config singleton only when it receives a config file path, and
-`/__config` reads exactly that singleton. Because this app injects absolute
-`controllersPath` and job module paths, `main.ts` snapshots the resolved
-config to `apps/server/.runtime/middleware.resolved.json` (gitignored) and
-passes that path - otherwise `/__config` answers 500 "Configuration not
-initialized". A framework-side follow-up (reading `app.locals.config`
-instead) would remove the need for the snapshot.
+The bootstrap is the object form: `main.ts` loads
+`apps/server/config/middleware.config.json`, injects absolute
+`controllersPath` plus absolute job and plugin module paths, and hands the
+resolved `AppConfig` straight to `createServer()`. Since the F2 fix
+(framework 1.4.0) that is the documented way: `GET /__config` reads the
+config from `app.locals.config` and only falls back to the framework config
+singleton when nothing is mounted there. The earlier workaround - snapshotting
+the resolved config to `apps/server/.runtime/middleware.resolved.json`
+(gitignored) purely to initialize that singleton - is removed; the object
+bootstrap answers 200 without it.
 
 ## EX5 Verification
 
-`scripts/smoke-ops-console.mjs` runs against a started server (31 checks):
-all seven ops paths answer 401 without a token; both contributors are visible
+`scripts/smoke-ops-console.mjs` runs against a started server (32 checks):
+all eight ops paths - including the `/__metrics` route outside the
+contextRoot - answer 401 without a token; both contributors are visible
 as `source: contributor`; the fail mode flips `/__health` to 503 with the
 name in `failedDependencies` and `liveness.alive: true`, healthy flips back
 to 200; the hang mode answers with the `timed out after 300ms` detail; the
@@ -212,7 +217,7 @@ echo, the stripped unsafe echo (`ex5!!<> trace #demo` to `ex5tracedemo`),
 the 200-character cap, the UUID fallback, and the structured completion line
 with `requestId` and `duration`; redaction asserts masked `auth.jwt.secret`
 and `auth.basic.users` plus metadata-only `/__services` entries; `/__metrics`
-serves `http_requests_total` and `process_*` metrics without auth.
+serves `http_requests_total` and `process_*` metrics with the ops token.
 
 ```bash
 node scripts/smoke-ops-console.mjs   # terminal 2, ~25s
@@ -243,8 +248,8 @@ Key implementation points:
   oracle for exactly that invariant (chained into `check:structure`)
 - the preview request-id fallback generates a real UUIDv4, format-identical
   to the live server (Giovanni EX5R N3)
-- the `/__config` panel states the config-singleton gap (Giovanni EX5R N2)
-  next to the redacted snapshot
+- the `/__config` panel explains the F2 read path (`app.locals.config` with
+  singleton fallback) next to the redacted snapshot
 - `scripts/capture-preview.mjs` recorded all `content/preview/*.json`
-  mocks from a live run on 2026-12-24 (framework 1.4.0-beta); re-run it
+  mocks from a live run on 2026-12-24 (framework 1.4.0); re-run it
   after demo, framework, or config changes

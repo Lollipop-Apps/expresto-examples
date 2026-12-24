@@ -123,7 +123,7 @@ export function useOpsConsoleRuntime(token: string): OpsConsoleState {
 
   const refreshMetrics = useCallback(async () => {
     try {
-      const rows = await loadMetricsRows();
+      const rows = await loadMetricsRows(token);
 
       setMetricsRows(rows);
       setMetricsUpdatedAt(new Date().toISOString());
@@ -133,7 +133,7 @@ export function useOpsConsoleRuntime(token: string): OpsConsoleState {
         error instanceof Error ? error.message : "The metrics endpoint could not be read."
       );
     }
-  }, []);
+  }, [token]);
 
   useEffect(() => {
     let cancelled = false;

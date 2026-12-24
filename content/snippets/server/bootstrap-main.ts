@@ -18,8 +18,11 @@ async function main(): Promise<void> {
   });
 
   const config = await loadConfig();
-  const resolvedConfigPath = await writeResolvedConfig(config);
-  const runtime = await createServer(resolvedConfigPath);
+  // Object bootstrap: since the F2 fix (framework 1.4.0) GET /__config reads
+  // app.locals.config with the framework singleton as fallback, so passing
+  // the resolved AppConfig directly is fully supported - no config-file
+  // snapshot needed.
+  const runtime = await createServer(config);
   const host = runtime.config.host ?? "0.0.0.0";
 
   bindCoreFeatureRuntime(runtime.config, runtime.services, runtime.eventBus);

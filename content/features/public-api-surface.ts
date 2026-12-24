@@ -227,7 +227,7 @@ export type ApiBoundaryCard = {
 export const apiBoundaryCards: ApiBoundaryCard[] = [
   {
     label: "Ops endpoints live on the Metrics page",
-    note: "GET /__health (liveness plus readiness, 503 on a sick dependency), /__services, GET/PUT /__loglevel (runtime-only), /__metrics, /__routes, /__config, and /__logs are demonstrated live on the Metrics & Observability page. The ops surface is fail-closed without a token and its redaction never serialises service instances. Since the F2 fix, /__config also answers 200 for createServer(AppConfig) object bootstraps, not just singleton configs."
+    note: "GET /__health (liveness plus readiness, 503 on a sick dependency), /__services, GET/PUT /__loglevel (runtime-only), /__metrics, /__routes, /__config, and /__logs are demonstrated live on the Metrics & Observability page. The ops surface is fail-closed without a token (since framework 1.4.0 this covers /__metrics too, E7/ADR-019) and its redaction never serialises service instances. Since the F2 fix, /__config also answers 200 for createServer(AppConfig) object bootstraps, not just singleton configs."
   },
   {
     label: "Plugin surface lives on the Plugin System page",

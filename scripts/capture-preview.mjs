@@ -176,7 +176,7 @@ async function run() {
       fetchJson("/api/__routes", { token }),
       fetchJson("/api/__config", { token }),
       fetchJson("/api/__loglevel", { token }),
-      fetchText("/__metrics"),
+      fetchText("/__metrics", { token }),
       fetchText("/api/__logs/application?lines=300", { token }),
       fetchJson("/api/plugins-demo/", { token })
     ]);

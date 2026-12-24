@@ -1,4 +1,4 @@
-import { LifecycleHook, hookManager, type AppConfig, type EventBus } from "expresto-server";
+import { LifecycleHook, hookManager, signToken, type AppConfig, type EventBus } from "expresto-server";
 
 import { getSchedulerDemoSnapshot, type SchedulerDemoSnapshot } from "./scheduler-demo.js";
 
@@ -209,7 +209,21 @@ async function loadMetricsPreview(config: AppConfig): Promise<LiveDemoRuntimeRes
   const metricsUrl = `http://${resolveMetricsHost(config)}:${config.port}${endpointPath}`;
 
   try {
-    const response = await fetch(metricsUrl);
+    // E7 hardening (framework 1.4.0, ADR-019): the metrics exposition is
+    // covered by the ops security chain, so even this loopback read of the
+    // app's own endpoint needs a bearer token. The server signs a
+    // short-lived internal token with the configured jwt secret; setups
+    // without jwt auth (ops.secure = "none") keep reading unauthenticated.
+    const jwt = config.auth?.jwt;
+    const headers: Record<string, string> = {};
+
+    if (jwt?.enabled && jwt.secret) {
+      const token = await signToken({ sub: "live-demo-metrics" }, jwt.secret, jwt.algorithm, "1m");
+
+      headers.Authorization = `Bearer ${token}`;
+    }
+
+    const response = await fetch(metricsUrl, { headers });
 
     if (!response.ok) {
       throw new Error(`Metrics endpoint returned ${response.status}.`);

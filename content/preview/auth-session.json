@@ -19,10 +19,10 @@
       "username": "demo"
     },
     "expiresIn": "1h",
-    "issuedAt": "2026-12-24T06:53:10.108Z",
+    "issuedAt": "2026-12-24T16:01:36.886Z",
     "mode": "preview",
     "source": "content/preview/auth-session.json",
-    "token": "eyJhbGciOiJIUzI1NiJ9.eyJhdXRoIjoiand0IiwiZGlzcGxheU5hbWUiOiJEZW1vIFVzZXIiLCJtb2RlIjoic2VydmVyIiwicm9sZSI6ImRlbW8tYWRtaW4iLCJzY29wZSI6WyJleGFtcGxlczpyZWFkIiwiZXhhbXBsZXM6cHJldmlldyIsImV4YW1wbGVzOm5hdmlnYXRlIl0sInN1YiI6ImRlbW8iLCJ1c2VybmFtZSI6ImRlbW8iLCJleHAiOjE3OTgwOTg3OTB9.gi-yImdN9ct1yETmdcxEBQroUh5Ki-BE9h7Q3-RYB90",
+    "token": "eyJhbGciOiJIUzI1NiJ9.eyJhdXRoIjoiand0IiwiZGlzcGxheU5hbWUiOiJEZW1vIFVzZXIiLCJtb2RlIjoic2VydmVyIiwicm9sZSI6ImRlbW8tYWRtaW4iLCJzY29wZSI6WyJleGFtcGxlczpyZWFkIiwiZXhhbXBsZXM6cHJldmlldyIsImV4YW1wbGVzOm5hdmlnYXRlIl0sInN1YiI6ImRlbW8iLCJ1c2VybmFtZSI6ImRlbW8iLCJleHAiOjE3OTgxMzE2OTZ9.ZlHAPNsjF0e9NkNcTmuRmECaFZ40TA8I-LARAt8ln2w",
     "tokenType": "Bearer",
     "user": {
       "displayName": "Demo User",
