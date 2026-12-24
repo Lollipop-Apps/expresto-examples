@@ -2,12 +2,24 @@
 //
 // For every snippet-registry entry whose sourceLabel claims "Current
 // implementation", re-quote the snippet file VERBATIM from its source file:
-// each block (split at standalone "..." lines) is located in the source by
-// matching trimmed first/last lines, and the source lines (with their real
-// indentation) replace the block. Meta header comments ("// Excerpt of ...",
-// "// apps/...") are dropped because they do not exist in the source.
+// each block (split at standalone "..." lines) is located in the source, and
+// the source lines (with their real indentation) replace the block. Meta
+// header comments ("// Excerpt of ...", "// apps/...") are dropped because
+// they do not exist in the source.
+//
+// Anchoring is EXACT by design: a block matches only at a source position
+// where the span has exactly the block's length and EVERY line equals the
+// block line (trimmed). An earlier bug anchored only on first+last line and
+// accepted a span up to 6 lines shorter, so a block ending on a generic
+// token like "}" matched far too early and the rewrite silently TRUNCATED
+// live demo content while reporting success (t_a86509f2, 24.12.). A block
+// that cannot be anchored verbatim is now a hard failure: it is listed as
+// "FAIL ...", the entry is not rewritten, and the script exits 1. Never
+// reintroduce length tolerance - a shorter span means lost content.
 //
 // Usage: node scripts/regenerate-snippets.mjs [--dry]
+// Exit code: 0 = every "Current implementation" block re-quoted verbatim,
+// 1 = at least one block could not be anchored (FAIL lines on stdout).
 
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -63,15 +75,21 @@ function isMetaHeader(line) {
 
 function findBlockRange(sourceLines, blockLines, fromIndex) {
   const first = blockLines[0].trim();
-  const last = blockLines[blockLines.length - 1].trim();
+  const span = blockLines.length;
 
-  for (let i = fromIndex; i < sourceLines.length; i += 1) {
+  // Exact verbatim anchor: same length AND every line equal (trimmed).
+  // No length tolerance - a span shorter than the block would silently
+  // truncate content, a longer one would quote lines the block never had.
+  for (let i = fromIndex; i + span <= sourceLines.length; i += 1) {
     if (sourceLines[i].trim() !== first) continue;
-    for (let end = i; end < sourceLines.length; end += 1) {
-      if (sourceLines[end].trim() !== last) continue;
-      if (end - i + 1 < blockLines.length - 6 || end - i + 1 > blockLines.length + 60) continue;
-      return [i, end];
+    let matches = true;
+    for (let k = 1; k < span; k += 1) {
+      if (sourceLines[i + k].trim() !== blockLines[k].trim()) {
+        matches = false;
+        break;
+      }
     }
+    if (matches) return [i, i + span - 1];
   }
 
   return null;
@@ -122,3 +140,4 @@ for (const entry of entries) {
 
 console.log(`${dryRun ? "[dry] " : ""}rewritten: ${rewritten.length}/${entries.length}`);
 for (const failure of failures) console.log(`FAIL ${failure}`);
+if (failures.length > 0) process.exitCode = 1;
