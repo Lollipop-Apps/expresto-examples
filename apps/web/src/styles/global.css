@@ -689,6 +689,11 @@ a {
   overflow-wrap: anywhere;
 }
 
+.widget-source {
+  justify-self: start;
+  margin-top: 0;
+}
+
 .snippet-block,
 .token-viewer {
   width: 100%;

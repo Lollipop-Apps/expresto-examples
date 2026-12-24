@@ -77,6 +77,33 @@ Current stronger AP4 coverage:
 The remaining pages use the same template with current repository status, code examples, and
 documentation notes until their dedicated implementation package is completed.
 
+### 6. Page-Per-Component Structure (EXR Refactor)
+
+The original shell rendered every feature demo inside one `renderFeatureDemo` if-chain with
+twelve positional arguments. That chain is gone. The workspace is now structured as follows.
+
+- `apps/web/src/features/pages/<page-id>/<Page>Page.tsx`: one component per feature page
+  (overview, bootstrap, controllers, security, lifecycle-hooks, service-registry, event-system,
+  scheduler, websocket, metrics, public-api, plus a generic fallback).
+- `apps/web/src/features/pages/page-registry.ts`: maps `feature.id` to the page component and
+  falls back to `GenericFeaturePage` for unknown ids.
+- `apps/web/src/features/shell/ProtectedShell.tsx`: only application chrome, navigation, the
+  page header, and the utility rail. It no longer contains page markup.
+- `apps/web/src/features/hooks/`: the two typed data hooks `useCoreFeatureRuntime` and
+  `useLiveDemoRuntime` own all runtime fetching and polling. Page components receive typed
+  slices (`FeaturePageProps`) only. The live-demo hook contains a single transport seam: the
+  later Socket.IO bridge (EX2) replaces the polling loop inside that hook, and no page
+  component changes.
+- `apps/web/src/features/widgets/`: the shared widget trio `StatusStrip` (status cards with
+  live values), `EventFeed` (append-only capped feed, one entry with source and time), and
+  `SnippetCard` (real repository code with a copy button), plus the `PageStatePanel` and
+  `RuntimeStatePanel` helpers. Live and preview mode render the same trio; only the data
+  source and the `LIVE`/`PREVIEW` source chip (derived from the runtime snapshot mode) differ.
+
+Before/after equivalence of the refactor was proven with a server-side rendering harness that
+rendered the old if-chain and the new page components with identical props across all pages
+and all load states: the markup is byte-identical except for the added source chips.
+
 ## Result
 
 AP4 establishes the stable frontend structure that later packages can fill with deeper runtime

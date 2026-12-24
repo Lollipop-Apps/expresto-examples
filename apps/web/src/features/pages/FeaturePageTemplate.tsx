@@ -1,16 +1,12 @@
 import type { ReactNode } from "react";
 
+import { formatStatusLabel } from "../../lib/display";
 import type { RuntimeSnapshot } from "../../lib/runtime-snapshot";
 import type { FeatureMenuItem } from "../../lib/session";
+import { PageStatePanel } from "../widgets/PageStatePanel";
+import { SnippetCard } from "../widgets/SnippetCard";
 import { DocumentationNoteCard } from "./DocumentationNoteCard";
 import type { FeaturePageDescriptor } from "./feature-page-content";
-import { SnippetCard } from "./SnippetCard";
-
-type PageStatePanelProps = {
-  body: string;
-  tone?: "default" | "error" | "loading";
-  title: string;
-};
 
 type FeaturePageTemplateProps = {
   demoContent: ReactNode;
@@ -19,30 +15,7 @@ type FeaturePageTemplateProps = {
   runtimeSnapshot: RuntimeSnapshot | null;
 };
 
-function formatStatusLabel(value: string): string {
-  if (value === "implemented") {
-    return "Implemented";
-  }
-
-  if (value === "planned") {
-    return "Planned";
-  }
-
-  return value;
-}
-
-export function PageStatePanel({
-  body,
-  tone = "default",
-  title
-}: PageStatePanelProps) {
-  return (
-    <div className={`state-panel state-panel--${tone}`}>
-      <strong>{title}</strong>
-      <p>{body}</p>
-    </div>
-  );
-}
+export { PageStatePanel };
 
 export function FeaturePageTemplate({
   demoContent,
