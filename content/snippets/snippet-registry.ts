@@ -19,6 +19,8 @@ import opsTraceHandlerSnippet from "./server/ops-trace-handler.ts?raw";
 import pluginConfigBlockSnippet from "./server/plugin-config-block.ts?raw";
 import pluginDemoPluginSnippet from "./server/plugin-demo-plugin.ts?raw";
 import pluginRollbackScenarioSnippet from "./server/plugin-rollback-scenario.ts?raw";
+import publicApiClockJobSnippet from "./server/clock-demo-job-full.ts?raw";
+import publicApiSystemControllerSnippet from "./server/system-controller-full.ts?raw";
 import registryLifecycleSnippet from "./server/registry-lifecycle.ts?raw";
 import schedulerReliabilityConfigSnippet from "./server/scheduler-reliability-config.ts?raw";
 import schedulerReliabilityLibSnippet from "./server/scheduler-reliability-lib.ts?raw";
@@ -436,6 +438,26 @@ const snippetRegistry = {
     language: "json",
     sourceLabel: "Documented variant (framework docs)",
     code: clusteringConfigSnippet.trim()
+  },
+  "public-api.controller-file": {
+    title: "Controller authoring file (complete)",
+    description:
+      "The complete controller the workspace's bootstrap metadata comes from: the documented simple contract - a default export with route plus handlers[], typed through ExtRequest/ExtResponse. Verbatim copy of the live file.",
+    emphasis: "current",
+    filePath: "apps/server/src/controllers/system.controller.ts",
+    language: "ts",
+    sourceLabel: "Current implementation (full file)",
+    code: publicApiSystemControllerSnippet.trim()
+  },
+  "public-api.job-file": {
+    title: "Scheduler job authoring file (complete)",
+    description:
+      "The complete clockDemo job: a SchedulerModule with an id and run(ctx, options), using the full HookContext facets (ctx.logger, ctx.eventBus) plus the stable createEventPayload helper. Verbatim copy of the live file.",
+    emphasis: "current",
+    filePath: "apps/server/src/jobs/clockDemo.job.ts",
+    language: "ts",
+    sourceLabel: "Current implementation (full file)",
+    code: publicApiClockJobSnippet.trim()
   }
 } satisfies Record<string, SharedSnippetDescriptor>;
 

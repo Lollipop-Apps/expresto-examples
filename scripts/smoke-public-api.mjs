@@ -1,0 +1,153 @@
+// AP8/EX6 smoke: proves the Public API & Contracts page renders and ships.
+//
+// The kanban workers run headless (no browser approval), so render evidence
+// comes from three layers instead:
+//   1. SSR render  - the real React components (shell, template, page) render
+//      to HTML through react-dom/server, asserting the reference surface,
+//      the stable-vs-internal badges, the release deltas, the snippet headers,
+//      and that live and preview render the identical static page.
+//   2. Live server - the served bundle at http://127.0.0.1:3100/ must carry
+//      the page strings (navigation content ships through navigation.json).
+//   3. Committed preview - preview/index.html must reference a bundle that
+//      carries the same page strings.
+//
+// Usage: node scripts/smoke-public-api.mjs [baseUrl]
+
+import { build } from "esbuild";
+import { mkdtempSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+
+const repoRoot = path.resolve(import.meta.dirname, "..");
+const baseUrl = process.argv[2] ?? "http://127.0.0.1:3100";
+
+const failures = [];
+
+function check(label, ok, detail = "") {
+  console.log(`${ok ? "PASS" : "FAIL"}  ${label}${detail ? ` (${detail})` : ""}`);
+  if (!ok) {
+    failures.push(label);
+  }
+}
+
+// --- Layer 1: server-side render of the real components ---------------------
+
+const rawPlugin = {
+  name: "raw-imports",
+  setup(build) {
+    build.onResolve({ filter: /\?raw$/ }, args => ({
+      path: path.resolve(args.resolveDir, args.path.replace(/\?raw$/, "")),
+      namespace: "raw-file"
+    }));
+    build.onLoad({ filter: /.*/, namespace: "raw-file" }, async args => ({
+      contents: `export default ${JSON.stringify(await readFile(args.path, "utf8"))};`,
+      loader: "js"
+    }));
+  }
+};
+
+const outfile = path.join(mkdtempSync(path.join(os.tmpdir(), "ex6-ssr-")), "render.mjs");
+
+await build({
+  absWorkingDir: repoRoot,
+  bundle: true,
+  entryPoints: [path.join(repoRoot, "scripts/fixtures/public-api-ssr-entry.tsx")],
+  format: "esm",
+  jsx: "automatic",
+  logLevel: "silent",
+  outfile,
+  banner: {
+    // Bundling CJS react-dom/server into ESM needs a real require for the
+    // node builtins it pulls in (util, stream, ...).
+    js: "import{createRequire as __cr}from'node:module';const require=__cr(import.meta.url);"
+  },
+  platform: "node",
+  plugins: [rawPlugin],
+  target: "node20"
+});
+
+const { renderPublicApiSurface } = await import(pathToFileURL(outfile).href);
+const rendered = renderPublicApiSurface();
+
+const surfaceMarkers = [
+  "Surface as of",
+  // SSR splits adjacent JSX text with comment separators, so check the parts.
+  "expresto-server@",
+  "1.4.0-beta",
+  "createServer",
+  "runtime.getSocketServer()",
+  "initConfig",
+  "pending publish",
+  "artifact-only",
+  "What changed since 1.0.0-beta",
+  "provider_error leader-lock handling",
+  "websocket.enabled is not supported with cluster.enabled"
+];
+
+for (const marker of surfaceMarkers) {
+  check(`page renders: ${marker}`, rendered.demo.includes(marker));
+}
+
+check(
+  "page renders every export group",
+  ["Runtime bootstrap", "Hooks", "Events", "Services", "Plugins", "Errors", "JWT helpers", "Logging &amp; request context", "Config &amp; authoring types"].every(group => rendered.demo.includes(group))
+);
+
+const snippetHeaders = [
+  "apps/server/src/controllers/system.controller.ts",
+  "apps/server/src/jobs/clockDemo.job.ts",
+  "apps/server/src/lib/core-feature-demo.ts",
+  "apps/server/src/plugins/plugin-demo.plugin.ts"
+];
+
+for (const header of snippetHeaders) {
+  check(`template shows snippet source: ${header}`, rendered.template.includes(header));
+}
+
+check("template renders copy buttons", (rendered.template.match(/Copy code/g) ?? []).length >= 5,
+  `${(rendered.template.match(/Copy code/g) ?? []).length} buttons`);
+check("snippet code is real", rendered.template.includes("getCoreFeatureRuntime().config.controllersPath"));
+check("plugin snippet carries the plugin contract", rendered.template.includes("registerService"));
+
+check("shell navigation lists the page", rendered.shell.includes("Public API &amp; Contracts"));
+check("shell marks it implemented", /Implemented/i.test(rendered.shell));
+check("old planned stub is gone", !rendered.shell.includes("Public API page is planned"));
+check("live and preview render identical static content", rendered.demoLive === rendered.demoPreview);
+
+// --- Layer 2: live server bundle --------------------------------------------
+
+// The demo runtime serves the built app at /index.html (root / stays 404).
+const pageHtml = await (await fetch(`${baseUrl}/index.html`)).text();
+const liveAsset = pageHtml.match(/\/assets\/index-[^"']+\.js/)?.[0];
+check("live index references a hashed bundle", Boolean(liveAsset), liveAsset ?? "no asset");
+
+if (liveAsset) {
+  const liveBundle = await (await fetch(`${baseUrl}${liveAsset}`)).text();
+  check("live bundle carries the reference surface",
+    liveBundle.includes("Surface as of") && liveBundle.includes("pending publish"));
+  check("live bundle carries the release deltas",
+    liveBundle.includes("What changed since 1.0.0-beta"));
+}
+
+const healthResponse = await fetch(`${baseUrl}/api/system/health`);
+check("live runtime healthy", healthResponse.ok, `HTTP ${healthResponse.status}`);
+
+// --- Layer 3: committed preview bundle ---------------------------------------
+
+const previewRoot = path.join(repoRoot, "preview");
+const previewHtml = await readFile(path.join(previewRoot, "index.html"), "utf8");
+const previewAsset = previewHtml.match(/\.\/assets\/index-[^"']+\.js/)?.[0];
+check("preview index references a hashed bundle", Boolean(previewAsset), previewAsset ?? "no asset");
+
+if (previewAsset) {
+  const previewBundle = await readFile(path.join(previewRoot, previewAsset.replace(/^\.\//, "")), "utf8");
+  check("preview bundle carries the reference surface",
+    previewBundle.includes("Surface as of") && previewBundle.includes("pending publish"));
+  check("preview bundle carries the authoring snippet headers",
+    previewBundle.includes("apps/server/src/jobs/clockDemo.job.ts"));
+}
+
+console.log(failures.length === 0 ? "\nPublic API page smoke: ALL CHECKS PASSED" : `\nPublic API page smoke: ${failures.length} FAILURES`);
+process.exit(failures.length === 0 ? 0 : 1);

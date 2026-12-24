@@ -153,15 +153,18 @@ Preview mode:
 | AP5 | implemented | shared content system for page copy, local snippets, copy actions, curated references, and preview demo data | `docs/ap5-content-system.md` |
 | AP6 | implemented | core pages for routing, security, hooks, services, and EventBus flows | `docs/ap6-core-pages.md` |
 | AP7 | implemented | live demos for scheduler, WebSocket, and observability: scheduler clock job, live-demo snapshot endpoint, backend feed, metrics preview, and the JWT-protected Socket.IO bridge relaying ticks and EventBus messages into the UI | `docs/ap7-live-demos.md` |
-| AP8 | open | public API and stable contracts as reference pages | roadmap section below |
+| AP8 | implemented | public API and stable contracts as a reference page: grounded export surface as of 1.4.0-beta with stable-vs-internal marking, release deltas since 1.0.0-beta, and authoring snippets for controller, job, hook, service, and plugin | `docs/ap8-public-api.md` |
 | AP9 | open | QA, tests, preview validation, and final documentation | roadmap section below |
 
 ### Next Focus
 
-AP7 is delivered; AP8 (public API and stable contracts pages) is the next
-delivery target. The EX3 security lab (security hook pipeline trace,
-resource authorization demo, WebSocket rate limiting, and handshake token
-sources) is delivered on top of AP6/AP7; see `docs/ap-security.md`.
+AP8 is delivered; AP9 (QA, tests, preview validation, and final
+documentation) is the next delivery target. The EX3 security lab (security
+hook pipeline trace, resource authorization demo, WebSocket rate limiting,
+and handshake token sources) is delivered on top of AP6/AP7; see
+`docs/ap-security.md`. The EXP plugin demo and the EX6 public API reference
+page are delivered on top of AP8; see `docs/ap8-plugin-demo.md` and
+`docs/ap8-public-api.md`.
 
 Current focus:
 

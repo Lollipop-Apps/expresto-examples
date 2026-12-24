@@ -705,5 +705,69 @@ export const featurePageContent: Record<string, AuthoredFeaturePageContent> = {
         ...docsReference("Security docs", "security.md")
       }
     ]
+  },
+  "public-api": {
+    eyebrow: "Reference",
+    intro: "The supported expresto-server package surface, versioned as of 1.4.0-beta.",
+    description:
+      "The reference page groups every documented package-root export the way public-api.md does (bootstrap, hooks, events, services, plugins, errors, JWT, logging/request-context, config and authoring types), marks each name stable, runtime contract, artifact-only, or pending publish, and grounds every authoring pattern in a snippet from this repository's real implementation.",
+    highlights: [
+      "Every entry was cross-checked against the installed npm artifact's export list, not against memory: the doc rule is that anything not in the stable list is internal.",
+      "initConfig is shown honestly: public on framework main since the F2 fix, but not exported by the installed 1.4.0-beta artifact and not yet in the doc's stable list.",
+      "What changed since 1.0.0-beta reads as release notes: WebSocket accessor (1.0.0-beta.1), plugins and clustering (1.1.0-beta line), scheduler reliability, registry lifecycle, security hooks, WebSocket rate limiting, and structured logging (1.4.0-beta).",
+      "The ops endpoints and the plugin witness are documented by reference to the Metrics & Observability and Plugin System pages instead of being duplicated here.",
+      "The page is fully static, so live and preview mode render the identical reference surface."
+    ],
+    demo: {
+      status: "implemented",
+      title: "Static reference surface",
+      summary:
+        "Grouped export tables with per-entry status badges, a release-delta table since 1.0.0-beta, and three honest boundary cards (ops by reference, plugin surface by reference, the websocket-plus-cluster startup rejection).",
+      bullets: [
+        "Nine groups mirroring the public-api.md section order, each entry carrying its doc anchor",
+        "Stable versus runtime-contract versus artifact-only versus pending-publish marking per name",
+        "Authoring snippets for controller, scheduler job, lifecycle hook, registered service, and plugin - every file path resolves to a real file in apps/server/src/",
+        "No fetches: the page renders identically in live and preview mode"
+      ]
+    },
+    codeExamples: [
+      {
+        type: "shared-snippet",
+        snippetId: "public-api.controller-file"
+      },
+      {
+        type: "shared-snippet",
+        snippetId: "public-api.job-file"
+      },
+      {
+        type: "shared-snippet",
+        snippetId: "hooks.registration"
+      },
+      {
+        type: "shared-snippet",
+        snippetId: "services.registry"
+      },
+      {
+        type: "shared-snippet",
+        snippetId: "plugins.demo-plugin"
+      }
+    ],
+    documentation: [
+      {
+        title: "The stable v1.x surface",
+        body: "public-api.md defines the supported package entrypoints and states the rule this page follows: anything not listed there is internal and importing it is unsupported in v1.x.",
+        ...docsReference("Public API docs", "public-api.md")
+      },
+      {
+        title: "Release history",
+        body: "releases.md carries the per-version feature sets behind the What-changed-since-1.0.0-beta table, including the 1.4.0-beta publish on 2026-12-24 that made Packages 5 and 6 installable.",
+        ...docsReference("Release notes docs", "releases.md")
+      },
+      {
+        title: "Compatibility rules",
+        body: "The versioning policy governs which of these exports may change: additive within v1.x only, with removals reserved for a major release.",
+        ...docsReference("Versioning policy docs", "versioning-policy.md")
+      }
+    ]
   }
 };
