@@ -690,6 +690,18 @@ code {
   margin: 0.85rem 0 0.35rem;
 }
 
+.feature-card__cta {
+  display: inline-block;
+  color: var(--accent-primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.feature-card__cta:hover {
+  text-decoration: underline;
+}
+
 .source-chip {
   margin-top: 1rem;
   background: var(--surface-muted);

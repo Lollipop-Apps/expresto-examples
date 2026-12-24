@@ -37,6 +37,20 @@ export function App() {
     document.title = APP_TITLE;
   }, []);
 
+  // Anchor links (for example the overview cards) navigate through the hash.
+  useEffect(() => {
+    const onHashChange = () => {
+      const featureId = resolveFeatureFromHash(session?.features ?? []);
+
+      if (featureId) {
+        setSelectedFeatureId(featureId);
+      }
+    };
+
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, [session]);
+
   useEffect(() => {
     let cancelled = false;
 

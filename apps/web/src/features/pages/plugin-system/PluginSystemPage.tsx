@@ -181,7 +181,7 @@ export function PluginSystemPage({ live, runtimeSnapshot, session }: FeaturePage
 
       <EventFeed
         cap={10}
-        emptyBody="The plugin has not recorded a lifecycle event yet."
+        emptyBody="The plugin has not recorded a lifecycle event yet. Trigger any demo request (for example a login) and the authorize decisions stream in here."
         emptyTitle="No plugin lifecycle events"
         entries={lifecycle.trace.map((entry, index) => ({
           detail: entry.detail,

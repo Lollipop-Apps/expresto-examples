@@ -10,6 +10,10 @@ export function OverviewPage({ session }: FeaturePageProps) {
           <h3>{entry.title}</h3>
           <p>{entry.summary}</p>
           <span className="source-chip">Status: {formatStatusLabel(entry.status)}</span>
+          {/* F20: the overview links the core action of every page. */}
+          <a className="feature-card__cta" href={`#${entry.id}`}>
+            Open {entry.title}
+          </a>
         </article>
       ))}
     </div>
