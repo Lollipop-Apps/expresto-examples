@@ -5,6 +5,24 @@ import { getLiveDemoSocketBridgeState } from "./live-demo-socket-bridge.js";
 
 export { EVENT_SYSTEM_DEMO_EVENT_NAME, SCHEDULER_TICK_EVENT } from "./live-demo-events.js";
 
+export type LiveDemoRateLimitSnapshot = {
+  action: string;
+  enabled: boolean;
+  maxConnectionsPerIp: number | null;
+  maxMessagesPerSocket: number | null;
+  windowMs: number;
+};
+
+export type LiveDemoRateLimitedEntry = {
+  action: string;
+  count: number;
+  limit: number;
+  recordedAt: string;
+  scope: string;
+  summary: string;
+  windowMs: number;
+};
+
 export type LiveDemoRuntimeResponse = {
   metrics: {
     endpointPath: string;
@@ -28,7 +46,7 @@ export type LiveDemoRuntimeResponse = {
   };
   transport: {
     messages: Array<{
-      kind: "clock-tick" | "event-bus-demo";
+      kind: "clock-tick" | "event-bus-demo" | "rate-limited";
       recordedAt: string;
       source: string;
       summary: string;
@@ -41,8 +59,12 @@ export type LiveDemoRuntimeResponse = {
     authMode: string;
     bridgeAttached: boolean;
     connectedClients: number;
+    lastTokenSource: string | null;
     note: string;
     path: string;
+    rateLimit: LiveDemoRateLimitSnapshot;
+    rateLimitedEvents: number;
+    recentRateLimits: LiveDemoRateLimitedEntry[];
     rejectedHandshakes: number;
     status: string;
   };
@@ -118,6 +140,19 @@ class LiveDemoFeedService {
         recordedAt,
         source: payload.source ?? LIVE_DEMO_SOURCE,
         summary: `clock-tick · ${timeLabel} · scheduler`
+      },
+      MAX_TRANSPORT_MESSAGES
+    );
+  }
+
+  recordRateLimited(entry: LiveDemoRateLimitedEntry): void {
+    this.transportMessages = this.prependLimited(
+      this.transportMessages,
+      {
+        kind: "rate-limited",
+        recordedAt: entry.recordedAt,
+        source: LIVE_DEMO_SOURCE,
+        summary: entry.summary
       },
       MAX_TRANSPORT_MESSAGES
     );
@@ -207,6 +242,31 @@ async function loadMetricsPreview(config: AppConfig): Promise<LiveDemoRuntimeRes
   }
 }
 
+type RateLimitedEventPayload = {
+  action?: string;
+  count?: number;
+  limit?: number;
+  scope?: string;
+  ts?: string;
+  windowMs?: number;
+};
+
+function toRateLimitSnapshot(config: AppConfig | null): LiveDemoRateLimitSnapshot {
+  const rateLimit = config?.websocket?.rateLimit;
+
+  return {
+    action: rateLimit?.action ?? "disconnect",
+    enabled: Boolean(rateLimit?.enabled),
+    maxConnectionsPerIp: rateLimit?.maxConnectionsPerIp ?? null,
+    maxMessagesPerSocket: rateLimit?.maxMessagesPerSocket ?? null,
+    windowMs: rateLimit?.windowMs ?? 60000
+  };
+}
+
+function rateLimitedSummary(payload: RateLimitedEventPayload): string {
+  return `rate-limit · scope=${payload.scope ?? "message"} · action=${payload.action ?? "unknown"} · ${payload.count ?? 0}/${payload.limit ?? 0} messages per ${payload.windowMs ?? 0}ms`;
+}
+
 export function registerLiveDemoHooks(): void {
   if (liveDemoHooksRegistered) {
     return;
@@ -231,6 +291,19 @@ export function bindLiveDemoRuntime(config: AppConfig, eventBus: EventBus): void
   });
   eventBus.on<EventBusMessagePayload>(EVENT_SYSTEM_DEMO_EVENT_NAME, payload => {
     liveDemoFeedService.recordEventBusMessage(payload);
+  });
+  // Rate-limit policy events belong in the shared backend feed too, so the
+  // polling fallback shows the same events as the Socket.IO relay.
+  eventBus.on<RateLimitedEventPayload>("expresto-server.websocket.ratelimited", payload => {
+    liveDemoFeedService.recordRateLimited({
+      action: payload.action ?? "unknown",
+      count: payload.count ?? 0,
+      limit: payload.limit ?? 0,
+      recordedAt: payload.ts ?? new Date().toISOString(),
+      scope: payload.scope ?? "message",
+      summary: rateLimitedSummary(payload),
+      windowMs: payload.windowMs ?? 0
+    });
   });
 
   liveDemoRuntimeBound = true;
@@ -274,10 +347,14 @@ export async function getLiveDemoRuntime(): Promise<LiveDemoRuntimeResponse> {
       authMode: liveDemoRuntimeConfig?.auth?.jwt?.enabled ? "jwt" : "not configured",
       bridgeAttached: bridge.attached,
       connectedClients: bridge.connectedClients,
+      lastTokenSource: bridge.lastTokenSource,
       note: bridge.attached
-        ? "Scheduler ticks and EventBus messages are relayed over the JWT-protected shared Socket.IO server."
+        ? "Scheduler ticks and EventBus messages are relayed over the JWT-protected shared Socket.IO server. Rate limiting applies only after successful handshake authentication (ADR-015)."
         : "runtime.getSocketServer() returned undefined; enable websocket.enabled to activate the bridge and keep the UI on its polling fallback.",
       path: liveDemoRuntimeConfig?.websocket?.path ?? "/socket.io",
+      rateLimit: toRateLimitSnapshot(liveDemoRuntimeConfig),
+      rateLimitedEvents: bridge.rateLimitedEvents,
+      recentRateLimits: bridge.recentRateLimits,
       rejectedHandshakes: bridge.rejectedHandshakes,
       status: bridge.attached
         ? `Socket bridge active · ${bridge.connectedClients} live client(s)`

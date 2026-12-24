@@ -8,3 +8,9 @@ export const SCHEDULER_TICK_EVENT = "expresto-examples.demo.scheduler.clock-tick
 // Socket.IO event names on the shared server (client-facing contract).
 export const LIVE_SOCKET_CLOCK_TICK_EVENT = "expresto-examples.live.clock-tick";
 export const LIVE_SOCKET_EVENT_BUS_EVENT = "expresto-examples.live.eventbus-message";
+export const LIVE_SOCKET_RATE_LIMITED_EVENT = "expresto-examples.live.rate-limited";
+
+// Custom client->server event used by the WebSocket rate-limit flood demo.
+// Every inbound non-reserved message counts against websocket.rateLimit, so
+// a burst on this event is the documented way to cross the message limit.
+export const LIVE_DEMO_FLOOD_EVENT = "expresto-examples.demo.flood";

@@ -44,4 +44,5 @@ The AP6 pages now surface these concrete behaviors:
   recent event history
 
 Bootstrap and Security continue to use the earlier AP2 and AP3 foundations and
-are extended with AP6 runtime metadata where useful.
+are extended with AP6 runtime metadata where useful. The Security page was
+later turned into a live hook-pipeline lab; see `docs/ap-security.md`.

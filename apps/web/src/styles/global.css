@@ -1177,3 +1177,80 @@ a {
     padding: 1rem;
   }
 }
+
+/* Security lab (EX3): hook pipeline trace */
+
+.feature-badge--danger {
+  background: rgba(180, 35, 24, 0.1);
+  color: var(--accent-danger);
+}
+
+.pipeline-trace-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.pipeline-trace {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 14px;
+  background: var(--surface-soft);
+}
+
+.pipeline-trace__header {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.pipeline-trace__header strong {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.pipeline-stages {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.pipeline-stage {
+  padding: 0.18rem 0.6rem;
+  border: 1px dashed var(--surface-border);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  opacity: 0.6;
+}
+
+.pipeline-stage--reached {
+  border-style: solid;
+  border-color: var(--accent-primary-soft);
+  background: var(--accent-primary-soft);
+  color: var(--accent-primary);
+  opacity: 1;
+}
+
+.pipeline-stage--denied {
+  border-color: rgba(180, 35, 24, 0.35);
+  background: rgba(180, 35, 24, 0.1);
+  color: var(--accent-danger);
+}
+
+.pipeline-trace__error {
+  color: var(--accent-danger);
+  font-size: 0.82rem;
+}
+
+.pipeline-trace__log {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}

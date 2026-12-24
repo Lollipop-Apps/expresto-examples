@@ -7,6 +7,7 @@ import { createServer, type AppConfig } from "expresto-server";
 import { bindCoreFeatureRuntime, registerCoreFeatureHooks } from "./lib/core-feature-demo.js";
 import { bindLiveDemoRuntime, registerLiveDemoHooks } from "./lib/live-demo-runtime.js";
 import { attachLiveDemoSocketBridge } from "./lib/live-demo-socket-bridge.js";
+import { bindSecurityDemoRuntime, registerSecurityDemoHooks } from "./lib/security-demo.js";
 import { attachStaticWebApp } from "./lib/static-web.js";
 
 const currentDirectory = dirname(fileURLToPath(import.meta.url));
@@ -57,6 +58,7 @@ async function loadConfig(): Promise<AppConfig> {
 async function main(): Promise<void> {
   registerCoreFeatureHooks();
   registerLiveDemoHooks();
+  registerSecurityDemoHooks();
 
   const config = await loadConfig();
   const runtime = await createServer(config);
@@ -64,6 +66,7 @@ async function main(): Promise<void> {
 
   bindCoreFeatureRuntime(runtime.config, runtime.services, runtime.eventBus);
   bindLiveDemoRuntime(runtime.config, runtime.eventBus);
+  bindSecurityDemoRuntime(runtime.config, runtime.eventBus);
 
   attachStaticWebApp({
     app: runtime.app,

@@ -155,7 +155,9 @@ Preview mode:
 ### Next Focus
 
 AP7 is delivered; AP8 (public API and stable contracts pages) is the next
-delivery target.
+delivery target. The EX3 security lab (security hook pipeline trace,
+resource authorization demo, WebSocket rate limiting, and handshake token
+sources) is delivered on top of AP6/AP7; see `docs/ap-security.md`.
 
 Current focus:
 

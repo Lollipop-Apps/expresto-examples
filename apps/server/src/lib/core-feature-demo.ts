@@ -145,6 +145,30 @@ const routeCatalog: RouteEntry[] = [
     summary: "Live demo snapshot for scheduler state, transport feed, metrics preview, and websocket readiness."
   },
   {
+    method: "GET",
+    path: "/api/demo/security",
+    security: "public",
+    controller: "security-demo.controller.ts",
+    source: "apps/server/src/controllers/security-demo.controller.ts",
+    summary: "Security lab snapshot: hook pipeline trace, decision counters, and pipeline configuration."
+  },
+  {
+    method: "GET",
+    path: "/api/demo/security/permitted",
+    security: "jwt",
+    controller: "security-demo.controller.ts",
+    source: "apps/server/src/controllers/security-demo.controller.ts",
+    summary: "Demo resource the beforeAuthorize hook allows through to the controller."
+  },
+  {
+    method: "GET",
+    path: "/api/demo/security/forbidden",
+    security: "jwt",
+    controller: "security-demo.controller.ts",
+    source: "apps/server/src/controllers/security-demo.controller.ts",
+    summary: "Demo resource the beforeAuthorize hook denies with 403 before the controller runs."
+  },
+  {
     method: "POST",
     path: "/api/demo/events/:presetId",
     security: "jwt",

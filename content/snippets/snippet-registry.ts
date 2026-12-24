@@ -11,10 +11,16 @@ import demoControllerCoreFeaturesSnippet from "./server/demo-controller-core-fea
 import eventDemoEmitterSnippet from "./server/event-demo-emitter.ts?raw";
 import jwtResponseSnippet from "./server/jwt-response.ts?raw";
 import liveDemoSocketBridgeSnippet from "./server/live-demo-socket-bridge.ts?raw";
+import securityDecisionTraceSnippet from "./server/security-decision-trace.ts?raw";
+import securityDemoRoutesSnippet from "./server/security-demo-routes.ts?raw";
+import securityPipelineHooksSnippet from "./server/security-pipeline-hooks.ts?raw";
 import systemHealthControllerSnippet from "./server/system-health-controller.ts?raw";
+import websocketRateLimitConfigSnippet from "./server/websocket-rate-limit-config.ts?raw";
+import websocketTokenSourceSnippet from "./server/websocket-token-source-detection.ts?raw";
 import liveDemoSocketClientSnippet from "./web/live-demo-socket-client.ts?raw";
 import loadLiveDemoRuntimeSnippet from "./web/load-live-demo-runtime.ts?raw";
 import verifySessionSnippet from "./web/verify-session.ts?raw";
+import websocketFloodClientSnippet from "./web/websocket-flood-client.ts?raw";
 
 export type SharedSnippetLanguage = "json" | "ts" | "tsx";
 export type SharedSnippetDescriptor = {
@@ -95,6 +101,36 @@ const snippetRegistry = {
     sourceLabel: "Current implementation",
     code: jwtResponseSnippet.trim()
   },
+  "security.pipeline-hooks": {
+    title: "Security hook pipeline registration",
+    description:
+      "All four pipeline hooks (beforeAuth, afterAuth, beforeAuthorize, afterAuthorize) run on the shared HookManager and record a per-request execution trace; the beforeAuthorize hook carries the demo deny rule.",
+    emphasis: "current",
+    filePath: "apps/server/src/lib/security-demo.ts",
+    language: "ts",
+    sourceLabel: "Current implementation",
+    code: securityPipelineHooksSnippet.trim()
+  },
+  "security.decision-trace": {
+    title: "Closing the trace with the decision event",
+    description:
+      "The framework emits expresto-server.security.authorize once per matched request; the demo closes the traced pipeline with its allowed/denied outcome, status, and error.",
+    emphasis: "current",
+    filePath: "apps/server/src/lib/security-demo.ts",
+    language: "ts",
+    sourceLabel: "Current implementation",
+    code: securityDecisionTraceSnippet.trim()
+  },
+  "security.demo-routes": {
+    title: "Permitted and forbidden demo resources",
+    description:
+      "Two JWT-secured demo routes with opposite beforeAuthorize outcomes: one reaches the controller, the other is denied with 403 by the hook before the controller runs.",
+    emphasis: "current",
+    filePath: "apps/server/src/controllers/security-demo.controller.ts",
+    language: "ts",
+    sourceLabel: "Current implementation",
+    code: securityDemoRoutesSnippet.trim()
+  },
   "security.verify-session": {
     title: "JWT validation in the frontend",
     description:
@@ -148,7 +184,7 @@ const snippetRegistry = {
   "live-demo.socket-bridge": {
     title: "Live Socket.IO bridge",
     description:
-      "The server bridge relays scheduler ticks and EventBus messages onto the shared Socket.IO server obtained from runtime.getSocketServer() after listen.",
+      "The server bridge relays scheduler ticks, EventBus messages, and rate-limit events onto the shared Socket.IO server obtained from runtime.getSocketServer() after listen; handshake counting is stage-scoped and listeners detach on shutdown.",
     emphasis: "current",
     filePath: "apps/server/src/lib/live-demo-socket-bridge.ts",
     language: "ts",
@@ -164,6 +200,36 @@ const snippetRegistry = {
     language: "ts",
     sourceLabel: "Current implementation",
     code: liveDemoSocketClientSnippet.trim()
+  },
+  "websocket.rate-limit-config": {
+    title: "WebSocket rate limit configuration",
+    description:
+      "The demo runtime configures websocket.rateLimit with a low message budget so the flood button can cross it inside one window; the limit is enforced strictly after handshake authentication (ADR-015).",
+    emphasis: "current",
+    filePath: "apps/server/config/middleware.config.json",
+    language: "json",
+    sourceLabel: "Current implementation",
+    code: websocketRateLimitConfigSnippet.trim()
+  },
+  "websocket.token-source-detection": {
+    title: "Handshake token source detection",
+    description:
+      "The bridge evaluates the documented precedence (auth.token, query.token, Authorization header) against each real handshake and reports which source the workspace connection used.",
+    emphasis: "current",
+    filePath: "apps/server/src/lib/live-demo-socket-bridge.ts",
+    language: "ts",
+    sourceLabel: "Current implementation",
+    code: websocketTokenSourceSnippet.trim()
+  },
+  "websocket.flood-client": {
+    title: "Rate-limit flood burst",
+    description:
+      "Every inbound non-reserved message counts against the message scope of websocket.rateLimit, so this burst crosses maxMessagesPerSocket and triggers the ratelimited event plus the configured action.",
+    emphasis: "current",
+    filePath: "apps/web/src/lib/live-demo-socket.ts",
+    language: "ts",
+    sourceLabel: "Current implementation",
+    code: websocketFloodClientSnippet.trim()
   },
   "contracts.event-bus-demo": {
     title: "Planned payload shape",

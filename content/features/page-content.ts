@@ -207,6 +207,9 @@ export const featurePageContent: Record<string, AuthoredFeaturePageContent> = {
         "POST /api/auth/login",
         "GET /api/auth/session",
         "GET /api/demo/core-features",
+        "GET /api/demo/security (lab snapshot)",
+        "GET /api/demo/security/permitted (jwt, hook allows)",
+        "GET /api/demo/security/forbidden (jwt, hook denies with 403)",
         "POST /api/demo/events/:presetId"
       ]
     },
@@ -235,29 +238,47 @@ export const featurePageContent: Record<string, AuthoredFeaturePageContent> = {
   },
   security: {
     eyebrow: "Security docs",
-    intro: "Basic Auth login, JWT issuance, and client-side session reuse.",
+    intro: "Live security hook pipeline, resource authorization, and the JWT session flow.",
     description:
-      "This page documents the full authentication flow that powers the current workspace: visible demo credentials, Basic-authenticated login, JWT creation, local storage, and protected session checks.",
+      "This page is a working security lab: all four security pipeline hooks (beforeAuth, afterAuth, beforeAuthorize, afterAuthorize) are registered in the demo server and write a visible execution trace per request. A beforeAuthorize rule decides allow/deny for two demo resources, and every request closes with the framework's expresto-server.security.authorize decision event.",
     highlights: [
-      "The login screen intentionally shows the static demo credentials.",
-      "The server signs a JWT after successful Basic authentication.",
-      "The frontend reuses that token for protected requests and preview-mode simulation."
+      "The pipeline runs beforeAuth -> authenticate -> afterAuth -> beforeAuthorize -> SECURITY -> afterAuthorize per matched request, and the trace below shows exactly that order.",
+      "The forbidden demo resource is denied by the beforeAuthorize hook with 403 before the controller runs; the response status and the hook decision appear side by side.",
+      "Auth attempts from this UI (valid and invalid tokens, and your own login) all show up in the trace, successful and rejected.",
+      "The WebSocket handshake token sources (auth.token, query.token, Authorization header) are documented with the real client code, and the current live connection reports which source it used."
     ],
     demo: {
       status: "implemented",
-      title: "Current auth lifecycle",
+      title: "Live hook pipeline trace",
       summary:
-        "The security page reuses the active session metadata and token viewer from the current authentication implementation.",
+        "The four pipeline hooks plus the decision event are wired into the running server; the buttons trigger real requests and the trace records each stage execution and the final allowed/denied outcome.",
       bullets: [
-        "Basic Auth login endpoint issues the JWT.",
-        "JWT session endpoint validates the stored token.",
-        "Preview mode uses the same UI with deterministic local data."
-      ]
+        "Call permitted resource: full pipeline passes, controller answers 200",
+        "Call forbidden resource: beforeAuthorize throws HttpError(403), decision event reports denied",
+        "Session with valid/invalid token: auth succeeds or fails before the authorize stages",
+        "Trace entries show stage, detail, timestamp, and the closing decision with status and error"
+      ],
     },
     codeExamples: [
       {
         type: "shared-snippet",
+        snippetId: "security.pipeline-hooks"
+      },
+      {
+        type: "shared-snippet",
+        snippetId: "security.decision-trace"
+      },
+      {
+        type: "shared-snippet",
+        snippetId: "security.demo-routes"
+      },
+      {
+        type: "shared-snippet",
         snippetId: "security.jwt-creation"
+      },
+      {
+        type: "shared-snippet",
+        snippetId: "websocket.token-source-detection"
       },
       {
         type: "shared-snippet",
@@ -266,14 +287,19 @@ export const featurePageContent: Record<string, AuthoredFeaturePageContent> = {
     ],
     documentation: [
       {
-        title: "Authentication flow",
-        body: "The security guide covers Basic Auth, JWT validation, and protected route handling, which matches the login and session endpoints used by this workspace.",
+        title: "Security hook pipeline",
+        body: "The security guide documents the fixed hook pipeline, the blocking semantics (HttpError status becomes the response status), and the expresto-server.security.authorize decision event that this page visualizes.",
         ...docsReference("Security docs", "security.md")
       },
       {
-        title: "Stable JWT helpers",
-        body: "The public API documentation lists signToken and verifyToken among the supported helpers, which is the contract behind the current login implementation.",
-        ...docsReference("Public API docs", "public-api.md")
+        title: "Lifecycle hook stages",
+        body: "The lifecycle guide explains when beforeAuth, afterAuth, beforeAuthorize, and afterAuthorize run, their fail-closed behavior, and the HookContext fields (request and response on security stages).",
+        ...docsReference("Lifecycle Hooks docs", "lifecycle-hooks.md")
+      },
+      {
+        title: "WebSocket token sources",
+        body: "The websocket guide defines the handshake token precedence (auth.token, then query.token, then the Authorization header) that the token source cards on this page demonstrate with the real client.",
+        ...docsReference("WebSocket docs", "websocket.md")
       }
     ]
   },
@@ -490,28 +516,41 @@ export const featurePageContent: Record<string, AuthoredFeaturePageContent> = {
   },
   websocket: {
     eyebrow: "WebSocket docs",
-    intro: "Protected real-time delivery for clock ticks and EventBus messages.",
+    intro: "Protected real-time delivery plus a live websocket.rateLimit demo.",
     description:
-      "The WebSocket page shows the live Socket.IO bridge: the server relays scheduler ticks and EventBus messages to authenticated clients through runtime.getSocketServer(), and this page tracks the connection state.",
+      "The WebSocket page shows the live Socket.IO bridge (scheduler ticks and EventBus messages over runtime.getSocketServer()) and a working rate-limiting demo: the runtime configures websocket.rateLimit with a low message budget, the flood button crosses it, and the expresto-server.websocket.ratelimited event plus the configured action show up in the feed and the server log.",
     highlights: [
-      "The JWT from the security flow is the socket handshake credential.",
-      "The bridge uses only the public runtime.getSocketServer() accessor after listen.",
-      "Clock ticks and EventBus messages share one live feed with a per-entry transport label.",
-      "The connection state (connecting, open, closed, error) stays visible, including handshake rejections."
+      "The JWT from the security flow is the socket handshake credential (precedence: auth.token, query.token, Authorization header).",
+      "The bridge uses only the public runtime.getSocketServer() accessor after listen, and detaches its EventBus listeners again on shutdown.",
+      "Rate limiting is enforced strictly after successful handshake authentication (ADR-015), so it never precedes or weakens a security decision.",
+      "The flood button sends more messages than maxMessagesPerSocket inside one window; the violating message is never relayed and the ratelimited event is edge-triggered once per window.",
+      "Rejected handshakes (missing_token / invalid_token) are counted separately from rate-limit policy events and runtime-stage errors."
     ],
     demo: {
       status: "implemented",
-      title: "Live socket transport",
+      title: "Live socket transport with rate limiting",
       summary:
-        "Scheduler ticks and EventBus presets reach this feed in real time over the JWT-protected shared Socket.IO server, with the polling snapshot as a labelled fallback.",
+        "Scheduler ticks and EventBus presets reach this feed in real time over the JWT-protected shared Socket.IO server; the flood button demonstrates the message-scope limit with the configured disconnect action.",
       bullets: [
         "Connection state indicator with reconnect on token refresh",
-        "Shared feed for EventBus and scheduler messages",
-        "Missing or invalid tokens fail the handshake (missing_token / invalid_token)",
-        "Configured socket path on the shared HTTP server"
+        "Flood button crosses maxMessagesPerSocket and shows the ratelimited event plus the server-side disconnect",
+        "Handshake token source reported from the real last connection",
+        "Missing or invalid tokens fail the handshake (missing_token / invalid_token), counted per stage"
       ]
     },
     codeExamples: [
+      {
+        type: "shared-snippet",
+        snippetId: "websocket.rate-limit-config"
+      },
+      {
+        type: "shared-snippet",
+        snippetId: "websocket.flood-client"
+      },
+      {
+        type: "shared-snippet",
+        snippetId: "websocket.token-source-detection"
+      },
       {
         type: "shared-snippet",
         snippetId: "live-demo.socket-bridge"
@@ -529,6 +568,11 @@ export const featurePageContent: Record<string, AuthoredFeaturePageContent> = {
       {
         title: "Socket runtime",
         body: "The websocket guide documents the shared HTTP server integration, Socket.IO path, and protected transport behavior that this page implements with its bridge.",
+        ...docsReference("WebSocket docs", "websocket.md")
+      },
+      {
+        title: "Rate limiting semantics",
+        body: "The rate limiting section documents windowMs, maxMessagesPerSocket, maxConnectionsPerIp, the disconnect/drop actions, and the edge-triggered expresto-server.websocket.ratelimited event demonstrated by the flood button.",
         ...docsReference("WebSocket docs", "websocket.md")
       },
       {
