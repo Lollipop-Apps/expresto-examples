@@ -148,24 +148,17 @@ Preview mode:
 | AP4 | implemented | responsive application shell, feature navigation, and one shared page template for all feature pages | `docs/ap4-frontend-navigation.md` |
 | AP5 | implemented | shared content system for page copy, local snippets, copy actions, curated references, and preview demo data | `docs/ap5-content-system.md` |
 | AP6 | implemented | core pages for routing, security, hooks, services, and EventBus flows | `docs/ap6-core-pages.md` |
-| AP7 | partial | live demos for scheduler, WebSocket, and observability: scheduler clock job, live-demo snapshot endpoint, backend feed, and metrics preview are live; the Socket.IO bridge is still missing | `docs/ap7-live-demos.md` |
+| AP7 | implemented | live demos for scheduler, WebSocket, and observability: scheduler clock job, live-demo snapshot endpoint, backend feed, metrics preview, and the JWT-protected Socket.IO bridge relaying ticks and EventBus messages into the UI | `docs/ap7-live-demos.md` |
 | AP8 | open | public API and stable contracts as reference pages | roadmap section below |
 | AP9 | open | QA, tests, preview validation, and final documentation | roadmap section below |
 
-AP7 remaining work:
-
-- implement the Socket.IO live bridge that forwards scheduler ticks and
-  EventBus messages to connected clients through `runtime.getSocketServer()`
-- render the live feed in the WebSocket page over the real socket connection
-
 ### Next Focus
 
-AP7 is now the next delivery target.
+AP7 is delivered; AP8 (public API and stable contracts pages) is the next
+delivery target.
 
-Current AP7 focus:
+Current focus:
 
-- close the remaining AP7 gap: the Socket.IO live bridge on top of the already
-  visible backend feed
 - keep the scheduler, EventBus, and metrics surfaces on real runtime data
 - finalize which additional framework features (see the feature inventory in
   the scope section) become demo pages after the consultation with Francesco

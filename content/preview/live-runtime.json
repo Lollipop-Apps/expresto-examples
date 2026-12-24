@@ -62,14 +62,17 @@
         "summary": "clock-tick · 10:29:50 · scheduler"
       }
     ],
-    "note": "Preview mode mirrors the combined scheduler and EventBus backend feed while the live socket bridge is still introduced incrementally.",
+    "note": "Static preview only: this feed is committed mock data. The live workspace relays the same combined feed over the JWT-protected Socket.IO bridge and labels every entry with its transport.",
     "source": "content/preview/live-runtime.json",
-    "status": "Preview backend feed"
+    "status": "Preview backend feed (static)"
   },
   "websocket": {
     "authMode": "jwt",
-    "note": "Preview mode keeps the shared feed visible first. The live websocket bridge is layered on top of the same backend feed.",
+    "bridgeAttached": false,
+    "connectedClients": 0,
+    "note": "Preview mode never calls the API and never opens a socket. In the live workspace this card shows the real Socket.IO connection state (connecting, open, closed, error).",
     "path": "/socket.io",
-    "status": "Preview standby"
+    "rejectedHandshakes": 0,
+    "status": "Preview standby (no live socket)"
   }
 }
