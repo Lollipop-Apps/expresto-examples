@@ -1,7 +1,7 @@
 # expresto-examples
 
 Example application for
-[expresto-server](https://github.com/tmatzke1905/expresto-server).
+[expresto-server](https://github.com/Lollipop-Apps/expresto-server).
 
 This repository contains:
 

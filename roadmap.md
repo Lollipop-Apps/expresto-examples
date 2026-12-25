@@ -346,5 +346,5 @@ Version 1 of this example application is complete when:
 
 ## References
 
-- [expresto-server](https://github.com/tmatzke1905/expresto-server)
-- [Public API](https://github.com/tmatzke1905/expresto-server/blob/main/docs/public-api.md)
+- [expresto-server](https://github.com/Lollipop-Apps/expresto-server)
+- [Public API](https://github.com/Lollipop-Apps/expresto-server/blob/main/docs/public-api.md)

@@ -1,6 +1,6 @@
 import type { SharedSnippetId } from "../snippets/snippet-registry";
 
-const EXPRESTO_REPOSITORY_URL = "https://github.com/tmatzke1905/expresto-server";
+const EXPRESTO_REPOSITORY_URL = "https://github.com/Lollipop-Apps/expresto-server";
 const EXPRESTO_DOCS_BASE_URL = `${EXPRESTO_REPOSITORY_URL}/blob/main/docs`;
 const EXPRESTO_README_URL = `${EXPRESTO_REPOSITORY_URL}/blob/main/README.md`;
 
